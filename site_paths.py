@@ -38,8 +38,9 @@ A quoted root followed by ``+`` (``"/" + slug``) becomes ``"/macro/"``, so the
 concatenation still yields a path under the prefix.
 
 The check sees only these shapes. A root path written any other way (a
-``srcset``, ``window.location = "/models"``, a string a script assembles
-without a leading quoted ``/``) passes it silently, so mount those by hand.
+``srcset``, ``window.location = "/models"``, a ``data-href`` that a script
+turns into a link, a string a script assembles without a leading quoted
+``/``) passes it silently, so mount those by hand.
 
 ``//host`` (protocol-relative), ``https://...``, fragments and page-relative
 paths are left alone, and so is a path that already starts with the base
@@ -78,8 +79,9 @@ _FETCH = r"\bfetch\(\s*[\"'`]"
 # Everything up to and including the single leading slash of a root path.
 _ROOT_PATH = re.compile(rf"(?:{_ATTRIBUTE}|{_CSS_URL}|{_FETCH})/(?!/)")
 # Characters that end a path where it is the bare site root: a closing quote
-# or parenthesis, a query or a fragment.
-_ROOT_ENDS = "\"'`)?#"
+# or parenthesis, a query, a fragment, or the whitespace an unquoted CSS
+# ``url( / )`` may hold before its parenthesis.
+_ROOT_ENDS = "\"'`)?# \t\n\r\f"
 # A quoted bare root that a script extends: ``"/" + slug``.
 _CONCATENATED = re.compile(r"[\"'`]\s*\+")
 

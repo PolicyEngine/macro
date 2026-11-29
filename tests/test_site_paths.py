@@ -43,6 +43,9 @@ CONFIG = json.loads((ROOT / "vercel.json").read_text())
         ('url("/vendor/fonts/a.woff2")', f'url("{BASE}/vendor/fonts/a.woff2")'),
         ("url('/vendor/fonts/a.woff2')", f"url('{BASE}/vendor/fonts/a.woff2')"),
         ("url(/assets/a.svg)", f"url({BASE}/assets/a.svg)"),
+        # Whitespace inside an unquoted url() ends the path.
+        ("url( / )", f"url( {BASE} )"),
+        ("url( /assets/a.svg )", f"url( {BASE}/assets/a.svg )"),
         ("fetch('/olg/figures/tpi_data.json')", f"fetch('{BASE}/olg/figures/tpi_data.json')"),
         # A CSS selector tests the mounted value, so it is mounted too.
         ('.chip[href="/pe"]', f'.chip[href="{BASE}/pe"]'),
@@ -71,6 +74,10 @@ def test_mount_prefixes_root_paths(before, after):
         # Suffix and substring selectors match mounted links as written.
         '.chip[href$="/code"]',
         '.chip[href*="/models"]',
+        # Paths that already carry the base path, however they end.
+        f'href="{BASE}/models"',
+        f'href="{BASE}"',
+        f"url( {BASE} )",
     ],
 )
 def test_mount_leaves_other_urls_alone(unchanged):
@@ -86,7 +93,8 @@ def test_mount_is_idempotent(path):
 
 
 @pytest.mark.parametrize(
-    "text", ['a.href = "/" + slug;', '.chip[href^="/connect"]', "fetch('/' + p)"]
+    "text",
+    ['a.href = "/" + slug;', '.chip[href^="/connect"]', "fetch('/' + p)", "url( / )", f"url( {BASE} )"],
 )
 def test_mount_is_idempotent_on_selectors_and_concatenation(text):
     once = site_paths.mount(text)
@@ -154,6 +162,18 @@ def test_every_redirect_has_a_twin_under_the_base_path():
     assert not missing, "add these redirects to vercel.json:\n  " + "\n  ".join(missing)
 
 
+def test_every_redirect_twin_under_the_base_path_still_has_its_original():
+    """A twin left behind when its root rule goes would keep redirecting
+    proxied requests that the Vercel host itself no longer redirects."""
+    sources = {rule["source"] for rule in CONFIG["redirects"]}
+    orphans = [
+        source
+        for source in sources
+        if source.startswith(BASE + "/") and source[len(BASE):] not in sources
+    ]
+    assert not orphans, "remove these twins or restore their originals: " + ", ".join(sorted(orphans))
+
+
 def test_every_path_scoped_header_rule_has_a_twin_under_the_base_path():
     """Header rules match the requested path too, so ``/data/(.*)``'s CORS and
     the cache rules need ``/macro/data/(.*)`` twins. Rules that already match any
@@ -197,3 +217,16 @@ def test_each_header_twin_sits_right_after_its_original():
         if following.get("source") != BASE + source or following.get("headers") != rule["headers"]:
             misplaced.append(source)
     assert not misplaced, f"put each {BASE} twin directly after its original: " + ", ".join(misplaced)
+
+
+def test_every_header_twin_under_the_base_path_follows_its_original():
+    """The converse: a ``/macro`` header rule whose original went, or that
+    moved away from it, would give proxied files headers the root ones lack."""
+    rules = CONFIG["headers"]
+    stray = [
+        rule["source"]
+        for index, rule in enumerate(rules)
+        if rule["source"].startswith(BASE + "/")
+        and (index == 0 or rules[index - 1]["source"] != rule["source"][len(BASE):])
+    ]
+    assert not stray, f"each {BASE} header rule must follow its original: " + ", ".join(stray)
