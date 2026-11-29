@@ -79,28 +79,32 @@ _FETCH = r"\bfetch\(\s*[\"'`]"
 # Everything up to and including the single leading slash of a root path.
 _ROOT_PATH = re.compile(rf"(?:{_ATTRIBUTE}|{_CSS_URL}|{_FETCH})/(?!/)")
 # Characters that end a path where it is the bare site root: a closing quote
-# or parenthesis, a query, a fragment, or the whitespace an unquoted CSS
-# ``url( / )`` may hold before its parenthesis.
-_ROOT_ENDS = "\"'`)?# \t\n\r\f"
+# or parenthesis, a query or a fragment.
+_ROOT_ENDS = "\"'`)?#"
+# An unquoted CSS ``url( / )`` also ends its path at whitespace. A quoted value
+# does not: ``href="/macro archive"`` is one path, outside the base path.
+_UNQUOTED_ENDS = _ROOT_ENDS + " \t\n\r\f"
+_QUOTES = "\"'`"
 # A quoted bare root that a script extends: ``"/" + slug``.
 _CONCATENATED = re.compile(r"[\"'`]\s*\+")
 
 
-def _already_mounted(tail: str) -> bool:
+def _already_mounted(tail: str, ends: str) -> bool:
     name = BASE_PATH.lstrip("/")
     return tail.startswith(name) and (
-        len(tail) == len(name) or tail[len(name)] in "/" + _ROOT_ENDS
+        len(tail) == len(name) or tail[len(name)] in "/" + ends
     )
 
 
 def _mount_match(match: re.Match[str]) -> str:
     lead = match.group(0)[:-1]  # everything before the leading slash
     tail = match.string[match.end():]
-    if _already_mounted(tail):
+    ends = _ROOT_ENDS if lead.endswith(tuple(_QUOTES)) else _UNQUOTED_ENDS
+    if _already_mounted(tail, ends):
         return match.group(0)
     if _CONCATENATED.match(tail):
         return lead + BASE_PATH + "/"
-    if not tail or tail[0] in _ROOT_ENDS:
+    if not tail or tail[0] in ends:
         return lead + BASE_PATH
     return lead + BASE_PATH + "/"
 

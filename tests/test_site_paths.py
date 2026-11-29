@@ -85,6 +85,22 @@ def test_mount_leaves_other_urls_alone(unchanged):
 
 
 @pytest.mark.parametrize(
+    ("before", "after"),
+    [
+        # A quoted value keeps its spaces, so a path that only starts with the
+        # base name and a space is still outside the base path.
+        ('href="/macro archive/preview"', f'href="{BASE}/macro archive/preview"'),
+        ('url("/macro archive.png")', f'url("{BASE}/macro archive.png")'),
+        ("fetch('/macro data.json')", f"fetch('{BASE}/macro data.json')"),
+    ],
+)
+def test_whitespace_ends_a_path_only_in_an_unquoted_url(before, after):
+    assert site_paths.mount(before) == after
+    assert site_paths.unmounted(before), "the gate must flag it"
+    assert not site_paths.unmounted(after)
+
+
+@pytest.mark.parametrize(
     "path", ["/", "/models", "/models#compare", "/macroeconomics", "/vendor/fonts/fonts.css"]
 )
 def test_mount_is_idempotent(path):
@@ -230,3 +246,70 @@ def test_every_header_twin_under_the_base_path_follows_its_original():
         and (index == 0 or rules[index - 1]["source"] != rule["source"][len(BASE):])
     ]
     assert not stray, f"each {BASE} header rule must follow its original: " + ", ".join(stray)
+
+
+# --------------------------------------------------------------- policyengine.org
+
+# Paths under /macro that www.policyengine.org answers itself, before its /macro
+# rewrite proxies anything here. Its redirects and its icon rewrites run first,
+# and those whose first segment is a parameter (``/:countryId/blog``) match
+# ``/macro/blog`` as they match ``/us/blog``. Read from website/next.config.ts and
+# website/vercel.json in PolicyEngine/policyengine-app-v2 at 349ef713 (29 Nov
+# 2026). ``model`` is here because vercel.json also rewrites
+# ``/:countryId/model``. A page at one of these paths works on the Vercel host
+# and is unreachable through policyengine.org.
+WEBSITE_FIRST_SEGMENTS = {
+    "blog", "claude-plugin", "cliff-watch", "methodology", "model",
+    "policybench", "state-legislative-tracker",
+}
+# ``/:countryId/:appSlug/<name>`` serves PolicyEngine's own icon.
+WEBSITE_ICON_NAMES = {
+    "apple-touch-icon.png", "favicon.ico", "favicon.svg", "icon.svg",
+    "logo192.png", "logo512.png", "policyengine-favicon.svg", "policyengine-logo.png",
+}
+
+
+def claimed_by_website(path: str) -> bool:
+    """Whether policyengine.org answers ``/macro/<path>`` without proxying it."""
+    segments = [segment for segment in path.split("/") if segment]
+    if not segments:
+        return False
+    return segments[0] in WEBSITE_FIRST_SEGMENTS or (
+        len(segments) == 2 and segments[1] in WEBSITE_ICON_NAMES
+    )
+
+
+@pytest.mark.parametrize(
+    ("path", "claimed"),
+    [
+        ("blog", True), ("blog/a-post", True), ("methodology", True),
+        ("assets/favicon.svg", True), ("models/logo192.png", True),
+        ("favicon.svg", False), ("assets/icons/favicon.svg", False),
+        ("models", False), ("papers/boe-svar", False), ("", False),
+    ],
+)
+def test_claimed_by_website(path, claimed):
+    assert claimed_by_website(path) is claimed
+
+
+def test_no_path_sits_where_policyengine_org_answers_first():
+    import subprocess
+
+    tracked = subprocess.run(
+        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+        cwd=ROOT, check=True, capture_output=True, text=True,
+    ).stdout.split("\0")
+    paths = set()
+    for name in filter(None, tracked):
+        paths.add(name)
+        if name.endswith(".html"):
+            paths.add(name.removesuffix(".html").removesuffix("/index").removesuffix("index"))
+    for rule in CONFIG["redirects"] + CONFIG.get("rewrites", []):
+        source = rule["source"]
+        if source != BASE and not source.startswith(BASE + "/"):
+            paths.add(source)
+    blocked = sorted(path for path in paths if claimed_by_website(path))
+    assert not blocked, (
+        "policyengine.org answers these paths under /macro itself, so readers there "
+        "never reach them; move them (see WEBSITE_FIRST_SEGMENTS): " + ", ".join(blocked)
+    )

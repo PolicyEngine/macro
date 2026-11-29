@@ -110,8 +110,9 @@ root. So:
   404s. Write root paths if you like, then run `python3 site_paths.py --write`
   (or `site_nav.py --write`, which mounts every page it stamps); CI fails on
   any that are left in the shapes `site_paths.py` mounts. It cannot see a
-  `srcset`, a `window.location = "/..."` or a path a script assembles
-  without a quoted leading `/`, so write those with the prefix yourself.
+  `srcset`, a `window.location = "/..."`, a `data-href` that a script turns
+  into a link, or a path a script assembles without a quoted leading `/`, so
+  write those with the prefix yourself.
 - **Every redirect and every path-scoped header rule in `vercel.json` has a
   `/macro` twin.** Vercel matches both on the requested path, before the
   rewrite, so `/papers` never sees a request for `/macro/papers`.
@@ -119,7 +120,18 @@ root. So:
 - **Every page carries the PolicyEngine site bar** above the Macro header
   (`site_nav.pe_shell`): the wordmark and the Research, Model, API, Python and
   Donate links. policyengine.org's app-zone shell audit fails a zone without
-  them.
+  them. The footer carries PolicyEngine's own footer links in one row
+  (`site_nav.PE_FOOTER_LINKS`), which the website's shell rule also asks for.
+  `tests/test_site_shell.py` checks both in the markup; only the website's
+  audit checks how the bar is drawn.
+- **Some paths under `/macro` never reach this project.** policyengine.org
+  runs its own redirects and icon rewrites before it proxies `/macro`, and
+  those written `/:countryId/...` match `/macro/...` too: `/macro/blog`
+  redirects to `/macro/research`, and `/macro/<dir>/favicon.svg` serves
+  PolicyEngine's icon. So no page, file or redirect may sit at a first
+  segment of `blog`, `claude-plugin`, `cliff-watch`, `methodology`, `model`,
+  `policybench` or `state-legislative-tracker`, or at `<dir>/<icon name>`.
+  `tests/test_site_paths.py` lists them and fails on a path that does.
 - **Generators and `mount()` read the prefix from `BASE_PATH` in
   `site_paths.py`**, but the committed pages and the `vercel.json` twins
   carry it literally. Moving the site means changing all three: setting

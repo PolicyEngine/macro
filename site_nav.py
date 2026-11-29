@@ -27,7 +27,7 @@ STYLESHEET = re.compile(rf'href="(?:{re.escape(BASE_PATH)})?/style\.css(?:\?v=[0
 # changes in a way a cached copy would render wrongly; ``render`` writes it
 # into every page and the generators read it from here (economy/topics.py,
 # notes/generate_release_notes.py), so no page can be left on an old copy.
-STYLE_VERSION = 52
+STYLE_VERSION = 53
 STYLE_HREF = url(f"/style.css?v={STYLE_VERSION}")
 
 # Inter (latin) is the body face on every page, but the browser only finds the
@@ -430,10 +430,10 @@ def crumbs(path: Path) -> str:
 # of those four labels. So this bar sits above the Macro header on every page,
 # in the order and with the labels policyengine.org's own header uses. The
 # links are absolute: on this project's Vercel host a root path is this site.
-# tests/test_site_shell.py fails if a page loses the bar or a required label.
-# The same rule also asks for PolicyEngine's footer links (team, donate,
-# privacy, terms); the audit does not check them and the Macro footer does not
-# carry them yet (an open question on PolicyEngine/macro#295).
+# The same rule asks every page for PolicyEngine's footer links too, which
+# the audit does not check; PE_FOOTER_LINKS puts them in a row of the Macro
+# footer. tests/test_site_shell.py fails if a page loses the bar, a required
+# label or one of those footer links.
 PE_SITE = "https://www.policyengine.org"
 # (path, label, shown on a phone). Python is the one link a phone drops, below
 # 460 px (style.css); the four the audit needs never do.
@@ -443,6 +443,18 @@ PE_SHELL_LINKS = (
     ("/us/api", "API", True),
     ("/us/python", "Python", False),
     ("/us/donate", "Donate", True),
+)
+
+
+# The links policyengine.org's own footer carries, in its order and with its
+# labels (website/src/components/Footer.tsx in PolicyEngine/policyengine-app-v2),
+# on the same country as the bar.
+PE_FOOTER_LINKS = (
+    ("/us/team", "About us"),
+    ("/us/donate", "Donate"),
+    ("/us/dev-tools", "Developer tools"),
+    ("/us/privacy", "Privacy policy"),
+    ("/us/terms", "Terms and conditions"),
 )
 
 
@@ -498,15 +510,20 @@ _FOOTER_MAIN = (
 def _footer_links() -> str:
     """Compact footer (Vahid, 16 Nov: "much less height, keep only mains"):
     the wordmark and one row of main links. Model pages, papers, release
-    notes and issues are reachable from Models, Use and GitHub."""
+    notes and issues are reachable from Models, Use and GitHub. Below them,
+    one muted row of PolicyEngine's own footer links (PE_FOOTER_LINKS)."""
     items = "\n".join(
         f'      <a class="footer-text" href="{href}">{icon(key, 15)}{label}</a>'
         for href, label, key in _FOOTER_MAIN
     )
+    site = "\n".join(
+        f'      <a href="{PE_SITE}{href}">{label}</a>' for href, label in PE_FOOTER_LINKS
+    )
     return (
         '    <div class="footer-policyengine"><a class="brand-home" href="/" aria-label="PolicyEngine Macro home">'
         '<img src="/assets/policyengine-white.png" alt="PolicyEngine" width="96" height="20" /></a><span>Macro</span></div>\n'
-        f'    <div class="foot-main">\n{items}\n    </div>'
+        f'    <div class="foot-main">\n{items}\n    </div>\n'
+        f'    <div class="foot-site">\n{site}\n    </div>'
     )
 
 

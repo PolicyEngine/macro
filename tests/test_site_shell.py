@@ -1,15 +1,24 @@
-"""Every page carries the PolicyEngine bar that policyengine.org requires.
+"""Every page carries the PolicyEngine shell that policyengine.org requires.
 
 The class of regression this prevents
 -------------------------------------
-www.policyengine.org/macro serves these pages as an app zone, and the
-website's ``app-zone-shell-audit`` (PolicyEngine/policyengine-app-v2,
-``.github/scripts/audit-app-zone-shell.mjs``) fails a zone whose top 140 px
-lack the PolicyEngine wordmark or any of the labels Research, Model, API and
-Donate. That audit runs only in the website repository, on its PRs and a daily
-schedule, so a macro change that drops or hides a label would pass every
-check here and break the other repository's audit after it deploys. These
-tests hold the bar to the audit's rule on every page ``site_nav`` stamps.
+www.policyengine.org/macro serves these pages as an app zone. The website's
+shell rule (``docs/engineering/skills/repository-guidance.md`` in
+PolicyEngine/policyengine-app-v2) asks every page it serves for PolicyEngine's
+header and its footer links. Its ``app-zone-shell-audit``
+(``.github/scripts/audit-app-zone-shell.mjs``) checks the header half: it fails
+a zone whose top 140 px lack the PolicyEngine wordmark or any of the labels
+Research, Model, API and Donate. That audit runs only in the website
+repository, on its PRs and a daily schedule, so a macro change that drops a
+label would pass every check here and break the other repository's audit
+after it deploys.
+
+These tests check the markup on every page ``site_nav`` stamps: one bar,
+directly above the Macro header, with the wordmark's alt text and the four
+labels, none marked to hide on phones; and the footer's PolicyEngine links.
+They do not render the page, so a CSS change that hides the bar or pushes it
+below 140 px passes them. Only the website's audit, which measures the drawn
+page, catches that.
 """
 
 from __future__ import annotations
@@ -77,6 +86,34 @@ def test_page_opens_with_the_policyengine_bar(path):
     for label in REQUIRED:
         assert label in labels, f"the bar lacks {label}"
         assert "pe-shell-wide" not in labels[label], f"{label} is hidden on phones, but the audit requires it"
+
+
+# The links policyengine.org's own footer carries (website/src/components/Footer.tsx).
+FOOTER = {
+    "About us": "/team",
+    "Donate": "/donate",
+    "Developer tools": "/dev-tools",
+    "Privacy policy": "/privacy",
+    "Terms and conditions": "/terms",
+}
+FOOTER_SITE = re.compile(r'<div class="foot-site">(.*?)</div>', re.DOTALL)
+FOOTER_NAV = re.compile(r'<nav class="footer-links"(?:(?!</nav>).)*</nav>', re.DOTALL)
+LINK = re.compile(r'<a href="([^"]+)">([^<]+)</a>')
+
+
+@pytest.mark.parametrize("path", PAGES, ids=lambda p: p.relative_to(ROOT).as_posix())
+def test_page_footer_carries_policyengine_footer_links(path):
+    footers = FOOTER_NAV.findall(path.read_text())
+    assert len(footers) == 1, f"expected one footer nav, found {len(footers)}"
+    rows = FOOTER_SITE.findall(footers[0])
+    assert len(rows) == 1, "the footer needs one row of PolicyEngine's footer links"
+    links = {label: href for href, label in LINK.findall(rows[0])}
+    for label, page in FOOTER.items():
+        href = links.get(label)
+        assert href is not None, f"the footer lacks {label}"
+        assert href.startswith("https://www.policyengine.org/") and href.endswith(page), (
+            f"{label} must link to policyengine.org's {page} page, not {href}"
+        )
 
 
 def test_render_keeps_content_above_the_bar():
