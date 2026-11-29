@@ -22,10 +22,13 @@ from __future__ import annotations
 import argparse
 import html
 import json
+import sys
 from datetime import datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+import site_paths  # noqa: E402  (every site path goes under the base path)
 
 STORE = ROOT / "data"
 FORECASTS = ROOT / "economy" / "index.html"  # the page that hosts the store
@@ -712,7 +715,7 @@ def main() -> int:
     # Compared and written as bytes: the calendar uses the CRLF line endings
     # RFC 5545 requires, and text mode would silently translate them.
     rendered = (
-        (FORECASTS, splice(page, render_fragment()).encode("utf-8")),
+        (FORECASTS, site_paths.mount(splice(page, render_fragment())).encode("utf-8")),
         (CALENDAR, render_calendar().encode("utf-8")),
     )
     if args.check:

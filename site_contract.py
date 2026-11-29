@@ -3,6 +3,8 @@
 from pathlib import Path
 import re
 
+from site_paths import BASE_PATH, mount
+
 
 ROOT = Path(__file__).resolve().parent
 # In the order the site presents them. pe-microsim leads: it is
@@ -70,7 +72,7 @@ def check_economy_navigation() -> None:
     }
     for path, trends_marker in overview_routes.items():
         page = _read(path)
-        for href in ('href="/economy"', 'href="/economy/us"'):
+        for href in (mount('href="/economy"'), mount('href="/economy/us"')):
             if href not in page:
                 failures.append(f"{path}: missing country link {href}")
         if 'id="trends"' not in page:
@@ -79,13 +81,13 @@ def check_economy_navigation() -> None:
             failures.append(f"{path}: missing generated trends block {trends_marker}")
         if page.count('class="economy-figure"') != 3:
             failures.append(f"{path}: expected three generated trend figures")
-        for retired in ('href="/economy/trends"', 'href="/economy/us/trends"'):
+        for retired in (mount('href="/economy/trends"'), mount('href="/economy/us/trends"')):
             if retired in page:
                 failures.append(f"{path}: links to retired Trends page {retired}")
         for anchor in ('id="indicators"', 'id="markets"', 'id="releases"'):
             if anchor not in page:
                 failures.append(f"{path}: missing merged-section anchor {anchor}")
-        if 'src="/economy/economy-nav.js"' not in page:
+        if mount('src="/economy/economy-nav.js"') not in page:
             failures.append(f"{path}: missing scroll-aware topic navigation")
         if path == "economy/index.html" and "ons.gov.uk/" in page:
             if re.search(r'href="https://www\.ons\.gov\.uk/[^"]+/data"', page):
@@ -95,8 +97,8 @@ def check_economy_navigation() -> None:
 
     for path in MODEL_INVENTORY_PAGES:
         header = _read(path).split("</header>", 1)[0]
-        home_position = header.find('href="/"')
-        forecasts_position = header.find('href="/forecasts"')
+        home_position = header.find(mount('href="/"'))
+        forecasts_position = header.find(mount('href="/forecasts"'))
         if home_position == -1 or forecasts_position == -1:
             failures.append(f"{path}: missing Home or Forecasts navigation")
         elif home_position > forecasts_position:
@@ -110,7 +112,7 @@ def check_economy_navigation() -> None:
             # a second global tab over the same section.
             ('href="/economy"', "Economy"),
         ):
-            if retired in header:
+            if mount(retired) in header:
                 failures.append(f"{path}: {name} remains a global navigation tab")
         if ">Forecasts</a>" not in header:
             failures.append(f"{path}: the forecasts tab is not labelled Forecasts")
@@ -249,6 +251,9 @@ def check_fragment_anchors() -> None:
         # A query string selects state on the same page (/models?q=cost),
         # not a different file.
         target = target.split("?", 1)[0]
+        # Pages link under the base path (site_paths.py); files sit at the root.
+        if BASE_PATH and (target == BASE_PATH or target.startswith(BASE_PATH + "/")):
+            target = target[len(BASE_PATH):]
         candidate = ROOT / target.strip("/")
         if candidate.suffix == ".html":
             return candidate if candidate in ids else None

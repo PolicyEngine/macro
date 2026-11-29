@@ -13,6 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import chartkit  # noqa: E402  (stdlib-only, repo root)
+import site_paths  # noqa: E402  (every site path goes under the base path)
 PAGE = ROOT / "economy" / "index.html"
 US_PAGE = ROOT / "economy" / "us" / "index.html"
 
@@ -422,8 +423,8 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    rendered_uk = render_uk()
-    rendered_us = render_us()
+    rendered_uk = site_paths.mount(render_uk())
+    rendered_us = site_paths.mount(render_us())
     if args.check:
         stale = []
         for path, rendered in (

@@ -1,0 +1,149 @@
+"""The site is served under its base path, ``/macro``, and nothing escapes it.
+
+The class of regression this prevents
+-------------------------------------
+www.policyengine.org/macro proxies to this project. A root path that misses
+the prefix (``/models`` instead of ``/macro/models``) still works on the
+project's own Vercel host, which serves the tree at its root too, so every
+check that loads the Vercel host passes; on policyengine.org the same link
+lands in the website's own namespace and 404s, as does an image, a stylesheet
+or a redirect. ``site_paths.py`` mounts the paths and its bare invocation is
+the CI gate on served files; this module pins down ``mount`` itself and the
+``vercel.json`` rules that serve the mounted tree.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+import site_paths  # noqa: E402
+
+BASE = site_paths.BASE_PATH
+CONFIG = json.loads((ROOT / "vercel.json").read_text())
+
+
+# --------------------------------------------------------------- mount
+
+@pytest.mark.parametrize(
+    ("before", "after"),
+    [
+        ('href="/models"', f'href="{BASE}/models"'),
+        ('href="/"', f'href="{BASE}"'),
+        ('href="/#models"', f'href="{BASE}#models"'),
+        ('href="/?q=gdp"', f'href="{BASE}?q=gdp"'),
+        ("href='/forecasts#open'", f"href='{BASE}/forecasts#open'"),
+        ('src="/style.css?v=52"', f'src="{BASE}/style.css?v=52"'),
+        ('<object data="/papers/x/main.pdf#view=FitH">', f'<object data="{BASE}/papers/x/main.pdf#view=FitH">'),
+        ('url("/vendor/fonts/a.woff2")', f'url("{BASE}/vendor/fonts/a.woff2")'),
+        ("url('/vendor/fonts/a.woff2')", f"url('{BASE}/vendor/fonts/a.woff2')"),
+        ("url(/assets/a.svg)", f"url({BASE}/assets/a.svg)"),
+        ("fetch('/olg/figures/tpi_data.json')", f"fetch('{BASE}/olg/figures/tpi_data.json')"),
+    ],
+)
+def test_mount_prefixes_root_paths(before, after):
+    assert site_paths.mount(before) == after
+
+
+@pytest.mark.parametrize(
+    "unchanged",
+    [
+        'href="https://www.policyengine.org/us/research"',
+        'href="//cdn.example.org/x.js"',
+        'href="#top"',
+        'href="mailto:someone@example.org"',
+        'href="figures/a.png"',
+        'href="../code"',
+        '<p>Paths such as /models are prose, not links.</p>',
+        'data-src="/a-data-attribute"',
+        'aria-describedby="/not-a-url"',
+    ],
+)
+def test_mount_leaves_other_urls_alone(unchanged):
+    assert site_paths.mount(unchanged) == unchanged
+
+
+@pytest.mark.parametrize(
+    "path", ["/", "/models", "/models#compare", "/macroeconomics", "/vendor/fonts/fonts.css"]
+)
+def test_mount_is_idempotent(path):
+    once = site_paths.mount(f'href="{path}"')
+    assert site_paths.mount(once) == once
+
+
+def test_a_top_level_path_that_merely_starts_with_the_base_name_is_still_mounted():
+    name = BASE.lstrip("/")
+    assert site_paths.url(f"/{name}economics") == f"{BASE}/{name}economics"
+
+
+def test_every_served_file_is_mounted():
+    """The same check as ``python3 site_paths.py``, run with the suite."""
+    stale = {
+        path.relative_to(ROOT).as_posix(): problems[:3]
+        for path in site_paths.served_files()
+        if (problems := site_paths.unmounted(path.read_text()))
+    }
+    assert not stale, (
+        "root paths without the base path (run python3 site_paths.py --write):\n  "
+        + "\n  ".join(f"{name}: {problems}" for name, problems in stale.items())
+    )
+
+
+# --------------------------------------------------------------- vercel.json
+
+def test_the_base_path_serves_the_site_root():
+    rewrites = {(rule["source"], rule["destination"]) for rule in CONFIG.get("rewrites", [])}
+    assert (BASE, "/") in rewrites
+    assert (f"{BASE}/:path*", "/:path*") in rewrites
+
+
+def test_every_redirect_has_a_twin_under_the_base_path():
+    """Vercel matches redirects on the requested path, before any rewrite.
+
+    A request proxied from policyengine.org arrives as ``/macro/papers``, so the
+    root rule ``/papers`` never sees it; without a twin it would fall through to
+    the rewrite and 404. The twin's destination carries the prefix too: a
+    relative ``Location: /models#evidence`` resolves on policyengine.org.
+    """
+    rules = {rule["source"]: rule for rule in CONFIG["redirects"]}
+    missing = []
+    for source, rule in rules.items():
+        if source == BASE or source.startswith(BASE + "/"):
+            continue
+        twin = rules.get(BASE + source)
+        expected = site_paths.url(rule["destination"])
+        if twin is None or twin["destination"] != expected or twin["permanent"] != rule["permanent"]:
+            missing.append(f'{{ "source": "{BASE}{source}", "destination": "{expected}" }}')
+    assert not missing, "add these redirects to vercel.json:\n  " + "\n  ".join(missing)
+
+
+def test_every_path_scoped_header_rule_has_a_twin_under_the_base_path():
+    """Header rules match the requested path too, so ``/data/(.*)``'s CORS and
+    the cache rules need ``/macro/data/(.*)`` twins. Rules that already match any
+    path (``/(.*)``, ``/(.*).css``) need none."""
+    rules = CONFIG["headers"]
+    by_source: dict[str, list[dict]] = {}
+    for rule in rules:
+        by_source.setdefault(rule["source"], []).append(rule)
+    missing = []
+    for rule in rules:
+        source = rule["source"]
+        if source.startswith("/(") or source == BASE or source.startswith(BASE + "/"):
+            continue
+        twins = by_source.get(BASE + source, [])
+        if not any(
+            twin["headers"] == rule["headers"]
+            and twin.get("has") == rule.get("has")
+            and twin.get("missing") == rule.get("missing")
+            for twin in twins
+        ):
+            missing.append(source)
+    assert not missing, (
+        "add a twin with the same headers, source prefixed by "
+        f"{BASE}, for: " + ", ".join(missing)
+    )

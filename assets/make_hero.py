@@ -25,6 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import chartkit  # noqa: E402  (stdlib-only, repo root)
+import site_paths  # noqa: E402  (every site path goes under the base path)
 PAGE = ROOT / "index.html"
 SRC = ROOT / "papers" / "boe-svar" / "figures" / "current_forecast.json"
 
@@ -228,7 +229,7 @@ def main():
     args = ap.parse_args()
 
     html = PAGE.read_text()
-    new = render_page(html)
+    new = site_paths.mount(render_page(html))
     if args.check:
         if new != html:
             print(f"{PAGE} is out of date; run: python3 assets/make_hero.py")

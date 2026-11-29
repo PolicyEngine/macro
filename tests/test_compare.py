@@ -14,6 +14,9 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
+
+sys.path.insert(0, str(ROOT))
+import site_paths  # noqa: E402  (every site path goes under the base path)
 HERE = ROOT / "models" / "compare"
 
 
@@ -121,8 +124,9 @@ def test_compare_tab_is_on_both_models_pages():
     models = (ROOT / "models" / "index.html").read_text()
     # The footer no longer lists it (compact footer, r12); /models links it
     # from the Compare section, which keeps the page reachable from the hub.
-    assert 'href="/models/compare"' in models.split('<footer', 1)[0]
-    assert 'href="/models/compare" aria-current="page">Same question</a>' in PAGE
+    compare = site_paths.url("/models/compare")
+    assert f'href="{compare}"' in models.split('<footer', 1)[0]
+    assert f'href="{compare}" aria-current="page">Same question</a>' in PAGE
 
 
 def test_refresh_rejects_heavy_models():

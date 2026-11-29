@@ -8,6 +8,8 @@ import re
 import sys
 from pathlib import Path
 
+from site_paths import BASE_PATH, mount, url
+
 ROOT = Path(__file__).resolve().parent
 HEADER = re.compile(
     r'<header class="nav">.*?</header>\s*'
@@ -16,14 +18,14 @@ HEADER = re.compile(
     re.DOTALL,
 )
 FOOTER_DIR = re.compile(r'<nav class="footer-dir".*?</nav>\s*', re.DOTALL)
-STYLESHEET = re.compile(r'href="/style\.css(?:\?v=[0-9]+)?"')
+STYLESHEET = re.compile(rf'href="(?:{re.escape(BASE_PATH)})?/style\.css(?:\?v=[0-9]+)?"')
 
 # Cache buster for the one shared stylesheet. Bump it whenever style.css
 # changes in a way a cached copy would render wrongly; ``render`` writes it
 # into every page and the generators read it from here (economy/topics.py,
 # notes/generate_release_notes.py), so no page can be left on an old copy.
 STYLE_VERSION = 51
-STYLE_HREF = f"/style.css?v={STYLE_VERSION}"
+STYLE_HREF = url(f"/style.css?v={STYLE_VERSION}")
 
 # Inter (latin) is the body face on every page, but the browser only finds the
 # file after it has fetched and parsed fonts.css and laid out text. With
@@ -32,8 +34,8 @@ STYLE_HREF = f"/style.css?v={STYLE_VERSION}"
 # 1440 px. Preloading it starts the download with the HTML, so the first paint
 # is already in Inter. JetBrains Mono is not preloaded: 14 pages never use it.
 # ``render`` writes the line into every page; economy/topics.py emits it too.
-FONTS_CSS_LINK = '<link rel="stylesheet" href="/vendor/fonts/fonts.css" />'
-FONT_PRELOAD = (
+FONTS_CSS_LINK = mount('<link rel="stylesheet" href="/vendor/fonts/fonts.css" />')
+FONT_PRELOAD = mount(
     '<link rel="preload" href="/vendor/fonts/inter-latin.woff2" as="font" '
     'type="font/woff2" crossorigin />'
 )
@@ -358,13 +360,13 @@ def subtabs(url: str) -> str | None:
 
 # Every page with a StepPanel or an "On this page" rail loads the one shared
 # script; the inline copies it replaced must not come back.
-STEPPER_TAG = '<script src="/stepper.js" defer></script>'
+STEPPER_TAG = mount('<script src="/stepper.js" defer></script>')
 INLINE_STEPPER = re.compile(r"<script>(?:(?!</script>).)*?(?:\.meth-step|\.page-rail)", re.DOTALL)
 
 
 # Section sub-nav script (r12): folds the topic links into a "Topics" menu on
 # narrow screens. Added to every page carrying .economy-subnav.
-SUBNAV_TAG = '<script src="/assets/subnav.js" defer></script>'
+SUBNAV_TAG = mount('<script src="/assets/subnav.js" defer></script>')
 
 
 def needs_stepper(source: str) -> bool:
@@ -599,6 +601,10 @@ def render(path: Path, source: str | None = None) -> str:
     """
     if source is None:
         source = path.read_text()
+    # Mount first, so the presence checks below compare like with like, and
+    # again last, for the header, footer and sub-tabs this function stamps in
+    # (site_paths.py: every path on the page goes under BASE_PATH).
+    source = mount(source)
     updated, replacements = HEADER.subn(header(path), source, count=1)
     if replacements != 1:
         raise ValueError(f"could not locate navigation in {path.relative_to(ROOT)}")
@@ -635,7 +641,7 @@ def render(path: Path, source: str | None = None) -> str:
         updated = updated.replace("</body>", f"{SUBNAV_TAG}\n</body>", 1)
     if needs_stepper(updated) and STEPPER_TAG not in updated:
         updated = updated.replace("</body>", f"{STEPPER_TAG}\n</body>", 1)
-    return updated
+    return mount(updated)
 
 
 def main() -> int:

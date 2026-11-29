@@ -1,0 +1,173 @@
+#!/usr/bin/env python3
+"""Mount every site path under the public base path, ``/macro``.
+
+Why this file exists
+--------------------
+PolicyEngine Macro is published at https://www.policyengine.org/macro. The
+policyengine.org website proxies ``/macro`` and everything under it to this
+Vercel project (an app zone: ``website/src/data/appZoneRoutes.ts`` in
+PolicyEngine/policyengine-app-v2), and ``vercel.json`` serves this tree under
+``/macro`` as well as at the project root. A page reached through
+policyengine.org resolves a root path such as ``/models`` against
+policyengine.org, where it is the website's own namespace and a 404, so every
+link, image, stylesheet, object, font and fetch that names a path on this site
+has to carry the prefix: ``/macro/models``, not ``/models``.
+
+Authors and generators keep writing root paths. ``mount`` adds the prefix.
+``site_nav.render`` applies it to every page it stamps, and each generator
+that splices a block into a page applies it to that block, so every
+``--check`` gate compares mounted output with mounted pages. The bare
+invocation of this script checks every served file and fails on a root path
+that lacks the prefix; ``--write`` fixes them in place.
+
+What it rewrites
+----------------
+Only three shapes, the ones the site uses (counted on 29 Nov 2026: 2,571
+``href``, 287 ``src`` and 6 ``<object data>`` attributes, 29 CSS ``url()``
+references and one ``fetch``):
+
+* an ``href``, ``src``, ``data``, ``action`` or ``poster`` attribute whose
+  quoted value starts with a single ``/``;
+* a CSS ``url(/...)``, quoted or not;
+* a ``fetch('/...')``.
+
+``//host`` (protocol-relative), ``https://...``, fragments and page-relative
+paths are left alone, and so is a path that already starts with the base
+path, which makes ``mount`` idempotent. The site root ``/`` becomes ``/macro``
+(not ``/macro/``): ``trailingSlash`` is false here and on policyengine.org, so
+the bare form is the one that does not redirect.
+
+Changing ``BASE_PATH`` moves the whole site. Set it to ``""`` to serve from a
+host root again (for example a subdomain), and ``mount`` becomes a no-op;
+pages already mounted under the old prefix then need their prefix removed,
+which this script does not do.
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+
+# The public path the policyengine.org website proxies to this project.
+BASE_PATH = "/macro"
+
+# The attribute names themselves, so ``data-src`` or ``aria-*`` never match,
+# while ``xlink:href`` does.
+_ATTRIBUTE = r"(?<![\w-])(?:href|src|data|action|poster)\s*=\s*[\"']"
+_CSS_URL = r"\burl\(\s*[\"']?"
+_FETCH = r"\bfetch\(\s*[\"'`]"
+# Everything up to and including the single leading slash of a root path.
+_ROOT_PATH = re.compile(rf"(?:{_ATTRIBUTE}|{_CSS_URL}|{_FETCH})/(?!/)")
+# Characters that end a path where it is the bare site root: a closing quote
+# or parenthesis, a query or a fragment.
+_ROOT_ENDS = "\"'`)?#"
+
+
+def _already_mounted(tail: str) -> bool:
+    name = BASE_PATH.lstrip("/")
+    return tail.startswith(name) and (
+        len(tail) == len(name) or tail[len(name)] in "/" + _ROOT_ENDS
+    )
+
+
+def _mount_match(match: re.Match[str]) -> str:
+    lead = match.group(0)[:-1]  # everything before the leading slash
+    tail = match.string[match.end():]
+    if _already_mounted(tail):
+        return match.group(0)
+    if not tail or tail[0] in _ROOT_ENDS:
+        return lead + BASE_PATH
+    return lead + BASE_PATH + "/"
+
+
+def mount(text: str) -> str:
+    """``text`` with every root path on this site moved under ``BASE_PATH``."""
+    if not BASE_PATH:
+        return text
+    return _ROOT_PATH.sub(_mount_match, text)
+
+
+def url(path: str) -> str:
+    """One root path, mounted: ``url("/models")`` -> ``"/macro/models"``."""
+    return mount(f'href="{path}"')[len('href="'):-1]
+
+
+# The files a visitor's browser loads from this project. Third-party JavaScript
+# under vendor/ is left as shipped; vendor/ CSS (MathJax, fonts) names our own
+# font paths, so it is mounted. Tests, tooling and the integration package are
+# not served as pages.
+_SERVED_SUFFIXES = {".html", ".css", ".svg", ".js"}
+_NOT_SERVED_ROOTS = {".github", "tests", "integration", "node_modules"}
+
+
+def served_files(root: Path = ROOT) -> list[Path]:
+    """Every tracked file of a served type, from git's index.
+
+    Read from git, not the filesystem, so a local virtualenv or a build
+    directory never enters the check.
+    """
+    listed = subprocess.run(
+        ["git", "ls-files", "-z"], cwd=root, check=True, capture_output=True, text=True
+    ).stdout.split("\0")
+    files = []
+    for name in listed:
+        if not name:
+            continue
+        path = Path(name)
+        if path.suffix not in _SERVED_SUFFIXES or path.parts[0] in _NOT_SERVED_ROOTS:
+            continue
+        if path.parts[0] == "vendor" and path.suffix == ".js":
+            continue
+        files.append(root / path)
+    return sorted(files)
+
+
+def unmounted(text: str) -> list[tuple[int, str]]:
+    """(line, snippet) for each root path in ``text`` that lacks the prefix."""
+    found = []
+    for match in _ROOT_PATH.finditer(text):
+        if _mount_match(match) == match.group(0):
+            continue
+        line = text.count("\n", 0, match.start()) + 1
+        end = text.find("\n", match.start())
+        found.append((line, text[match.start():end if end != -1 else None][:80]))
+    return found
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--write", action="store_true", help="mount the files in place")
+    args = parser.parse_args()
+
+    stale: list[tuple[Path, list[tuple[int, str]]]] = []
+    for path in served_files():
+        source = path.read_text()
+        problems = unmounted(source)
+        if not problems:
+            continue
+        stale.append((path, problems))
+        if args.write:
+            path.write_text(mount(source))
+
+    if args.write:
+        print(f"mounted {len(stale)} file(s) under {BASE_PATH or '/'}")
+        return 0
+    if stale:
+        for path, problems in stale:
+            for line, snippet in problems[:3]:
+                print(f"FAIL {path.relative_to(ROOT)}:{line}: {snippet}", file=sys.stderr)
+            if len(problems) > 3:
+                print(f"     … and {len(problems) - 3} more in this file", file=sys.stderr)
+        print(f"run python3 site_paths.py --write to mount them under {BASE_PATH}", file=sys.stderr)
+        return 1
+    print(f"OK — every served path is under {BASE_PATH or '/'}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
