@@ -44,6 +44,12 @@ CONFIG = json.loads((ROOT / "vercel.json").read_text())
         ("url('/vendor/fonts/a.woff2')", f"url('{BASE}/vendor/fonts/a.woff2')"),
         ("url(/assets/a.svg)", f"url({BASE}/assets/a.svg)"),
         ("fetch('/olg/figures/tpi_data.json')", f"fetch('{BASE}/olg/figures/tpi_data.json')"),
+        # A CSS selector tests the mounted value, so it is mounted too.
+        ('.chip[href="/pe"]', f'.chip[href="{BASE}/pe"]'),
+        ('.chip[href^="/connect"]', f'.chip[href^="{BASE}/connect"]'),
+        # A quoted root that a script extends keeps its slash.
+        ('a.href = "/" + slug;', f'a.href = "{BASE}/" + slug;'),
+        ("fetch('/'+path)", f"fetch('{BASE}/'+path)"),
     ],
 )
 def test_mount_prefixes_root_paths(before, after):
@@ -62,6 +68,9 @@ def test_mount_prefixes_root_paths(before, after):
         '<p>Paths such as /models are prose, not links.</p>',
         'data-src="/a-data-attribute"',
         'aria-describedby="/not-a-url"',
+        # Suffix and substring selectors match mounted links as written.
+        '.chip[href$="/code"]',
+        '.chip[href*="/models"]',
     ],
 )
 def test_mount_leaves_other_urls_alone(unchanged):
@@ -74,6 +83,29 @@ def test_mount_leaves_other_urls_alone(unchanged):
 def test_mount_is_idempotent(path):
     once = site_paths.mount(f'href="{path}"')
     assert site_paths.mount(once) == once
+
+
+@pytest.mark.parametrize(
+    "text", ['a.href = "/" + slug;', '.chip[href^="/connect"]', "fetch('/' + p)"]
+)
+def test_mount_is_idempotent_on_selectors_and_concatenation(text):
+    once = site_paths.mount(text)
+    assert site_paths.mount(once) == once
+
+
+def test_a_page_nobody_has_added_yet_is_still_checked(tmp_path):
+    """A generator can create a page before anyone runs ``git add``; the
+    refresh driver runs the gates in that state, so the check must see it."""
+    import subprocess
+
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    (tmp_path / ".gitignore").write_text(".venv/\n")
+    (tmp_path / "new").mkdir()
+    (tmp_path / "new" / "index.html").write_text('<a href="/models">x</a>')
+    (tmp_path / ".venv").mkdir()
+    (tmp_path / ".venv" / "page.html").write_text('<a href="/models">x</a>')
+    served = [p.relative_to(tmp_path).as_posix() for p in site_paths.served_files(tmp_path)]
+    assert served == ["new/index.html"]
 
 
 def test_a_top_level_path_that_merely_starts_with_the_base_name_is_still_mounted():
@@ -147,3 +179,21 @@ def test_every_path_scoped_header_rule_has_a_twin_under_the_base_path():
         "add a twin with the same headers, source prefixed by "
         f"{BASE}, for: " + ", ".join(missing)
     )
+
+
+def test_each_header_twin_sits_right_after_its_original():
+    """Vercel applies every matching header rule in order, and a later rule
+    overrides an earlier one's value for the same key. A twin placed right
+    after its original keeps the same place among the pattern rules
+    (``/(.*).css``, ``/(.*).js``), so a file gets the same headers at
+    ``/vendor/x.css`` and ``/macro/vendor/x.css``."""
+    rules = CONFIG["headers"]
+    misplaced = []
+    for index, rule in enumerate(rules):
+        source = rule["source"]
+        if source.startswith("/(") or source == BASE or source.startswith(BASE + "/"):
+            continue
+        following = rules[index + 1] if index + 1 < len(rules) else {}
+        if following.get("source") != BASE + source or following.get("headers") != rule["headers"]:
+            misplaced.append(source)
+    assert not misplaced, f"put each {BASE} twin directly after its original: " + ", ".join(misplaced)

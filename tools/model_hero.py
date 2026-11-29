@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CSS_LINK = '<link rel="stylesheet" href="/models/model-pages.css?v=24" />'
+CSS_LINK = '<link rel="stylesheet" href="/models/model-pages.css?v=25" />'
 
 sys.path.insert(0, str(ROOT))
 import site_nav  # noqa: E402  one icon system: session-wide Lucide set

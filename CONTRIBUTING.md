@@ -73,7 +73,7 @@ hand-written and part generated. Edit outside the markers freely; never inside.
 | generator | what it owns | `--check` in CI |
 |-----------|--------------|-----------------|
 | `site_nav.py` | the global `<header class="nav">`, the pathway crumbs and the footer link row on **every** page. `--write` rewrites them; the bare invocation is the check, and it also fails on any page with no nav that is not in `NAV_EXEMPT`. | `site-provenance.yml` |
-| `site_paths.py` | the base path, `/macro`, on every root path in every served HTML, CSS, SVG and site JavaScript file (`href`, `src`, `<object data>`, CSS `url()`, `fetch`). Write root paths (`/models`) anywhere; `site_nav.py --write` and every generator mount their output, and `--write` here mounts the rest. The bare invocation is the check. See *Served under policyengine.org/macro* below. | `site-provenance.yml` |
+| `site_paths.py` | the base path, `/macro`, on every root path in every served HTML, CSS, SVG and site JavaScript file (`href`, `src`, `<object data>`, CSS `url()`, CSS `[href=…]` and `[href^=…]` selectors, `fetch`). Write root paths (`/models`) anywhere; `site_nav.py --write` and every generator mount their output, and `--write` here mounts the rest. The bare invocation is the check. See *Served under policyengine.org/macro* below. | `site-provenance.yml` |
 | `site_contract.py` | not a generator — a check-only contract over the public model inventory, the economy navigation, editorial claims, the documented MCP tool count, the `model NN` ordinals and every cross-page fragment anchor. | `site-provenance.yml` |
 | `data/fetch.py` | the append-only vintage store under `data/vintages/` and the flattened `data/latest/`, from ONS, the Bank of England and FRED. `--check` validates the store and fetches nothing. | `data-immutability.yml` |
 | `data/build_page.py` | the **data-store block inside `economy/index.html`** (between the `data-store` markers) and **`data/calendar.ics`**. There is no `/data` page; `/data` 308s to `/economy#data`. | `site-provenance.yml` |
@@ -109,7 +109,9 @@ root. So:
   Through policyengine.org a bare `/models` is the website's namespace and
   404s. Write root paths if you like, then run `python3 site_paths.py --write`
   (or `site_nav.py --write`, which mounts every page it stamps); CI fails on
-  any that are left.
+  any that are left in the shapes `site_paths.py` mounts. It cannot see a
+  `srcset`, a `window.location = "/..."` or a path a script assembles
+  without a quoted leading `/`, so write those with the prefix yourself.
 - **Every redirect and every path-scoped header rule in `vercel.json` has a
   `/macro` twin.** Vercel matches both on the requested path, before the
   rewrite, so `/papers` never sees a request for `/macro/papers`.

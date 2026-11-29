@@ -14,7 +14,7 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 - **Base path.** Every link, image, stylesheet, object, font and fetch on the site now names a path under `/macro` (`site_paths.py`, `BASE_PATH`), so the site works when www.policyengine.org/macro proxies to this project. The project's own Vercel host still serves every page at its root as well.
 - **`vercel.json`.** Rewrites serve the tree under `/macro`; each of the 81 redirects and the 10 path-scoped header rules has a `/macro` twin.
-- **Generators.** `site_nav.render` and every generator that writes a page or a block mount their output, so each `--check` gate compares mounted pages. A new CI step, `python3 site_paths.py`, fails on any root path left without the prefix.
+- **Generators.** `site_nav.render` and every generator that writes a page or a block mount their output, so each `--check` gate compares mounted pages. A new CI step, `python3 site_paths.py`, fails on a root path left without the prefix in any shape it mounts: an `href`, `src`, `data`, `action` or `poster` attribute or a CSS selector on one, a CSS `url()`, or a `fetch`. It checks pages a generator has created but nobody has added yet, too. `models/model-pages.css` v25, for its two mounted `[href^=…]` selectors.
 - **PolicyEngine site bar.** Every page now opens with PolicyEngine's wordmark and its Research, Model, API, Python and Donate links (`site_nav.pe_shell`), which policyengine.org requires of every page it serves. `style.css` v52.
 - **Not changed yet**: canonical and `og:url` links, `sitemap.xml`, the README link, `CITATION.cff` and `integration/pyproject.toml` still name policyengine-macro.vercel.app. They move once www.policyengine.org/macro is live.
 

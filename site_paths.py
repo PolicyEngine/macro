@@ -22,14 +22,23 @@ that lacks the prefix; ``--write`` fixes them in place.
 
 What it rewrites
 ----------------
-Only three shapes, the ones the site uses (counted on 29 Nov 2026: 2,571
-``href``, 287 ``src`` and 6 ``<object data>`` attributes, 29 CSS ``url()``
-references and one ``fetch``):
+Only the shapes the site uses (counted on 29 Nov 2026: 2,571 ``href``, 287
+``src`` and 6 ``<object data>`` attributes, 29 CSS ``url()`` references and
+one ``fetch``):
 
 * an ``href``, ``src``, ``data``, ``action`` or ``poster`` attribute whose
-  quoted value starts with a single ``/``;
+  quoted value starts with a single ``/``, and a CSS attribute selector on one
+  of them, exact or prefix (``[href="/pe"]``, ``[href^="/connect"]``), so the
+  selector still matches the mounted link;
 * a CSS ``url(/...)``, quoted or not;
 * a ``fetch('/...')``.
+
+A quoted root followed by ``+`` (``"/" + slug``) becomes ``"/macro/"``, so the
+concatenation still yields a path under the prefix.
+
+The check sees only these shapes. A root path written any other way (a
+``srcset``, ``window.location = "/models"``, a string a script assembles
+without a leading quoted ``/``) passes it silently, so mount those by hand.
 
 ``//host`` (protocol-relative), ``https://...``, fragments and page-relative
 paths are left alone, and so is a path that already starts with the base
@@ -57,8 +66,10 @@ ROOT = Path(__file__).resolve().parent
 BASE_PATH = "/macro"
 
 # The attribute names themselves, so ``data-src`` or ``aria-*`` never match,
-# while ``xlink:href`` does.
-_ATTRIBUTE = r"(?<![\w-])(?:href|src|data|action|poster)\s*=\s*[\"']"
+# while ``xlink:href`` does. ``^=`` covers CSS prefix selectors such as
+# ``[href^="/connect"]``, which must test the mounted value; ``$=`` and ``*=``
+# match the end or the middle of a path and stay as written.
+_ATTRIBUTE = r"(?<![\w-])(?:href|src|data|action|poster)\s*\^?=\s*[\"']"
 _CSS_URL = r"\burl\(\s*[\"']?"
 _FETCH = r"\bfetch\(\s*[\"'`]"
 # Everything up to and including the single leading slash of a root path.
@@ -66,6 +77,8 @@ _ROOT_PATH = re.compile(rf"(?:{_ATTRIBUTE}|{_CSS_URL}|{_FETCH})/(?!/)")
 # Characters that end a path where it is the bare site root: a closing quote
 # or parenthesis, a query or a fragment.
 _ROOT_ENDS = "\"'`)?#"
+# A quoted bare root that a script extends: ``"/" + slug``.
+_CONCATENATED = re.compile(r"[\"'`]\s*\+")
 
 
 def _already_mounted(tail: str) -> bool:
@@ -80,6 +93,8 @@ def _mount_match(match: re.Match[str]) -> str:
     tail = match.string[match.end():]
     if _already_mounted(tail):
         return match.group(0)
+    if _CONCATENATED.match(tail):
+        return lead + BASE_PATH + "/"
     if not tail or tail[0] in _ROOT_ENDS:
         return lead + BASE_PATH
     return lead + BASE_PATH + "/"
@@ -106,17 +121,19 @@ _NOT_SERVED_ROOTS = {".github", "tests", "integration", "node_modules"}
 
 
 def served_files(root: Path = ROOT) -> list[Path]:
-    """Every tracked file of a served type, from git's index.
+    """Every file of a served type that git tracks or would track.
 
-    Read from git, not the filesystem, so a local virtualenv or a build
-    directory never enters the check.
+    Read from git, not the filesystem, so a git-ignored virtualenv or build
+    directory never enters the check, while a page a generator has just
+    created, and nobody has added yet, does.
     """
     listed = subprocess.run(
-        ["git", "ls-files", "-z"], cwd=root, check=True, capture_output=True, text=True
+        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+        cwd=root, check=True, capture_output=True, text=True,
     ).stdout.split("\0")
     files = []
-    for name in listed:
-        if not name:
+    for name in sorted(set(listed)):
+        if not name or not (root / name).is_file():
             continue
         path = Path(name)
         if path.suffix not in _SERVED_SUFFIXES or path.parts[0] in _NOT_SERVED_ROOTS:
