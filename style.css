@@ -4961,7 +4961,7 @@ code, pre, kbd, samp, .codeblock pre, .codeblock code { font-family: var(--code)
   width: 28px;
   height: 28px;
   border-radius: 6px;
-  background: #FFFFFF url("/assets/policyengine-mark.svg") center / 22px no-repeat;
+  background: #FFFFFF url("/macro/assets/policyengine-mark.svg") center / 22px no-repeat;
 }
 .doc main > .hero > .hero-inner > .lede,
 .doc main > .hero > .hero-inner > .eyebrow,
@@ -5049,8 +5049,8 @@ code, pre, kbd, samp, .codeblock pre, .codeblock code { font-family: var(--code)
 .model-tabs-link[href$="/code"] { --tab-icon: var(--i-code); }
 .model-tabs-link[href^="/papers/"], .model-tabs-link[href^="/reports/"] { --tab-icon: var(--i-doc); }
 .economy-topics a { --tab-icon: var(--i-chart); }
-.economy-topics a[href="/forecasts"], .economy-topics a[href="/forecasts/us"] { --tab-icon: var(--i-check); }
-.economy-topics a[href="/economy"], .economy-topics a[href="/economy/us"] { --tab-icon: var(--i-list); }
+.economy-topics a[href="/macro/forecasts"], .economy-topics a[href="/macro/forecasts/us"] { --tab-icon: var(--i-check); }
+.economy-topics a[href="/macro/economy"], .economy-topics a[href="/macro/economy/us"] { --tab-icon: var(--i-list); }
 .economy-subnav-scope a { --tab-icon: var(--i-globe); }
 .economy-subnav .model-tabs-link, .economy-subnav .economy-topics a { font-size: var(--fs-body); }
 .economy-subnav-label { font-size: var(--fs-small); font-weight: 500; color: var(--text-faint); }
@@ -5773,10 +5773,10 @@ details.dim-fold > summary::after { flex: 0 0 auto; }
   --i-alert: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01'/%3E%3C/svg%3E");
   --i-wrench: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.7 6.3a4 4 0 0 0 5 5L21 13a6 6 0 0 1-8 1l-6.5 6.5a2.1 2.1 0 0 1-3-3L10 11a6 6 0 0 1 1-8l1.7 1.3a4 4 0 0 0 2 2z'/%3E%3C/svg%3E");
 }
-.model-tabs-row > .model-tabs-link[href="/models"] { --tab-icon: var(--i-signpost); }
-.model-tabs-link[href="/models/side-by-side"] { --tab-icon: var(--i-table); }
-.model-tabs-link[href="/models/combine"] { --tab-icon: var(--i-link); }
-.model-tabs-link[href="/models/papers"] { --tab-icon: var(--i-book); }
+.model-tabs-row > .model-tabs-link[href="/macro/models"] { --tab-icon: var(--i-signpost); }
+.model-tabs-link[href="/macro/models/side-by-side"] { --tab-icon: var(--i-table); }
+.model-tabs-link[href="/macro/models/combine"] { --tab-icon: var(--i-link); }
+.model-tabs-link[href="/macro/models/papers"] { --tab-icon: var(--i-book); }
 .model-tabs-row > .model-tabs-link[href="#connect"] { --tab-icon: var(--i-plug); }
 .model-tabs-link[href="#cli"] { --tab-icon: var(--i-terminal); }
 .model-tabs-link[href="#code"] { --tab-icon: var(--i-code); }
@@ -5888,7 +5888,7 @@ code, pre, kbd, samp { font-variant-ligatures: none; font-feature-settings: "cal
 /* /models "More on the models": the four other tabs as one row on the canvas. */
 .where-next .models-more { grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); }
 /* === r5:compare === */
-.model-tabs-link[href="/models/compare"] { --tab-icon: var(--i-layers); }
+.model-tabs-link[href="/macro/models/compare"] { --tab-icon: var(--i-layers); }
 /* /models/compare: "same question, every model" (macro#213). Verdicts are
    words in a filled/bordered pill, never a tick; colour is a second cue. */
 .cmp-chips { margin-top: var(--s-3); }
@@ -7090,15 +7090,15 @@ main > .lp-section:last-child { margin-bottom: 80px; }
   .nav-links a svg, .mp-subnav a svg { color: #94A3B8; }
 }
 @media (min-width: 1025px) {
-  .mc-grid > .mc-card[href="/pe"] { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto minmax(0, 1.1fr) auto;
+  .mc-grid > .mc-card[href="/macro/pe"] { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto minmax(0, 1.1fr) auto;
     grid-template-areas: "icon name pill verdict go" "icon q pill verdict go"; column-gap: 20px; row-gap: 2px; align-items: center; }
-  .mc-card[href="/pe"] .mc-top { display: contents; }
-  .mc-card[href="/pe"] .icon-tile { grid-area: icon; }
-  .mc-card[href="/pe"] .lp-pill { grid-area: pill; }
-  .mc-grid > .mc-card[href="/pe"] > .mc-name { grid-area: name; }
-  .mc-grid > .mc-card[href="/pe"] > .mc-q { grid-area: q; }
-  .mc-grid > .mc-card[href="/pe"] > .mc-verdict { grid-area: verdict; grid-row: auto; border-top: 0; padding-top: 0; }
-  .mc-grid > .mc-card[href="/pe"] > .mc-go { grid-area: go; margin: 0; padding: 0; }
+  .mc-card[href="/macro/pe"] .mc-top { display: contents; }
+  .mc-card[href="/macro/pe"] .icon-tile { grid-area: icon; }
+  .mc-card[href="/macro/pe"] .lp-pill { grid-area: pill; }
+  .mc-grid > .mc-card[href="/macro/pe"] > .mc-name { grid-area: name; }
+  .mc-grid > .mc-card[href="/macro/pe"] > .mc-q { grid-area: q; }
+  .mc-grid > .mc-card[href="/macro/pe"] > .mc-verdict { grid-area: verdict; grid-row: auto; border-top: 0; padding-top: 0; }
+  .mc-grid > .mc-card[href="/macro/pe"] > .mc-go { grid-area: go; margin: 0; padding: 0; }
 }
 @media (max-width: 768px) { .mc-go { display: none; } .mc-card { padding: 16px; gap: 10px; } .mc-verdict { padding-top: 10px; } }
 .mp .class-glossary > div { box-shadow: none; border: 0; background: var(--ab-inset); border-radius: 10px; padding: 12px 14px; }
@@ -7284,14 +7284,14 @@ main > .lp-section:last-child { margin-bottom: 80px; }
   .mp-hero { padding: 20px 0 16px; }
   .mp-hero h1 { font-size: 24px; }
   .mp-hero .lp-lede { margin-top: 8px; font-size: 15px; }
-  .mc-grid > .mc-card[href="/pe"] { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; grid-template-areas: "icon name pill" "icon q pill" "verdict verdict verdict"; column-gap: 14px; row-gap: 2px; align-items: center; }
-  .mc-card[href="/pe"] .mc-top { display: contents; }
-  .mc-card[href="/pe"] .icon-tile { grid-area: icon; }
-  .mc-card[href="/pe"] .lp-pill { grid-area: pill; }
-  .mc-grid > .mc-card[href="/pe"] > .mc-name { grid-area: name; }
-  .mc-grid > .mc-card[href="/pe"] > .mc-q { grid-area: q; }
-  .mc-grid > .mc-card[href="/pe"] > .mc-verdict { grid-area: verdict; margin-top: 10px; }
-  .mc-grid > .mc-card[href="/pe"] > .mc-go { display: none; }
+  .mc-grid > .mc-card[href="/macro/pe"] { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; grid-template-areas: "icon name pill" "icon q pill" "verdict verdict verdict"; column-gap: 14px; row-gap: 2px; align-items: center; }
+  .mc-card[href="/macro/pe"] .mc-top { display: contents; }
+  .mc-card[href="/macro/pe"] .icon-tile { grid-area: icon; }
+  .mc-card[href="/macro/pe"] .lp-pill { grid-area: pill; }
+  .mc-grid > .mc-card[href="/macro/pe"] > .mc-name { grid-area: name; }
+  .mc-grid > .mc-card[href="/macro/pe"] > .mc-q { grid-area: q; }
+  .mc-grid > .mc-card[href="/macro/pe"] > .mc-verdict { grid-area: verdict; margin-top: 10px; }
+  .mc-grid > .mc-card[href="/macro/pe"] > .mc-go { display: none; }
 }
 .mc-count:not(:empty) { margin-bottom: 12px; }
 .mp #compare tbody th { display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 10px; align-items: start; }
@@ -7333,13 +7333,13 @@ main > .lp-section:last-child { margin-bottom: 80px; }
 @media (min-width: 1024px) {
   .lp-model:not(.lp-model-core) .lp-model-meta .lp-pill:first-child { position: absolute; top: 22px; right: 52px; }
 }
-@media (min-width: 768px) and (max-width: 1100px) { .mc-grid > .mc-card[href="/pe"] > .mc-go { display: inline-flex; grid-area: verdict; justify-self: end; } }
+@media (min-width: 768px) and (max-width: 1100px) { .mc-grid > .mc-card[href="/macro/pe"] > .mc-go { display: inline-flex; grid-area: verdict; justify-self: end; } }
 /* round-4 fixes */
 .lp-capline { display: inline-flex; align-items: center; gap: 8px; }
 .lp-capline svg { margin-right: 0; }
 @media (min-width: 1025px) {
-  .mc-grid > .mc-card[href="/pe"] { align-items: center; }
-  .mc-grid > .mc-card[href="/pe"] > .mc-verdict { flex-direction: row; align-items: center; align-self: center; margin: 0; }
+  .mc-grid > .mc-card[href="/macro/pe"] { align-items: center; }
+  .mc-grid > .mc-card[href="/macro/pe"] > .mc-verdict { flex-direction: row; align-items: center; align-self: center; margin: 0; }
 }
 .jn-panel .meth-inline { display: block; margin-top: 16px; }
 .jn-panel .meth-sec-title { text-transform: none; }
@@ -8517,9 +8517,9 @@ main .band-head[data-icon]::before, main .band-head::before {
    38. Mid-run review (group A)
    ===================================================================== */
 .cc, .cc-uk, .cc-us { box-shadow: none !important; border: 1px solid var(--ab-border); border-radius: 999px !important; background: var(--card); }
-.mc-grid > .mc-card[href="/pe"] > .mc-fail { grid-column: 1 / -1 !important; grid-area: auto !important; }
-@media (min-width: 1025px) { .mc-grid > .mc-card[href="/pe"] { grid-template-areas: "icon name pill verdict go" "icon q pill verdict go" ". fail fail fail ." !important; } .mc-grid > .mc-card[href="/pe"] > .mc-fail { grid-area: fail !important; } }
-@media (min-width: 768px) and (max-width: 1100px) { .mc-grid > .mc-card[href="/pe"] { grid-template-areas: "icon name pill" "icon q pill" "verdict verdict verdict" "fail fail fail" !important; } .mc-grid > .mc-card[href="/pe"] > .mc-fail { grid-area: fail !important; } }
+.mc-grid > .mc-card[href="/macro/pe"] > .mc-fail { grid-column: 1 / -1 !important; grid-area: auto !important; }
+@media (min-width: 1025px) { .mc-grid > .mc-card[href="/macro/pe"] { grid-template-areas: "icon name pill verdict go" "icon q pill verdict go" ". fail fail fail ." !important; } .mc-grid > .mc-card[href="/macro/pe"] > .mc-fail { grid-area: fail !important; } }
+@media (min-width: 768px) and (max-width: 1100px) { .mc-grid > .mc-card[href="/macro/pe"] { grid-template-areas: "icon name pill" "icon q pill" "verdict verdict verdict" "fail fail fail" !important; } .mc-grid > .mc-card[href="/macro/pe"] > .mc-fail { grid-area: fail !important; } }
 @media (min-width: 641px) { .lp-term pre { white-space: pre-wrap !important; overflow-wrap: anywhere; font-size: 12px; } }
 .lp-capchip svg, .lp-capline svg { margin-right: 6px !important; flex: 0 0 auto; }
 .fv-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
@@ -8756,8 +8756,8 @@ main .band-head[data-icon]::before, main .band-head::before {
 .mc-card .mc-go { margin-top: auto !important; padding-top: 12px; }
 .mc-card .mc-q { margin-top: 4px !important; }
 @media (min-width: 1025px) {
-  .home-models > .mc-card[href="/pe"] { grid-template-columns: 40px minmax(0, 1fr) auto !important; grid-template-areas: "icon name pill" "icon q go" !important; column-gap: 16px !important; }
-  .home-models > .mc-card[href="/pe"] > .mc-go { justify-self: end; align-self: end; padding-top: 0; }
+  .home-models > .mc-card[href="/macro/pe"] { grid-template-columns: 40px minmax(0, 1fr) auto !important; grid-template-areas: "icon name pill" "icon q go" !important; column-gap: 16px !important; }
+  .home-models > .mc-card[href="/macro/pe"] > .mc-go { justify-self: end; align-self: end; padding-top: 0; }
 }
 
 /* 42h. Forecast record: stats in a row under the dots, never a squeezed side column */

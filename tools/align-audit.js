@@ -1,5 +1,5 @@
 /* Alignment audit (r14). Paste into the console, or load with
-   <script src="/tools/align-audit.js">, to list blocks whose left or right
+   <script src="/macro/tools/align-audit.js">, to list blocks whose left or right
    edge leaves the content column, or sit at a stray inset (1–40px in from
    the column edge) without being inside a card. Column edges come from the
    tab bar's first link and the header brand, so they follow the shell.
