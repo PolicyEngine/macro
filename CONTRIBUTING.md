@@ -73,6 +73,7 @@ hand-written and part generated. Edit outside the markers freely; never inside.
 | generator | what it owns | `--check` in CI |
 |-----------|--------------|-----------------|
 | `site_nav.py` | the global `<header class="nav">`, the pathway crumbs and the footer link row on **every** page. `--write` rewrites them; the bare invocation is the check, and it also fails on any page with no nav that is not in `NAV_EXEMPT`. | `site-provenance.yml` |
+| `site_paths.py` | the base path, `/macro`, on every root path in every served HTML, CSS, SVG and site JavaScript file (`href`, `src`, `<object data>`, CSS `url()`, `fetch`). Write root paths (`/models`) anywhere; `site_nav.py --write` and every generator mount their output, and `--write` here mounts the rest. The bare invocation is the check. See *Served under policyengine.org/macro* below. | `site-provenance.yml` |
 | `site_contract.py` | not a generator — a check-only contract over the public model inventory, the economy navigation, editorial claims, the documented MCP tool count, the `model NN` ordinals and every cross-page fragment anchor. | `site-provenance.yml` |
 | `data/fetch.py` | the append-only vintage store under `data/vintages/` and the flattened `data/latest/`, from ONS, the Bank of England and FRED. `--check` validates the store and fetches nothing. | `data-immutability.yml` |
 | `data/build_page.py` | the **data-store block inside `economy/index.html`** (between the `data-store` markers) and **`data/calendar.ics`**. There is no `/data` page; `/data` 308s to `/economy#data`. | `site-provenance.yml` |
@@ -95,6 +96,29 @@ Run the generator, commit both the script change and its output, and check that
 `--check` passes. `sitemap.xml` is otherwise **hand-maintained**: only the
 `economy-topics` and `generated-release-notes` blocks are generated, so any
 other new page needs a `<loc>` added by hand (see *Adding a model* below).
+
+### Served under policyengine.org/macro
+
+The public address is https://www.policyengine.org/macro. The policyengine.org
+website proxies `/macro` and everything under it to this Vercel project (an app
+zone in PolicyEngine/policyengine-app-v2's `website/src/data/appZoneRoutes.ts`),
+and `vercel.json` serves the tree under `/macro` as well as at the project's
+root. So:
+
+- **Every path on a page carries the prefix**: `/macro/models`, not `/models`.
+  Through policyengine.org a bare `/models` is the website's namespace and
+  404s. Write root paths if you like, then run `python3 site_paths.py --write`
+  (or `site_nav.py --write`, which mounts every page it stamps); CI fails on
+  any that are left.
+- **Every redirect and every path-scoped header rule in `vercel.json` has a
+  `/macro` twin.** Vercel matches both on the requested path, before the
+  rewrite, so `/papers` never sees a request for `/macro/papers`.
+  `tests/test_site_paths.py` names any twin that is missing.
+- **Every page carries the PolicyEngine site bar** above the Macro header
+  (`site_nav.pe_shell`): the wordmark and the Research, Model, API, Python and
+  Donate links. policyengine.org's app-zone shell audit fails a zone without
+  them.
+- **`BASE_PATH` in `site_paths.py` is the one place the prefix lives.**
 
 ### 2. The archives are append-only
 

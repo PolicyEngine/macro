@@ -12,6 +12,7 @@ from site_paths import BASE_PATH, mount, url
 
 ROOT = Path(__file__).resolve().parent
 HEADER = re.compile(
+    r'(?:<nav class="pe-shell".*?</nav>\s*)?'
     r'<header class="nav">.*?</header>\s*'
     r'(?:<nav class="section-tabs".*?</nav>\s*)?'
     r'(?:<nav class="crumbs.*?</nav>\s*)?',
@@ -24,7 +25,7 @@ STYLESHEET = re.compile(rf'href="(?:{re.escape(BASE_PATH)})?/style\.css(?:\?v=[0
 # changes in a way a cached copy would render wrongly; ``render`` writes it
 # into every page and the generators read it from here (economy/topics.py,
 # notes/generate_release_notes.py), so no page can be left on an old copy.
-STYLE_VERSION = 51
+STYLE_VERSION = 52
 STYLE_HREF = url(f"/style.css?v={STYLE_VERSION}")
 
 # Inter (latin) is the body face on every page, but the browser only finds the
@@ -418,6 +419,41 @@ def crumbs(path: Path) -> str:
     return ""
 
 
+# The PolicyEngine site shell. Every page served on policyengine.org carries
+# PolicyEngine's own header (the wordmark and the Research, Model, API and
+# Donate links), and an app zone renders it itself: the website proxies
+# /macro to this project and injects nothing (policyengine-app-v2,
+# docs/engineering/skills/repository-guidance.md, "The shell rule"). Its
+# app-zone-shell-audit fails a zone whose top 140 px lack the wordmark or any
+# of those four labels. So this bar sits above the Macro header on every page,
+# in the order and with the labels policyengine.org's own header uses. The
+# links are absolute: on this project's Vercel host a root path is this site.
+PE_SITE = "https://www.policyengine.org"
+# (path, label, shown on a phone). Python is the one link a phone drops, so the
+# four the audit needs fit in 375 px without scrolling the bar.
+PE_SHELL_LINKS = (
+    ("/us/research", "Research", True),
+    ("/us/model", "Model", True),
+    ("/us/api", "API", True),
+    ("/us/python", "Python", False),
+    ("/us/donate", "Donate", True),
+)
+
+
+def pe_shell() -> str:
+    links = "\n".join(
+        f'    <a{"" if on_phone else ' class="pe-shell-wide"'} href="{PE_SITE}{href}">{label}</a>'
+        for href, label, on_phone in PE_SHELL_LINKS
+    )
+    return (
+        '<nav class="pe-shell" aria-label="PolicyEngine">\n'
+        f'  <a class="pe-shell-home" href="{PE_SITE}/us"><img src="/assets/policyengine-white.png" '
+        'alt="PolicyEngine" width="96" height="20" /></a>\n'
+        f'  <span class="pe-shell-links">\n{links}\n  </span>\n'
+        "</nav>\n"
+    )
+
+
 GITHUB = (
     '    <a class="nav-gh" href="https://github.com/PolicyEngine/macro" aria-label="GitHub">'
     + icon("github", 18) + "</a>"
@@ -514,7 +550,7 @@ def header(path: Path) -> str:
         links.append(
             f"    <a{class_attr} href=\"{href}\"{current_attr}>{icon(key, 18)}{label}</a>"
         )
-    return """<header class="nav">
+    return pe_shell() + """<header class="nav">
   <div class="brand">
     <a class="brand-home" href="/" aria-label="PolicyEngine Macro home"><img class="brand-logo" src="/assets/policyengine-white.png" alt="PolicyEngine" width="115" height="24" /></a><span class="brand-name">Macro</span>
   </div>

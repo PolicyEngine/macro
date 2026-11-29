@@ -9071,3 +9071,50 @@ header.nav > .rv-progress { position: absolute !important; left: 0; right: 0; to
 @media (max-width: 720px), (pointer: coarse) {
   main :is(.codeblock, .lp-term) > .cb-copy::before { position: static; inset: auto; }
 }
+
+/* PolicyEngine site shell (site_nav.pe_shell). The site is served at
+   www.policyengine.org/macro, and every page there carries PolicyEngine's own
+   header bar, wordmark and site links, above the product's header. The bar
+   scrolls away; the Macro header below it stays sticky at the top. Colours are
+   literal, not tokens: the dark-mode palette lightens the teal scale, and this
+   bar keeps PolicyEngine's dark band with white text in both schemes. */
+.pe-shell {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-height: 44px;
+  padding: 0 max(var(--page-pad, 16px), calc((100% - var(--shell-max)) / 2 + var(--page-pad, 16px)));
+  background: #1D4044;
+  color: #FFFFFF;
+  font-family: var(--body);
+  font-size: 14px;
+  line-height: 1;
+}
+.pe-shell-home { display: inline-flex; flex: none; align-items: center; }
+.pe-shell-home img { display: block; width: auto; height: 20px; }
+.pe-shell-links {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  margin-left: auto;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.pe-shell-links::-webkit-scrollbar { display: none; }
+.pe-shell-links a {
+  flex: none;
+  padding: 8px 10px;
+  border-radius: 6px;
+  color: #FFFFFF;
+  font-weight: 500;
+  text-decoration: none;
+}
+.pe-shell-links a:hover { background: rgba(255, 255, 255, .12); }
+.pe-shell a:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 2px; }
+@media (max-width: 560px) {
+  .pe-shell { gap: 12px; padding: 0 16px; }
+  .pe-shell-links a { padding: 8px 6px; }
+}
+@media (max-width: 420px) {
+  .pe-shell-links .pe-shell-wide { display: none; }
+}
