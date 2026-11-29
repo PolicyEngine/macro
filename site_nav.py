@@ -12,7 +12,9 @@ from site_paths import BASE_PATH, mount, url
 
 ROOT = Path(__file__).resolve().parent
 HEADER = re.compile(
-    r'(?:<nav class="pe-shell".*?</nav>\s*)?'
+    # The bar's own element only: a plain lazy ``.*?</nav>`` would run on to a
+    # later </nav> to reach <header>, deleting whatever sat in between.
+    r'(?:<nav class="pe-shell"(?:(?!</nav>).)*</nav>\s*)?'
     r'<header class="nav">.*?</header>\s*'
     r'(?:<nav class="section-tabs".*?</nav>\s*)?'
     r'(?:<nav class="crumbs.*?</nav>\s*)?',
@@ -428,9 +430,13 @@ def crumbs(path: Path) -> str:
 # of those four labels. So this bar sits above the Macro header on every page,
 # in the order and with the labels policyengine.org's own header uses. The
 # links are absolute: on this project's Vercel host a root path is this site.
+# tests/test_site_shell.py fails if a page loses the bar or a required label.
+# The same rule also asks for PolicyEngine's footer links (team, donate,
+# privacy, terms); the audit does not check them and the Macro footer does not
+# carry them yet (an open question on PolicyEngine/macro#295).
 PE_SITE = "https://www.policyengine.org"
-# (path, label, shown on a phone). Python is the one link a phone drops, so the
-# four the audit needs fit in 375 px without scrolling the bar.
+# (path, label, shown on a phone). Python is the one link a phone drops, below
+# 460 px (style.css); the four the audit needs never do.
 PE_SHELL_LINKS = (
     ("/us/research", "Research", True),
     ("/us/model", "Model", True),
@@ -644,6 +650,13 @@ def render(path: Path, source: str | None = None) -> str:
     updated, replacements = HEADER.subn(header(path), source, count=1)
     if replacements != 1:
         raise ValueError(f"could not locate navigation in {path.relative_to(ROOT)}")
+    if updated.count('<nav class="pe-shell"') != 1:
+        # Content between the bar and the Macro header keeps HEADER from
+        # taking the old bar, so stamping would add a second one.
+        raise ValueError(
+            f"{path.relative_to(ROOT)}: the PolicyEngine bar must sit directly above "
+            '<header class="nav">; move anything between them above the bar'
+        )
     updated = updated.replace(" has-section-tabs", "")
     updated = STYLESHEET.sub(f'href="{STYLE_HREF}"', updated)
     if FONT_PRELOAD not in updated:

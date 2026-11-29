@@ -17,14 +17,15 @@ Authors and generators keep writing root paths. ``mount`` adds the prefix.
 ``site_nav.render`` applies it to every page it stamps, and each generator
 that splices a block into a page applies it to that block, so every
 ``--check`` gate compares mounted output with mounted pages. The bare
-invocation of this script checks every served file and fails on a root path
-that lacks the prefix; ``--write`` fixes them in place.
+invocation of this script checks every served file and fails on a root path,
+in any of the shapes below, that lacks the prefix; ``--write`` fixes them in
+place.
 
 What it rewrites
 ----------------
-Only the shapes the site uses (counted on 29 Nov 2026: 2,571 ``href``, 287
-``src`` and 6 ``<object data>`` attributes, 29 CSS ``url()`` references and
-one ``fetch``):
+Only the shapes the site uses. When the prefix went in (commit 1592fab4, 29
+Nov 2026) they held 3,146 root paths: 2,822 in ``href`` and 288 in ``src``
+attributes, 6 in ``<object data>``, 29 in CSS ``url()`` and one ``fetch``.
 
 * an ``href``, ``src``, ``data``, ``action`` or ``poster`` attribute whose
   quoted value starts with a single ``/``, and a CSS attribute selector on one
@@ -46,10 +47,12 @@ path, which makes ``mount`` idempotent. The site root ``/`` becomes ``/macro``
 (not ``/macro/``): ``trailingSlash`` is false here and on policyengine.org, so
 the bare form is the one that does not redirect.
 
-Changing ``BASE_PATH`` moves the whole site. Set it to ``""`` to serve from a
-host root again (for example a subdomain), and ``mount`` becomes a no-op;
-pages already mounted under the old prefix then need their prefix removed,
-which this script does not do.
+``BASE_PATH`` is what generators and ``mount`` read, not the only place the
+prefix lives: the committed pages carry it literally, and so do the
+``vercel.json`` twins. Setting it to
+``""`` (to serve from a host root, such as a subdomain) makes ``mount`` a
+no-op and nothing more; moving the site also means taking the prefix out of
+every page and removing the twins, which this script does not do.
 """
 
 from __future__ import annotations

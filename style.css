@@ -9092,15 +9092,16 @@ header.nav > .rv-progress { position: absolute !important; left: 0; right: 0; to
 }
 .pe-shell-home { display: inline-flex; flex: none; align-items: center; }
 .pe-shell-home img { display: block; width: auto; height: 20px; }
+/* The links wrap rather than scroll, so no label is ever clipped: at the
+   narrowest widths the last link drops to a second row inside the bar. */
 .pe-shell-links {
   display: flex;
-  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 4px;
   min-width: 0;
   margin-left: auto;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
-.pe-shell-links::-webkit-scrollbar { display: none; }
 .pe-shell-links a {
   flex: none;
   padding: 8px 10px;
@@ -9115,6 +9116,12 @@ header.nav > .rv-progress { position: absolute !important; left: 0; right: 0; to
   .pe-shell { gap: 12px; padding: 0 16px; }
   .pe-shell-links a { padding: 8px 6px; }
 }
-@media (max-width: 420px) {
+/* Five links need about 440px in Inter; below 460px Python, the one link the
+   shell audit does not require, drops so the other four stay on one row. */
+@media (max-width: 460px) {
   .pe-shell-links .pe-shell-wide { display: none; }
+}
+@media (max-width: 400px) {
+  .pe-shell { gap: 8px; padding: 0 12px; }
+  .pe-shell-links a { padding: 8px 5px; }
 }

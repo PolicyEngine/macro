@@ -120,7 +120,10 @@ root. So:
   (`site_nav.pe_shell`): the wordmark and the Research, Model, API, Python and
   Donate links. policyengine.org's app-zone shell audit fails a zone without
   them.
-- **`BASE_PATH` in `site_paths.py` is the one place the prefix lives.**
+- **Generators and `mount()` read the prefix from `BASE_PATH` in
+  `site_paths.py`**, but the committed pages and the `vercel.json` twins
+  carry it literally. Moving the site means changing all three: setting
+  `BASE_PATH = ""` alone leaves every page and twin under `/macro`.
 
 ### 2. The archives are append-only
 

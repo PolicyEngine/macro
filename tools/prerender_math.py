@@ -128,7 +128,9 @@ def build() -> tuple[dict[Path, str], str]:
     found = {p: find_math(t) for p, t in texts.items()}
     flat = [m for p in PAGES for m in found[p]]
     result = node_render(flat)
-    css = result["css"].strip() + "\n"
+    # Hash the stylesheet as served, font paths mounted, so its ?v= changes
+    # whenever the file a browser caches does.
+    css = site_paths.mount(result["css"].strip() + "\n")
     css_hash = hashlib.sha256(css.encode()).hexdigest()[:10]
     link = site_paths.mount(f'<link rel="stylesheet" href="/vendor/mathjax/chtml.css?v={css_hash}" />')
     rendered = iter(result["items"])
