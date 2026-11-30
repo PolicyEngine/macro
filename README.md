@@ -312,7 +312,7 @@ checklist is not optional.
 
 ## License
 
-PolicyEngine releases the code in this repository under the [MIT
+PolicyEngine releases its code in this repository under the [MIT
 License](LICENSE), and the papers and other prose it wrote here under [CC BY
 4.0](https://creativecommons.org/licenses/by/4.0/). Third-party reports, data
 and vendored files keep their own terms, including the OBR working paper
@@ -320,11 +320,12 @@ and vendored files keep their own terms, including the OBR working paper
 `data/`, and the fonts, MathJax and Plotly files in `vendor/`.
 
 The integration layer's optional `[models]` extra depends on `policyengine`,
-`policyengine-us`, `policyengine-uk` and `policyengine-core`, and the
-local-only DEFINE-UK adapter depends on `define-uk-model`; all five carry
+`policyengine-us`, `policyengine-uk` and `policyengine-core`, and local
+DEFINE-UK runs use the separately installed `define-uk-model`; all five carry
 [AGPL-3.0](https://www.gnu.org/licenses/agpl-3.0.html). The MIT License covers
-the code in this repository on its own. A combined work that includes those
-packages, such as a deployed application, falls under AGPL-3.0 as a whole.
+PolicyEngine's code in this repository on its own. A combined work that
+includes any of those packages, such as a deployed application, falls under
+AGPL-3.0 as a whole.
 
 ---
 
