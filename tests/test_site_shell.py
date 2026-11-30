@@ -97,33 +97,79 @@ FOOTER = (
     ("Privacy policy", "privacy"),
     ("Terms and conditions", "terms"),
 )
-# A country page on policyengine.org, the same country as the bar's links.
-FOOTER_HREF = re.compile(r"https://www\.policyengine\.org/(us|uk|ca|ng)/([a-z-]+)")
-COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
-FOOTER_SITE = re.compile(r'<div class="foot-site">(.*?)</div>', re.DOTALL)
-FOOTER_NAV = re.compile(r'<nav class="footer-links"(?:(?!</nav>).)*</nav>', re.DOTALL)
-LINK = re.compile(r'<a href="([^"]+)">([^<]+)</a>')
+FOOTER_NAV = '<nav class="footer-links"'
+FOOTER_ROW = '<div class="foot-site">'
+
+
+def footer_row(country: str) -> str:
+    """The row as every page must carry it, whitespace aside."""
+    return (
+        FOOTER_ROW
+        + "".join(f'<a href="https://www.policyengine.org/{country}/{page}">{label}</a>' for label, page in FOOTER)
+        + "</div>"
+    )
+
+
+def footer_problem(html: str) -> str | None:
+    """Why ``html`` lacks policyengine.org's footer links, or None.
+
+    The row's markup has to equal ``footer_row`` exactly, so a link that is
+    missing, extra, reordered, restyled, commented out or spelled another way
+    (``<A HREF>``, a nested element) fails without this test having to
+    recognise it.
+    """
+    bar = re.search(r'class="pe-shell-home" href="https://www\.policyengine\.org/(us|uk|ca|ng)"', html)
+    if not bar:
+        return "the bar must link to a country page"
+    lower = html.lower()
+    if lower.count("footer-links") != 1 or lower.count("foot-site") != 1:
+        return "the page needs one footer nav and one row of PolicyEngine's links"
+    nav, row = html.find(FOOTER_NAV), html.find(FOOTER_ROW)
+    if not 0 <= nav < row:
+        return "the row must sit in the footer nav"
+    if html.rfind("<!--", 0, row) > html.rfind("-->", 0, row):
+        return "the row is inside a comment"
+    if "</nav" in lower[nav:row]:
+        return "the row must sit in the footer nav"
+    rest = re.sub(r">\s+<", "><", html[row:])
+    if not rest.startswith(footer_row(bar.group(1)) + "</nav>"):
+        return "the row must be exactly policyengine.org's footer links, in its order, on the bar's country"
+    return None
 
 
 @pytest.mark.parametrize("path", PAGES, ids=lambda p: p.relative_to(ROOT).as_posix())
 def test_page_footer_carries_policyengine_footer_links(path):
-    footers = FOOTER_NAV.findall(COMMENT.sub("", path.read_text()))
-    assert len(footers) == 1, f"expected one footer nav, found {len(footers)}"
-    rows = FOOTER_SITE.findall(footers[0])
-    assert len(rows) == 1, "the footer needs one row of PolicyEngine's footer links"
-    links = LINK.findall(rows[0])
-    # LINK reads only plain anchors, so count every anchor in the row as well.
-    assert len(re.findall(r"<a\b", rows[0])) == len(links), "every link in the row must be a plain <a href>"
-    assert [label for _, label in links] == [label for label, _ in FOOTER], (
-        "the row must carry exactly policyengine.org's footer links, in its order"
-    )
-    bar_country = re.search(r'class="pe-shell-home" href="https://www\.policyengine\.org/([a-z]+)"', path.read_text())
-    for (href, label), (_, page) in zip(links, FOOTER):
-        found = FOOTER_HREF.fullmatch(href)
-        assert found and found.group(2) == page, f"{label} must link to policyengine.org's /<country>/{page}, not {href}"
-        assert bar_country and found.group(1) == bar_country.group(1), (
-            f"{label} links to /{found.group(1)}, but the bar links to another country"
-        )
+    assert footer_problem(path.read_text()) is None
+
+
+TOOLS = '<a href="https://www.policyengine.org/us/dev-tools">Developer tools</a>'
+ROW_END = '<a href="https://www.policyengine.org/us/terms">Terms and conditions</a>\n    </div>'
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        (TOOLS, ""),
+        (TOOLS, TOOLS.replace("/us/", "/uk/")),
+        (TOOLS, TOOLS.replace("dev-tools", "macro/dev-tools")),
+        (TOOLS, TOOLS.replace("<a ", '<a class="x" ')),
+        (TOOLS, TOOLS.replace("<a href", "<A HREF").replace("</a>", "</A>")),
+        (TOOLS, f"<!-- {TOOLS} -->"),
+        (TOOLS, TOOLS + "<!--> <a href='https://example.org/'>Extra</a> -->"),
+        (ROW_END, ROW_END.replace("\n    </div>", '<A href="https://example.org/">Extra</A>\n    </div>')),
+        (ROW_END, ROW_END.replace("\n    </div>", "<a href='https://example.org/'>Extra</a>\n    </div>")),
+        (ROW_END, ROW_END.replace("\n    </div>", '<b><a href="https://example.org/">Extra</a></b>\n    </div>')),
+        (ROW_END, ROW_END + '<A href="https://example.org/">Extra</A>'),
+        (FOOTER_ROW, "<!-- " + FOOTER_ROW),
+        (FOOTER_ROW, "</NAV>" + FOOTER_ROW),
+        (FOOTER_ROW, "<DIV CLASS='foot-site'></DIV>" + FOOTER_ROW),
+    ],
+)
+def test_any_other_footer_row_fails(old, new):
+    html = (ROOT / "glossary" / "index.html").read_text()
+    assert html.count(old) == 1
+    assert footer_problem(html) is None
+    assert footer_problem(html.replace(old, new))
 
 
 def test_render_keeps_content_above_the_bar():

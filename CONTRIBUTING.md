@@ -112,8 +112,12 @@ root. So:
   any that are left in the shapes `site_paths.py` mounts. It cannot see a
   `srcset`, a `window.location = "/..."`, a `data-href` that a script turns
   into a link, a CSS `@import` without `url()`, or a path a script assembles
-  without a quoted leading `/`, so write those with the prefix yourself. Nor
-  does it resolve dot segments: don't write `/macro/../models`.
+  without a quoted leading `/`, so write those with the prefix yourself.
+- **Spell paths plainly.** CI fails on a root path that holds anything but
+  ASCII letters, digits and `-._~/` before its `?` or `#`, or a `.` or `..`
+  segment, and on `"/macro" + slug` (write `"/macro/" + slug`). `--write`
+  leaves such a path for you to respell. The docstring of `site_paths.py`
+  says why.
 - **Every redirect and every path-scoped header rule in `vercel.json` has a
   `/macro` twin.** Vercel matches both on the requested path, before the
   rewrite, so `/papers` never sees a request for `/macro/papers`.
@@ -129,10 +133,9 @@ root. So:
   runs its own redirects and icon rewrites before it proxies `/macro`, and
   those written `/:countryId/...` match `/macro/...` too: `/macro/blog`
   redirects to `/macro/research`, and `/macro/<dir>/favicon.svg` serves
-  PolicyEngine's icon. So no page, file or redirect may sit at a first
-  segment of `blog`, `claude-plugin`, `cliff-watch`, `methodology`, `model`,
-  `policybench` or `state-legislative-tracker`, or at `<dir>/<icon name>`.
-  `tests/test_site_paths.py` lists them and fails on a path that does.
+  PolicyEngine's icon. `WEBSITE_RULES` in `tests/test_site_paths.py` lists
+  those paths, and the test there fails on a page, file, redirect or rewrite
+  that sits at one. Compare a rule whose source is itself a pattern by hand.
 - **Generators and `mount()` read the prefix from `BASE_PATH` in
   `site_paths.py`**, but the committed pages and the `vercel.json` twins
   carry it literally. Moving the site means changing all three: setting

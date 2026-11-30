@@ -14,7 +14,9 @@ the CI gate on served files; this module pins down ``mount`` itself and the
 
 from __future__ import annotations
 
+import itertools
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -53,6 +55,10 @@ CONFIG = json.loads((ROOT / "vercel.json").read_text())
         # A quoted root that a script extends keeps its slash.
         ('a.href = "/" + slug;', f'a.href = "{BASE}/" + slug;'),
         ("fetch('/'+path)", f"fetch('{BASE}/'+path)"),
+        ("""'<a href="/' + slug + '">'""", f"""'<a href="{BASE}/' + slug + '">'"""),
+        ("`<a href=\"/${slug}\">`", f"`<a href=\"{BASE}/${{slug}}\">`"),
+        ("fetch(`/data/${id}.json`)", f"fetch(`{BASE}/data/${{id}}.json`)"),
+        ('"background:url(/" + name + ")"', f'"background:url({BASE}/" + name + ")"'),
         # HTML attribute names and CSS function names ignore case.
         ('<A HREF="/models">', f'<A HREF="{BASE}/models">'),
         ("url(/assets/a.svg)".upper(), f"URL({BASE}/ASSETS/A.SVG)"),
@@ -60,6 +66,8 @@ CONFIG = json.loads((ROOT / "vercel.json").read_text())
 )
 def test_mount_prefixes_root_paths(before, after):
     assert site_paths.mount(before) == after
+    assert site_paths.unmounted(before), "the gate must flag it"
+    assert not site_paths.unmounted(after)
 
 
 @pytest.mark.parametrize(
@@ -67,14 +75,6 @@ def test_mount_prefixes_root_paths(before, after):
     [
         'href="https://www.policyengine.org/us/research"',
         'href="//cdn.example.org/x.js"',
-        # The URL parser drops a tab or newline and reads a backslash as a
-        # slash, so these are protocol-relative too.
-        'href="/\t/cdn.example.org/x.js"',
-        'href="/\n/cdn.example.org/x.js"',
-        'href="/\\cdn.example.org/x.js"',
-        # HTML and CSS read NUL as U+FFFD, which the URL parser keeps, so this
-        # is a page-relative path.
-        'url("\x00/a.svg")',
         'href="#top"',
         'href="mailto:someone@example.org"',
         'href="figures/a.png"',
@@ -93,54 +93,103 @@ def test_mount_prefixes_root_paths(before, after):
 )
 def test_mount_leaves_other_urls_alone(unchanged):
     assert site_paths.mount(unchanged) == unchanged
+    assert not site_paths.unmounted(unchanged)
 
 
 @pytest.mark.parametrize(
-    ("before", "after"),
+    "spelled",
     [
-        # A quoted value runs to its closing quote, so a path that only starts
-        # with the base name and a space or a parenthesis is still outside it.
-        ('href="/macro archive/preview"', f'href="{BASE}/macro archive/preview"'),
-        ('url("/macro archive.png")', f'url("{BASE}/macro archive.png")'),
-        ("fetch('/macro data.json')", f"fetch('{BASE}/macro data.json')"),
-        ('href="/macro)x"', f'href="{BASE}/macro)x"'),
-        ('href="/)"', f'href="{BASE}/)"'),
-        # A browser trims the ends of a URL, so these are the site root and
-        # /models.
-        ('href="/ "', f'href="{BASE} "'),
-        ('href=" /models"', f'href=" {BASE}/models"'),
-        ('url( " /a.svg" )', f'url( " {BASE}/a.svg" )'),
-        # It trims C0 controls, not only whitespace.
-        ('<a href="\x0b/models">', f'<a href="\x0b{BASE}/models">'),
-        # A browser trims the joined string, not the literal a script extends,
-        # so a tab or space there sits inside the path.
-        ('a.href = "/\t" + slug;', f'a.href = "{BASE}/\t" + slug;'),
-        ('a.href = "/ " + slug;', f'a.href = "{BASE}/ " + slug;'),
-    ],
-)
-def test_paths_are_read_as_a_browser_reads_them(before, after):
-    assert site_paths.mount(before) == after
-    assert site_paths.unmounted(before), "the gate must flag it"
-    assert not site_paths.unmounted(after)
-
-
-@pytest.mark.parametrize(
-    "mounted",
-    [
-        # The URL parser drops tabs and newlines and trims trailing spaces, so
-        # each of these already resolves under the base path.
+        # Spaces, tabs, newlines and control characters, which the URL parser
+        # drops, trims or encodes depending on where they stand.
+        'href="/macro archive/preview"',
+        'url("/macro archive.png")',
+        "fetch('/macro data.json')",
+        'href="/ "',
+        'href=" /models"',
+        'url( " /a.svg" )',
         f'href="{BASE} "',
         f'href="{BASE}\n/models"',
         f'href="{BASE}\t"',
-        # A browser reads a backslash as a slash.
-        f'href="{BASE}\\models"',
-        f"url( {BASE} )",
         f'url("{BASE}/a.svg ")',
+        '<a href="\x0b/models">',
+        'url("\x00/a.svg")',
+        "url(/a b)",
+        'a.href = "/\t" + slug;',
+        'a.href = "/ " + slug;',
+        # The tab goes, or the backslash becomes a slash: protocol-relative.
+        'href="/\t/cdn.example.org/x.js"',
+        'href="/\n/cdn.example.org/x.js"',
+        'href="/\\cdn.example.org/x.js"',
+        f'href="{BASE}\\models"',
+        # CSS and JavaScript escapes, which each language decodes first.
+        r'a{background:url("/\61.svg")}',
+        r"a{background:url(/\61.svg)}",
+        r'url("/macro\61 rchive.svg")',
+        r'fetch("/\x64ata/MANIFEST.json")',
+        r'fetch("/macro\x61rchive")',
+        r'fetch("\/data/MANIFEST.json")',
+        r'a.href = "/\x64ata/" + slug;',
+        # Outside ASCII whitespace ends nothing in CSS.
+        "url(/macro\u00a0archive.png)",
+        "url(/macro\u3000archive.png)",
+        "url(/macro\x0barchive.png)",
+        "url(\u00a0/a.svg)",
+        'url(\u00a0"/a.svg")',
+        'href="/caf\u00e9"',
+        # Character references, percent-encoding and dot segments.
+        'href="/macro&#47;models"',
+        'href="/models&#x2f;..&#x2f;.."',
+        'href="/%2e%2e/models"',
+        'href="/macro%2f..%2fmodels"',
+        'href="/macro/../models"',
+        'href="/./models"',
+        'href="/macro/.."',
+        'href="/macro)x"',
+        # What a script appends decides whether these stay under the base path.
+        f'a.href = "{BASE}" + slug;',
+        f"fetch(`{BASE}${{slug}}`)",
+        f'a.href = "{BASE}".concat(slug);',
+        f"""'<a href="{BASE}' + slug + '">'""",
+        f'"background:url({BASE}" + name + ")"',
     ],
 )
-def test_a_path_a_browser_resolves_under_the_base_path_is_left_alone(mounted):
-    assert site_paths.mount(mounted) == mounted
-    assert not site_paths.unmounted(mounted)
+def test_a_path_spelled_any_other_way_fails_the_check_and_is_not_rewritten(spelled):
+    assert site_paths.unmounted(spelled), "the gate must flag it"
+    assert site_paths.mount(spelled) == spelled
+
+
+SHAPES = (
+    'href="{}"', "src='{}'", 'a.href = "{}";', "fetch('{}')", "fetch(`{}`)",
+    'url("{}")', "url({})", "url( {} )", '[href^="{}"]',
+)
+PIECES = (
+    "/", "macro", "a", ".", "..", "\\", "\\61 ", "\\x2f", " ", "\t", "\n", "\x00",
+    "\x0b", "\u00a0", "%2e", "%2F", "&#47;", "&sol;", "?", "#", ":", "@",
+)
+
+
+def test_whatever_passes_the_check_is_spelled_plainly_under_the_base_path():
+    """Every path of up to three pieces after the slash, in every shape.
+
+    The rule here is written out again rather than taken from ``site_paths``:
+    a path that passes is ``/macro`` or sits below it, in plain characters,
+    with no dot segment, and it passes as written.
+    """
+    passed = 0
+    for shape in SHAPES:
+        bare = shape.startswith("url(") and '"' not in shape
+        for count in range(4):
+            for pieces in itertools.product(PIECES, repeat=count):
+                value = "/" + "".join(pieces)
+                text = shape.format(value)
+                if value.startswith("//") or site_paths.unmounted(text):
+                    continue
+                assert site_paths.mount(text) == text
+                path = re.split("[?#]", value.rstrip(" \t\n") if bare else value)[0]
+                assert re.fullmatch(r"/macro(/[A-Za-z0-9._~-]*)*", path), repr(text)
+                assert not {".", ".."} & set(path.split("/")), repr(text)
+                passed += 1
+    assert passed > 400, "the check must still pass ordinary paths"
 
 
 @pytest.mark.parametrize(
@@ -153,7 +202,7 @@ def test_mount_is_idempotent(path):
 
 @pytest.mark.parametrize(
     "text",
-    ['a.href = "/" + slug;', 'a.href = "/\t" + slug;', '.chip[href^="/connect"]', "fetch('/' + p)", "url( / )", f"url( {BASE} )"],
+    ['a.href = "/" + slug;', '.chip[href^="/connect"]', "fetch('/' + p)", "url( / )", f"url( {BASE} )"],
 )
 def test_mount_is_idempotent_on_selectors_and_concatenation(text):
     once = site_paths.mount(text)
@@ -294,45 +343,88 @@ def test_every_header_twin_under_the_base_path_follows_its_original():
 # --------------------------------------------------------------- policyengine.org
 
 # Paths under /macro that www.policyengine.org answers itself, before its /macro
-# rewrite proxies anything here. Its redirects and its icon rewrites run first,
-# and those whose first segment is a parameter (``/:countryId/blog``) match
-# ``/macro/blog`` as they match ``/us/blog``. Read from website/next.config.ts and
-# website/vercel.json in PolicyEngine/policyengine-app-v2 at 349ef713 (29 Nov
-# 2026). ``model`` is here because vercel.json also rewrites
-# ``/:countryId/model``. A page at one of these paths works on the Vercel host
+# rewrite proxies anything here: the redirects and icon rewrites whose first
+# segment is a parameter, so that ``/:countryId/blog`` matches ``/macro/blog``
+# as it matches ``/us/blog``. Each is written as the website writes it, less
+# that first segment, from website/next.config.ts, website/vercel.json and
+# website/src/data/policyEngineIconRewrites.ts in PolicyEngine/policyengine-app-v2
+# at 349ef713 (29 Nov 2026). ``model`` is here because vercel.json rewrites
+# ``/:countryId/model``, and nobody has tested whether Vercel applies that
+# before Next's rewrites. A page at one of these paths works on the Vercel host
 # and is unreachable through policyengine.org.
-WEBSITE_FIRST_SEGMENTS = {
-    "blog", "claude-plugin", "cliff-watch", "methodology", "model",
-    "policybench", "state-legislative-tracker",
-}
-# ``/:countryId/:appSlug/<name>`` serves PolicyEngine's own icon.
-WEBSITE_ICON_NAMES = {
-    "apple-touch-icon.png", "favicon.ico", "favicon.svg", "icon.svg",
-    "logo192.png", "logo512.png", "policyengine-favicon.svg", "policyengine-logo.png",
-}
+WEBSITE_RULES = (
+    "blog", "blog/:slug", "claude-plugin", "methodology", "policybench",
+    "cliff-watch", "cliff-watch/:path*",
+    "state-legislative-tracker", "state-legislative-tracker/:path*",
+    "model", "model/:path*",
+    ":appSlug/apple-touch-icon.png", ":appSlug/favicon.ico", ":appSlug/favicon.svg",
+    ":appSlug/icon.svg", ":appSlug/logo192.png", ":appSlug/logo512.png",
+    ":appSlug/policyengine-favicon.svg", ":appSlug/policyengine-logo.png",
+)
+
+
+def _rule_pattern(rule: str) -> re.Pattern[str]:
+    pattern = re.escape(rule).replace(r"/:path\*", "(?:/.*)?")
+    return re.compile(re.sub(r":[A-Za-z]+", "[^/]+", pattern))
+
+
+WEBSITE_PATTERNS = [_rule_pattern(rule) for rule in WEBSITE_RULES]
 
 
 def claimed_by_website(path: str) -> bool:
     """Whether policyengine.org answers ``/macro/<path>`` without proxying it."""
-    segments = [segment for segment in path.split("/") if segment]
-    if not segments:
-        return False
-    return segments[0] in WEBSITE_FIRST_SEGMENTS or (
-        len(segments) == 2 and segments[1] in WEBSITE_ICON_NAMES
-    )
+    return any(pattern.fullmatch(path.strip("/")) for pattern in WEBSITE_PATTERNS)
+
+
+def below_base(source: str) -> str:
+    """The path a file or a vercel.json rule has under ``/macro``."""
+    path = source.strip("/")
+    name = BASE.strip("/")
+    return path.removeprefix(name).lstrip("/") if path == name or path.startswith(name + "/") else path
 
 
 @pytest.mark.parametrize(
     ("path", "claimed"),
     [
-        ("blog", True), ("blog/a-post", True), ("methodology", True),
-        ("assets/favicon.svg", True), ("models/logo192.png", True),
-        ("favicon.svg", False), ("assets/icons/favicon.svg", False),
+        ("blog", True), ("blog/a-post", True), ("blog/a/post", False),
+        ("methodology", True), ("methodology/appendix", False), ("claude-plugin/x", False),
+        ("cliff-watch", True), ("cliff-watch/a/b", True), ("cliff-watcher", False),
+        ("state-legislative-tracker/x", True), ("model", True), ("model/x/y", True),
+        ("assets/favicon.svg", True), ("models/logo192.png", True), ("/assets/icon.svg", True),
+        ("favicon.svg", False), ("assets/icons/favicon.svg", False), ("assets/faviconXsvg", False),
         ("models", False), ("papers/boe-svar", False), ("", False),
     ],
 )
 def test_claimed_by_website(path, claimed):
     assert claimed_by_website(path) is claimed
+
+
+def paths_served(names: list[str], config: dict) -> set[str]:
+    """Every path under ``/macro`` that a file or a vercel.json rule answers.
+
+    A rule's source counts as written, so one that holds a pattern of its own
+    needs a person to compare it with ``WEBSITE_RULES``. The rewrite that serves
+    the whole tree is left out: it names every path.
+    """
+    paths = set()
+    for name in filter(None, names):
+        paths.add(below_base(name))
+        if name.endswith(".html"):
+            page = name.removesuffix(".html")
+            paths.add(below_base("" if page == "index" else page.removesuffix("/index")))
+    for rule in config["redirects"] + config.get("rewrites", []):
+        if rule["source"] != f"{BASE}/:path*":
+            paths.add(below_base(rule["source"]))
+    return paths
+
+
+@pytest.mark.parametrize(
+    "source", ["/blog", f"{BASE}/blog", f"{BASE}/assets/favicon.svg", "/assets/favicon.svg"]
+)
+@pytest.mark.parametrize("kind", ["redirects", "rewrites"])
+def test_a_rule_at_a_claimed_path_is_found_with_or_without_the_base_path(kind, source):
+    config = {"redirects": [], "rewrites": []} | {kind: [{"source": source}]}
+    assert any(claimed_by_website(path) for path in paths_served([], config))
 
 
 def test_no_path_sits_where_policyengine_org_answers_first():
@@ -342,17 +434,8 @@ def test_no_path_sits_where_policyengine_org_answers_first():
         ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
         cwd=ROOT, check=True, capture_output=True, text=True,
     ).stdout.split("\0")
-    paths = set()
-    for name in filter(None, tracked):
-        paths.add(name)
-        if name.endswith(".html"):
-            paths.add(name.removesuffix(".html").removesuffix("/index").removesuffix("index"))
-    for rule in CONFIG["redirects"] + CONFIG.get("rewrites", []):
-        source = rule["source"]
-        if source != BASE and not source.startswith(BASE + "/"):
-            paths.add(source)
-    blocked = sorted(path for path in paths if claimed_by_website(path))
+    blocked = sorted(path for path in paths_served(tracked, CONFIG) if claimed_by_website(path))
     assert not blocked, (
         "policyengine.org answers these paths under /macro itself, so readers there "
-        "never reach them; move them (see WEBSITE_FIRST_SEGMENTS): " + ", ".join(blocked)
+        "never reach them; move them (see WEBSITE_RULES): " + ", ".join(blocked)
     )
