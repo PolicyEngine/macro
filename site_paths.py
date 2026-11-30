@@ -27,27 +27,37 @@ Only the shapes the site uses. When the prefix went in (commit 1592fab4, 29
 Nov 2026) they held 3,146 root paths: 2,822 in ``href`` and 288 in ``src``
 attributes, 6 in ``<object data>``, 29 in CSS ``url()`` and one ``fetch``.
 
-* an ``href``, ``src``, ``data``, ``action`` or ``poster`` attribute whose
+* an ``href``, ``src``, ``data``, ``action`` or ``poster`` attribute (in any
+  case, as HTML reads it) whose
   quoted value starts with a single ``/``, and a CSS attribute selector on one
   of them, exact or prefix (``[href="/pe"]``, ``[href^="/connect"]``), so the
   selector still matches the mounted link;
-* a CSS ``url(/...)``, quoted or not;
+* a CSS ``url(/...)`` (or ``URL(``), quoted or not;
 * a ``fetch('/...')``.
 
 A quoted root followed by ``+`` (``"/" + slug``) becomes ``"/macro/"``, so the
 concatenation still yields a path under the prefix.
 
-It reads each path as a browser does: a quoted value runs to its closing
-quote, without tabs or newlines and with spaces trimmed from its ends, and an
-unquoted ``url()`` ends at whitespace or ``)``.
+It applies the URL parser's whitespace rules (WHATWG URL Standard) before it
+decides: a quoted value runs to its closing quote, loses every tab and
+newline, and has C0 controls and spaces trimmed from both ends (not NUL,
+which HTML and CSS read as U+FFFD), except that a literal a script extends
+keeps its trailing ones, since the browser trims the joined string. An unquoted ``url()`` ends at whitespace or ``)``. So
+``href="/\\t/cdn.example.org"`` (with a tab) is the protocol-relative
+``//cdn.example.org`` and is left alone, and ``href="\\x0b/models"`` (with a
+vertical tab) is ``/models`` and is mounted.
 
 The check sees only these shapes. A root path written any other way (an
 unquoted attribute, a ``srcset``, ``window.location = "/models"``, a
-``data-href`` that a script turns into a link, a string a script assembles
-without a leading quoted ``/``) passes it silently, so mount those by hand.
+``data-href`` that a script turns into a link, a CSS ``@import "/a.css"``
+without ``url()``, a string a script assembles without a leading quoted
+``/``) passes it silently, so mount those by hand. Nor does it resolve dot
+segments: ``/macro/../models`` counts as mounted, though a browser reads it as
+``/models``, and ``"/macro" + slug`` stays as written. Write neither.
 
-``//host`` (protocol-relative), ``https://...``, fragments and page-relative
-paths are left alone, and so is a path that already starts with the base
+``//host`` (protocol-relative), ``/\\host`` (the parser reads a backslash in
+an http URL as a slash, so this is protocol-relative too), ``https://...``,
+fragments and page-relative paths are left alone, and so is a path that already starts with the base
 path, which makes ``mount`` idempotent. The site root ``/`` becomes ``/macro``
 (not ``/macro/``): ``trailingSlash`` is false here and on policyengine.org, so
 the bare form is the one that does not redirect.
@@ -77,56 +87,62 @@ BASE_PATH = "/macro"
 # while ``xlink:href`` does. ``^=`` covers CSS prefix selectors such as
 # ``[href^="/connect"]``, which must test the mounted value; ``$=`` and ``*=``
 # match the end or the middle of a path and stay as written.
-# A browser trims spaces from both ends of a URL, so a quoted value may start
-# with some before its slash.
-_SPACES = r"[ \t\n\r\f]*"
-_ATTRIBUTE = rf"(?<![\w-])(?:href|src|data|action|poster)\s*\^?=\s*[\"']{_SPACES}"
-_CSS_URL = rf"\burl\(\s*(?:[\"']{_SPACES})?"
+# A browser trims C0 controls and spaces from both ends of a URL, so a quoted
+# value may start with some before its slash. NUL is not among them here: HTML
+# and CSS read it as U+FFFD, which the URL parser keeps.
+_SPACES = r"[\x01-\x20]*"
+# HTML attribute names and CSS function names ignore case; JavaScript's do not.
+_ATTRIBUTE = rf"(?<![\w-])(?i:href|src|data|action|poster)\s*\^?=\s*[\"']{_SPACES}"
+_CSS_URL = rf"\b(?i:url)\(\s*(?:[\"']{_SPACES})?"
 _FETCH = rf"\bfetch\(\s*[\"'`]{_SPACES}"
 # Everything up to and including the single leading slash of a root path.
 _ROOT_PATH = re.compile(rf"(?:{_ATTRIBUTE}|{_CSS_URL}|{_FETCH})/(?!/)")
 _QUOTES = "\"'`"
-# A quoted bare root that a script extends: ``"/" + slug``.
-_CONCATENATED = re.compile(r"[\"'`]\s*\+")
+# A quoted literal that a script extends, from its closing quote: ``"/" + slug``.
+_CONCATENATED = re.compile(r"\s*\+")
 # What the URL parser does to a value (WHATWG URL Standard): it removes every
 # tab and newline, then trims C0 controls and spaces from both ends.
 _DROPPED = str.maketrans("", "", "\t\n\r")
-_TRIMMED = "".join(chr(code) for code in range(0x21))
+_TRIMMED = "".join(chr(code) for code in range(1, 0x21))
 # An unquoted CSS url() ends at whitespace or its closing parenthesis.
 _UNQUOTED_END = re.compile(r"[\s)]")
 
 
-def _rest(lead: str, tail: str) -> str:
-    """The path after the leading slash, as a browser reads it.
+def _rest(lead: str, tail: str) -> tuple[str, bool]:
+    """The path after the leading slash as the URL parser reads it, and
+    whether a script extends the literal it sits in.
 
     A quoted value runs to its closing quote, so ``href="/macro archive"`` is
     the one path ``/macro%20archive``, outside the base path, while
     ``href="/macro "`` is ``/macro``. An unquoted ``url( /macro )`` ends at the
-    space.
+    space. In ``"/ " + slug`` the space sits inside the joined URL, so it
+    stays.
     """
     quote = next((char for char in reversed(lead) if char in _QUOTES), None)
     if quote is None:
         end = _UNQUOTED_END.search(tail)
-        return tail[: end.start()] if end else tail
+        return (tail[: end.start()] if end else tail), False
     end = tail.find(quote)
-    value = tail if end == -1 else tail[:end]
-    return value.translate(_DROPPED).rstrip(_TRIMMED)
+    value = (tail if end == -1 else tail[:end]).translate(_DROPPED)
+    extended = end != -1 and bool(_CONCATENATED.match(tail, end + 1))
+    return (value if extended else value.rstrip(_TRIMMED)), extended
 
 
 def _already_mounted(rest: str) -> bool:
     name = BASE_PATH.lstrip("/")
-    return rest == name or (rest.startswith(name) and rest[len(name)] in "/?#")
+    # A browser reads a backslash in an http URL as a slash.
+    return rest == name or (rest.startswith(name) and rest[len(name)] in "/\\?#")
 
 
 def _mount_match(match: re.Match[str]) -> str:
     lead = match.group(0)[:-1]  # everything before the leading slash
     tail = match.string[match.end():]
-    rest = _rest(lead, tail)
+    rest, extended = _rest(lead, tail)
+    if rest.startswith(("/", "\\")):
+        return match.group(0)  # protocol-relative once tabs and newlines go
     if _already_mounted(rest):
         return match.group(0)
-    if _CONCATENATED.match(tail):
-        return lead + BASE_PATH + "/"
-    if not rest or rest[0] in "?#":
+    if rest.startswith(("?", "#")) or (not rest and not extended):
         return lead + BASE_PATH
     return lead + BASE_PATH + "/"
 

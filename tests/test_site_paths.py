@@ -53,6 +53,9 @@ CONFIG = json.loads((ROOT / "vercel.json").read_text())
         # A quoted root that a script extends keeps its slash.
         ('a.href = "/" + slug;', f'a.href = "{BASE}/" + slug;'),
         ("fetch('/'+path)", f"fetch('{BASE}/'+path)"),
+        # HTML attribute names and CSS function names ignore case.
+        ('<A HREF="/models">', f'<A HREF="{BASE}/models">'),
+        ("url(/assets/a.svg)".upper(), f"URL({BASE}/ASSETS/A.SVG)"),
     ],
 )
 def test_mount_prefixes_root_paths(before, after):
@@ -64,6 +67,14 @@ def test_mount_prefixes_root_paths(before, after):
     [
         'href="https://www.policyengine.org/us/research"',
         'href="//cdn.example.org/x.js"',
+        # The URL parser drops a tab or newline and reads a backslash as a
+        # slash, so these are protocol-relative too.
+        'href="/\t/cdn.example.org/x.js"',
+        'href="/\n/cdn.example.org/x.js"',
+        'href="/\\cdn.example.org/x.js"',
+        # HTML and CSS read NUL as U+FFFD, which the URL parser keeps, so this
+        # is a page-relative path.
+        'url("\x00/a.svg")',
         'href="#top"',
         'href="mailto:someone@example.org"',
         'href="figures/a.png"',
@@ -99,6 +110,12 @@ def test_mount_leaves_other_urls_alone(unchanged):
         ('href="/ "', f'href="{BASE} "'),
         ('href=" /models"', f'href=" {BASE}/models"'),
         ('url( " /a.svg" )', f'url( " {BASE}/a.svg" )'),
+        # It trims C0 controls, not only whitespace.
+        ('<a href="\x0b/models">', f'<a href="\x0b{BASE}/models">'),
+        # A browser trims the joined string, not the literal a script extends,
+        # so a tab or space there sits inside the path.
+        ('a.href = "/\t" + slug;', f'a.href = "{BASE}/\t" + slug;'),
+        ('a.href = "/ " + slug;', f'a.href = "{BASE}/ " + slug;'),
     ],
 )
 def test_paths_are_read_as_a_browser_reads_them(before, after):
@@ -115,6 +132,8 @@ def test_paths_are_read_as_a_browser_reads_them(before, after):
         f'href="{BASE} "',
         f'href="{BASE}\n/models"',
         f'href="{BASE}\t"',
+        # A browser reads a backslash as a slash.
+        f'href="{BASE}\\models"',
         f"url( {BASE} )",
         f'url("{BASE}/a.svg ")',
     ],
@@ -134,7 +153,7 @@ def test_mount_is_idempotent(path):
 
 @pytest.mark.parametrize(
     "text",
-    ['a.href = "/" + slug;', '.chip[href^="/connect"]', "fetch('/' + p)", "url( / )", f"url( {BASE} )"],
+    ['a.href = "/" + slug;', 'a.href = "/\t" + slug;', '.chip[href^="/connect"]', "fetch('/' + p)", "url( / )", f"url( {BASE} )"],
 )
 def test_mount_is_idempotent_on_selectors_and_concatenation(text):
     once = site_paths.mount(text)

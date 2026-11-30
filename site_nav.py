@@ -27,7 +27,7 @@ STYLESHEET = re.compile(rf'href="(?:{re.escape(BASE_PATH)})?/style\.css(?:\?v=[0
 # changes in a way a cached copy would render wrongly; ``render`` writes it
 # into every page and the generators read it from here (economy/topics.py,
 # notes/generate_release_notes.py), so no page can be left on an old copy.
-STYLE_VERSION = 53
+STYLE_VERSION = 54
 STYLE_HREF = url(f"/style.css?v={STYLE_VERSION}")
 
 # Inter (latin) is the body face on every page, but the browser only finds the

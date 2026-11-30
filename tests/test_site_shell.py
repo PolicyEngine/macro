@@ -112,6 +112,8 @@ def test_page_footer_carries_policyengine_footer_links(path):
     rows = FOOTER_SITE.findall(footers[0])
     assert len(rows) == 1, "the footer needs one row of PolicyEngine's footer links"
     links = LINK.findall(rows[0])
+    # LINK reads only plain anchors, so count every anchor in the row as well.
+    assert len(re.findall(r"<a\b", rows[0])) == len(links), "every link in the row must be a plain <a href>"
     assert [label for _, label in links] == [label for label, _ in FOOTER], (
         "the row must carry exactly policyengine.org's footer links, in its order"
     )

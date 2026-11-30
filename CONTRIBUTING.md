@@ -111,8 +111,9 @@ root. So:
   (or `site_nav.py --write`, which mounts every page it stamps); CI fails on
   any that are left in the shapes `site_paths.py` mounts. It cannot see a
   `srcset`, a `window.location = "/..."`, a `data-href` that a script turns
-  into a link, or a path a script assembles without a quoted leading `/`, so
-  write those with the prefix yourself.
+  into a link, a CSS `@import` without `url()`, or a path a script assembles
+  without a quoted leading `/`, so write those with the prefix yourself. Nor
+  does it resolve dot segments: don't write `/macro/../models`.
 - **Every redirect and every path-scoped header rule in `vercel.json` has a
   `/macro` twin.** Vercel matches both on the requested path, before the
   rewrite, so `/papers` never sees a request for `/macro/papers`.
