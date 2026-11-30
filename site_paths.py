@@ -18,8 +18,8 @@ Authors and generators keep writing root paths. ``mount`` adds the prefix.
 that splices a block into a page applies it to that block, so every
 ``--check`` gate compares mounted output with mounted pages. The bare
 invocation of this script checks every served file and fails on a root path,
-in any of the shapes below, that lacks the prefix; ``--write`` fixes them in
-place.
+in any of the shapes below, that lacks the prefix; ``--write`` fixes, in place,
+the ones it can read for certain.
 
 What it rewrites
 ----------------
@@ -34,8 +34,14 @@ attributes, 6 in ``<object data>``, 29 in CSS ``url()`` and one ``fetch``.
 * a CSS ``url(/...)``, in any case, quoted or not;
 * a ``fetch('/...')``.
 
-A quoted root followed by ``+`` (``"/" + slug``) becomes ``"/macro/"``, so the
-concatenation still yields a path under the prefix.
+A quoted root that a script may extend (``"/" + slug``) becomes ``"/macro/"``, so
+the concatenation still yields a path under the prefix. Only what ``_ALONE``
+lists may follow the closing quote of one that stands alone; after anything
+else, the check assumes a script extends it.
+
+A root path inside the value of another of these shapes (``url(/a)`` in
+``href="/x?u=url(/a)"`` or ``href="https://h/x?u=url(/a)"``) is not rewritten, but
+the check reads it like any other and fails if it lacks the prefix.
 
 What it refuses to read
 -----------------------
@@ -45,11 +51,14 @@ such a path the same way. Other spellings they decode in turn, each by its own r
 character references, percent-encoding, tabs and spaces, a backslash read as a
 slash, dot segments. Rather than imitate them, the check fails on a path whose
 part before ``?`` or ``#`` holds anything but ASCII letters, digits and ``-._~/``, or
-a ``.`` or ``..`` segment, and on ``"/macro" + slug``, which may leave the base
-path. The path runs to its own closing quote, or to the ``)`` of an unquoted
+a ``.`` or ``..`` segment, and on a ``"/macro"`` that a script may extend, which may
+leave the base path. The path runs to its own closing quote, or to the ``)`` of an unquoted
 ``url(``, so a string or a template that a script breaks off inside it fails
 too: ``'<a href="/' + slug + '">'``, ``fetch(`/data/${id}.json`)``. Write
-``a.href = "/" + slug`` and ``fetch("/data/" + id + ".json")``. ``mount`` and
+``a.href = "/" + slug`` and ``fetch("/data/" + id + ".json")``. So does one whose
+value holds a backslash or ``${`` anywhere, even after its ``?``: either may hide
+the quote that really closes it, so ``mount`` edits nothing after it in that
+text, as after a value nothing closes. ``mount`` and
 ``--write`` leave such a path as it is, for a person to spell plainly.
 
 What it cannot see
@@ -61,7 +70,10 @@ way passes silently, so mount it by hand: an unquoted attribute, a ``srcset``,
 link, a CSS ``@import "/a.css"`` without ``url()``, an attribute inside a
 script string whose quotes are escaped, a slash that is itself escaped or
 encoded (``&#47;models``), a string a script assembles without a leading
-quoted ``/``. Nor can it see what a script appends (``"/macro/" + "../models"``).
+quoted ``/``. Nor can it see what a script appends (``"/macro/" + "../models"``), or
+what else a path sits in: one inside any other string
+(``data-href="/x?u=url(/a)"``), or after an escaped quote or a template in a value
+that is not a root path, is rewritten as if it stood alone.
 
 ``//host`` (protocol-relative), ``https://...``, fragments and page-relative
 paths are left alone, and so is a path that already starts with the base
@@ -106,27 +118,47 @@ _ROOT_PATH = re.compile(
 )
 _QUOTES = "\"'`"
 _CSS_SPACE = " \t\n\r\f"
-# What extends a string literal, from just after its closing quote.
-_EXTENDED = re.compile(r"\s*(?:\+|\.|/[*/])")
+# What opens any value of these shapes, whether or not a root path follows.
+_LEAD = re.compile(rf"{_ATTRIBUTE}|{_CSS_URL}|{_FETCH}")
+# What follows a string literal that stands alone, from just after its closing
+# quote: ASCII space and /* */ comments of plain words, then the end of the text,
+# of the expression, the tag or the script, another quote, or a name (the next
+# attribute or statement). Anything else may extend the literal: ``+``, ``.``, ``[``,
+# ``${``, ``<!--``, U+FEFF, or a // comment, whose newline a javascript: URL drops.
+_ALONE = re.compile(
+    r"(?:[ \t\n\r\f]|/\*[A-Za-z0-9 .,:;_-]*\*/)*"
+    r"(?:\Z|[>,;:)\]}\"'`A-Za-z_]|/>|</)"
+)
 _PLAIN = re.compile(r"[A-Za-z0-9._~/-]*")
 _PLAIN_LEAD = re.compile(r"[ -~\t\n\r\f]*")
 _DOT_SEGMENT = re.compile(r"(?:^|/)\.{1,2}(?:/|$)")
+
+
+def _value(text: str, lead: str, start: int) -> str | None:
+    """The value ``lead`` opens, from ``start`` to its closing quote or parenthesis.
+
+    None where its end cannot be told: nothing closes it, or a backslash or a
+    ``${`` in it may hide the quote that does.
+    """
+    end = text.find(lead[-1] if lead[-1] in _QUOTES else ")", start)
+    value = text[start:end]
+    return None if end == -1 or "\\" in value or "${" in value else value
 
 
 def _mounted(match: re.Match[str]) -> str | None:
     """What ``match`` becomes, or None where the path is not spelled plainly."""
     text, lead, gap, start = match.string, match["lead"], match["gap"], match.end()
     quoted = lead[-1] in _QUOTES
-    end = text.find(lead[-1] if quoted else ")", start)
-    if end == -1:
+    value = _value(text, lead, start)
+    if value is None:
         return None
-    value = text[start:end]
+    end = start + len(value)
     if not quoted:
         value, gap = value.rstrip(_CSS_SPACE), gap.strip(_CSS_SPACE)
     path = re.split(r"[?#]", value, maxsplit=1)[0]
     if gap or not _PLAIN_LEAD.fullmatch(lead) or not _PLAIN.fullmatch(path) or _DOT_SEGMENT.search(path):
         return None
-    extended = quoted and _EXTENDED.match(text, end + 1) is not None
+    extended = quoted and _ALONE.match(text, end + 1) is None
     name = BASE_PATH.lstrip("/")
     if value == name and extended:
         return None  # "/macro" + slug
@@ -136,22 +168,33 @@ def _mounted(match: re.Match[str]) -> str | None:
     return prefix if not path and (value or not extended) else prefix + "/"
 
 
-def _mount_match(match: re.Match[str]) -> str:
-    mounted = _mounted(match)
-    return match.group(0) if mounted is None else mounted
-
-
 def mount(text: str) -> str:
-    """``text`` with every root path on this site moved under ``BASE_PATH``."""
+    """``text`` with every root path on this site moved under ``BASE_PATH``.
+
+    It edits nothing inside the value of another of these shapes, nor anything
+    after a root path whose end cannot be told. ``unmounted`` reads them all.
+    """
     if not BASE_PATH:
         return text
-    return _ROOT_PATH.sub(_mount_match, text)
+    out, done, upto = [], 0, 0
+    for lead in _LEAD.finditer(text):
+        match = _ROOT_PATH.match(text, lead.start())
+        mounted = _mounted(match) if match else None
+        if mounted is not None and lead.start() >= upto:
+            out += [text[done:match.start()], mounted]
+            done = match.end()
+        value = _value(text, lead[0], lead.end())
+        if value is not None:
+            upto = max(upto, lead.end() + len(value))
+        elif match:
+            break
+    return "".join(out) + text[done:]
 
 
 def url(path: str) -> str:
     """One root path, mounted: ``url("/models")`` -> ``"/macro/models"``."""
     mounted = mount(f'href="{path}"')
-    if unmounted(mounted):
+    if '"' in path or unmounted(mounted):
         raise ValueError(f"{path!r} is not spelled plainly, so it cannot be mounted")
     return mounted[len('href="'):-1]
 
@@ -232,7 +275,9 @@ def main() -> int:
             print(f"run python3 site_paths.py --write to mount them under {BASE_PATH}", file=sys.stderr)
         print(
             "--write leaves a path alone if it holds anything but ASCII letters, digits and -._~/"
-            " before its ? or #, or a dot segment: spell it plainly",
+            " before its ? or #, or a dot segment, a backslash or ${, if a script may extend it, if it"
+            " sits inside another value, or if it follows one whose end cannot be told: spell the first"
+            " one listed plainly, then run it again",
             file=sys.stderr,
         )
         return 1

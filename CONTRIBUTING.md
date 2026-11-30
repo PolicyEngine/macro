@@ -73,7 +73,7 @@ hand-written and part generated. Edit outside the markers freely; never inside.
 | generator | what it owns | `--check` in CI |
 |-----------|--------------|-----------------|
 | `site_nav.py` | the global `<header class="nav">`, the pathway crumbs and the footer link row on **every** page. `--write` rewrites them; the bare invocation is the check, and it also fails on any page with no nav that is not in `NAV_EXEMPT`. | `site-provenance.yml` |
-| `site_paths.py` | the base path, `/macro`, on every root path in every served HTML, CSS, SVG and site JavaScript file (`href`, `src`, `<object data>`, CSS `url()`, CSS `[href=…]` and `[href^=…]` selectors, `fetch`). Write root paths (`/models`) anywhere; `site_nav.py --write` and every generator mount their output, and `--write` here mounts the rest, if they are spelled plainly. The bare invocation is the check. See *Served under policyengine.org/macro* below. | `site-provenance.yml` |
+| `site_paths.py` | the base path, `/macro`, on every root path in every served HTML, CSS, SVG and site JavaScript file (`href`, `src`, `<object data>`, CSS `url()`, CSS `[href=…]` and `[href^=…]` selectors, `fetch`). Write root paths (`/models`) anywhere; `site_nav.py --write` and every generator mount their output, and `--write` here mounts the rest that it can read for certain. The bare invocation is the check. See *Served under policyengine.org/macro* below. | `site-provenance.yml` |
 | `site_contract.py` | not a generator — a check-only contract over the public model inventory, the economy navigation, editorial claims, the documented MCP tool count, the `model NN` ordinals and every cross-page fragment anchor. | `site-provenance.yml` |
 | `data/fetch.py` | the append-only vintage store under `data/vintages/` and the flattened `data/latest/`, from ONS, the Bank of England and FRED. `--check` validates the store and fetches nothing. | `data-immutability.yml` |
 | `data/build_page.py` | the **data-store block inside `economy/index.html`** (between the `data-store` markers) and **`data/calendar.ics`**. There is no `/data` page; `/data` 308s to `/economy#data`. | `site-provenance.yml` |
@@ -118,8 +118,10 @@ root. So:
   segment, and on `"/macro" + slug` (write `"/macro/" + slug`). A path runs to
   its own closing quote, so one that a script string or a template breaks off
   fails too: write `fetch("/data/" + id + ".json")`, not
-  `` fetch(`/data/${id}.json`) ``. `--write` leaves such a path for you to
-  respell. The docstring of `site_paths.py` says why.
+  `` fetch(`/data/${id}.json`) ``. So do a backslash or `${` anywhere in the
+  value, and a root path inside another value. `--write` leaves such a path,
+  and any after one whose end it can't tell, for you to respell. The docstring
+  of `site_paths.py` says why.
 - **Every redirect and every path-scoped header rule in `vercel.json` has a
   `/macro` twin.** Vercel matches both on the requested path, before the
   rewrite, so `/papers` never sees a request for `/macro/papers`.
@@ -384,7 +386,7 @@ CI on a pull request runs, on every PR:
 | workflow | what it gates |
 |----------|---------------|
 | `site-tests.yml` | the repo-root suite — `tests/test_site_integrity.py`, `tests/test_data_store.py`, `tests/test_repo_hygiene.py`. pytest and nothing else installed. |
-| `site-provenance.yml` | nine generator `--check` gates, then `site_nav.py`, `site_paths.py` and `site_contract.py`. |
+| `site-provenance.yml` | ten generator `--check` gates, then `site_nav.py`, `site_paths.py` and `site_contract.py`. |
 | `data-immutability.yml` | `data/vintages/**` is append-only, plus `data/fetch.py --check`. |
 | `forecast-archive.yml` | `forecasts/rounds/**` is append-only, plus `archive.py`, `ingest_outturns.py`, `score.py`, `make_open_fans.py` and `make_us_baseline.py` `--check`, and the `forecasts/tests` unittest suite. |
 | `test-integration.yml` | the fast integration suite — **only when `integration/**` changes** (path-filtered), or on manual dispatch. |

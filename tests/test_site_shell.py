@@ -18,7 +18,9 @@ directly above the Macro header, with the wordmark's alt text and the four
 labels, none marked to hide on phones; and the footer's PolicyEngine links.
 They do not render the page, so a CSS change that hides the bar or pushes it
 below 140 px passes them. Only the website's audit, which measures the drawn
-page, catches that.
+page, catches that. Nor do they parse it: they read the footer's own markup
+strictly, but above the footer they look only for a comment or an element of a
+few kinds that was opened and not closed.
 """
 
 from __future__ import annotations
@@ -99,6 +101,20 @@ FOOTER = (
 )
 FOOTER_NAV = '<nav class="footer-links"'
 FOOTER_ROW = '<div class="foot-site">'
+# The footer up to its row: the legal line, the nav, then text and elements of
+# these kinds, plainly written. Nothing else may stand there, since a comment, a
+# script, a template or a stray end tag could hide the row or end the nav first.
+FOOTER_START = re.compile(
+    r'<footer class="foot foot-bar">\s*<p class="footer-legal">[^<>]*</p>\s*'
+    r'<nav class="footer-links" aria-label="PolicyEngine links">'
+)
+_ATTRIBUTES = r'(?: [A-Za-z0-9-]+="[^"<>]*")*'
+FOOTER_PART = re.compile(
+    rf"[^<>]+|<(?P<open>a|div|span){_ATTRIBUTES}>|</(?P<close>a|div|span)>|<img{_ATTRIBUTES} ?/>"
+    rf"|<svg{_ATTRIBUTES}>(?:\s*<(?:circle|line|path|polyline|rect){_ATTRIBUTES} ?/>)*\s*</svg>"
+)
+# What a browser shows none of, or shows as text, until its end tag.
+UNSHOWN = ("script", "style", "template", "noscript", "textarea", "title")
 
 
 def footer_row(country: str) -> str:
@@ -116,7 +132,9 @@ def footer_problem(html: str) -> str | None:
     The row's markup has to equal ``footer_row`` exactly, so a link that is
     missing, extra, reordered, restyled, commented out or spelled another way
     (``<A HREF>``, a nested element) fails without this test having to
-    recognise it.
+    recognise it. From the footer's start tag to the row, the markup has to
+    match ``FOOTER_START`` and ``FOOTER_PART`` and nest, for the same reason.
+    Above the footer this does not parse the page (see the top of this file).
     """
     bar = re.search(r'class="pe-shell-home" href="https://www\.policyengine\.org/(us|uk|ca|ng)"', html)
     if not bar:
@@ -129,10 +147,26 @@ def footer_problem(html: str) -> str | None:
         return "the row must sit in the footer nav"
     if html.rfind("<!--", 0, row) > html.rfind("-->", 0, row):
         return "the row is inside a comment"
-    if "</nav" in lower[nav:row]:
-        return "the row must sit in the footer nav"
+    start = FOOTER_START.search(html)
+    if lower.count("<footer") != 1 or not start:
+        return "the footer must open with its legal line and its nav, written as FOOTER_START has them"
+    for name in UNSHOWN:
+        if lower.rfind(f"<{name}", 0, start.start()) > lower.rfind(f"</{name}", 0, start.start()):
+            return f"the footer is inside a <{name}>"
+    at, opened = start.end(), []
+    while at < row:
+        part = FOOTER_PART.match(html, at, row)
+        if not part or (part["open"] == "a" and "a" in opened):
+            return f"the footer may hold only plain text and links above the row, not {html[at:at + 40]!r}"
+        if part["open"]:
+            opened.append(part["open"])
+        elif part["close"] and (not opened or opened.pop() != part["close"]):
+            return f"a tag above the row does not nest: {html[at:at + 40]!r}"
+        at = part.end()
+    if opened:
+        return f"the row must sit in the footer nav itself, not in its <{opened[-1]}>"
     rest = re.sub(r">\s+<", "><", html[row:])
-    if not rest.startswith(footer_row(bar.group(1)) + "</nav>"):
+    if not rest.startswith(footer_row(bar.group(1)) + "</nav></footer>"):
         return "the row must be exactly policyengine.org's footer links, in its order, on the bar's country"
     return None
 
@@ -142,6 +176,20 @@ def test_page_footer_carries_policyengine_footer_links(path):
     assert footer_problem(path.read_text()) is None
 
 
+NAV = '<nav class="footer-links" aria-label="PolicyEngine links">'
+FOOTER_TAG = '<footer class="foot foot-bar">'
+# Markup that a browser and a parser may read differently: each hides what
+# follows it, ends the nav, adds a link or opens an element around the row.
+DISGUISES = (
+    "<template>", "<noscript>", "<textarea>", "<title>", "<style>", "<script>", "<svg>", "<math>", "<p>", "<a>", "<div>",
+    "<template />", "<textarea />", "<!--", "<!-- -- >", "<!-- --!>", "<!-->", "<!--->", "<!", "<?", "</ ", "<![CDATA[", '<div title="',
+    "</nav>", "</NAV>", "</footer>", "</div>", "</p>", "<div></nav></div>", "<div></footer></div>", "<div><span></div></span>", "<div><template></div>",
+    "<![CDATA[></nav>]]>", "<!--></nav><!-- -->", "<!-- --!></nav><!-- -->", "<![CDATA[><template>]]>",
+    "<noscript><!-- </noscript></nav> --></noscript>", "<script><!--<script></script>-->", "<plaintext></plaintext>",
+    "<svg><foreignObject><template /></foreignObject></svg>", "<svg><title><template></title></svg>", "<svg><style></nav></style></svg>",
+    "<svg><desc><template /></desc></svg>", "<svg><div /></svg>", "<path />", "<a href='/x'></a>", "<a title=x></a>", "<A></A>",
+    '<a title=">"></a>', "<a><a></a></a>", '<![CDATA[><a href="https://example.org/">]]>', "<object><param></object>", "<frameset></frameset>",
+)
 TOOLS = '<a href="https://www.policyengine.org/us/dev-tools">Developer tools</a>'
 ROW_END = '<a href="https://www.policyengine.org/us/terms">Terms and conditions</a>\n    </div>'
 
@@ -160,6 +208,24 @@ ROW_END = '<a href="https://www.policyengine.org/us/terms">Terms and conditions<
         (ROW_END, ROW_END.replace("\n    </div>", "<a href='https://example.org/'>Extra</a>\n    </div>")),
         (ROW_END, ROW_END.replace("\n    </div>", '<b><a href="https://example.org/">Extra</a></b>\n    </div>')),
         (ROW_END, ROW_END + '<A href="https://example.org/">Extra</A>'),
+        *((NAV, disguise + NAV) for disguise in DISGUISES),
+        *((FOOTER_ROW, disguise + FOOTER_ROW) for disguise in DISGUISES),
+        *((FOOTER_TAG, opening + FOOTER_TAG) for opening in ("<!--", "<script>", "<style>", "<template>", "<noscript>", "<textarea>", "<title>")),
+        (NAV, f"<!-- {NAV} -->"),
+        (NAV, f"<!-- {NAV} --!>"),
+        (NAV, f"<div title='{NAV}'></div>"),
+        (NAV, NAV.replace("<nav", "<nav hidden")),
+        (NAV, NAV.replace('links">', 'links" hidden>')),
+        (NAV, NAV + "<template>"),
+        (FOOTER_TAG, FOOTER_TAG.replace("<footer", "<footer hidden")),
+        (FOOTER_TAG, FOOTER_TAG.replace(">", " hidden>")),
+        (FOOTER_TAG, FOOTER_TAG + "<template>"),
+        ("</footer>", "</footer><div class='foot-site'></div>"),
+        ("</footer>", "</footer><nav class='footer-links'></nav>"),
+        ("</footer>", "</footer><footer></footer>"),
+        (FOOTER_TAG, f"<!-- {FOOTER_TAG} -->"),
+        (FOOTER_TAG, FOOTER_TAG + "</footer>" + FOOTER_TAG),
+        (ROW_END, ROW_END + "</nav><nav>"),
         (FOOTER_ROW, "<!-- " + FOOTER_ROW),
         (FOOTER_ROW, "</NAV>" + FOOTER_ROW),
         (FOOTER_ROW, "<DIV CLASS='foot-site'></DIV>" + FOOTER_ROW),

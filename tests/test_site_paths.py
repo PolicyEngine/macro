@@ -55,6 +55,15 @@ CONFIG = json.loads((ROOT / "vercel.json").read_text())
         # A quoted root that a script extends keeps its slash.
         ('a.href = "/" + slug;', f'a.href = "{BASE}/" + slug;'),
         ("fetch('/'+path)", f"fetch('{BASE}/'+path)"),
+        # A plain comment does not extend a string.
+        ('fetch("/" /* comment */)', f'fetch("{BASE}" /* comment */)'),
+        ('<script>a.href = "/"</script>', f'<script>a.href = "{BASE}"</script>'),
+        ('<a href="/"/>', f'<a href="{BASE}"/>'),
+        ('[href="/"] b', f'[href="{BASE}"] b'),
+        # Anything else might, so the root keeps its slash.
+        ('a.href = "/" // page', f'a.href = "{BASE}/" // page'),
+        ('a.href = "/" <!-- page' + "\n" + '+ slug;', f'a.href = "{BASE}/" <!-- page' + "\n" + '+ slug;'),
+        ('a.href = "/"\ufeff+ slug;', f'a.href = "{BASE}/"\ufeff+ slug;'),
         # HTML attribute names and CSS function names ignore case.
         ('<A HREF="/models">', f'<A HREF="{BASE}/models">'),
         ("url(/assets/a.svg)".upper(), f"URL({BASE}/ASSETS/A.SVG)"),
@@ -147,6 +156,41 @@ def test_mount_leaves_other_urls_alone(unchanged):
         f'a.href = "{BASE}".concat(slug);',
         f'a.href = "{BASE}" /* page */ + slug;',
         f'a.href = "{BASE}" // page\n  + slug;',
+        f'a.href = "{BASE}" /* a */ // b\n  + slug;',
+        # Only a listed character may follow a literal that stands alone.
+        f'a.href = "{BASE}"["concat"](slug);',
+        f'a.href = "{BASE}"?.concat(slug);',
+        f'a.href = "{BASE}" <!-- page\n  + slug;',
+        f'a.href = "{BASE}"\n--> page\n  + slug;',
+        f'fetch("{BASE}"\ufeff+ "s")',
+        f'fetch("{BASE}"\u00a0+ "s")',
+        f'fetch("{BASE}"\x0b+ "s")',
+        f'a.href = "{BASE}"// page\u2028+ slug;',
+        f'a.href = "{BASE}"// it\'s\n + slug;',
+        f"""<a onclick='x.href="{BASE}"&#43;slug'>""",
+        f"""<a onclick='x.href="{BASE}"/*&#42;/+slug/**/;'>""",
+        f"""<a onclick='x.href="{BASE}"//&#10;+slug'>""",
+        f"""eval('x.href="{BASE}"//\\n+slug')""",
+        f"""eval('x.href="{BASE}"/*\\x2a/+slug/**/')""",
+        f"""<a href='javascript:x.href="{BASE}"//a\nb%0A+slug'>""",
+        f"""<g onclick='x.href="{BASE}"//a\nb&#10;+slug'/>""",
+        f'eval(`fetch("{BASE}"/*a*/${{p}})`)',
+        # mount() edits nothing inside a value it refuses.
+        "<a href='/url(/a)'>",
+        # A backslash or ${ may hide where a value really ends, even in a query.
+        r"""fetch("/a b\"?u=url(/c)")""",
+        r"""fetch("/x?a=\"&u=url(/c)")""",
+        r"""url("/x\"url(/a)")""",
+        r"url(/a b\)u=url(/c))",
+        "fetch(`/a b${f(`a`)}&u=url(/a)`)",
+        "fetch(`/x?${`url(/a)`}`)",
+        f"fetch(`{BASE}/x?q=${{await fetch('/y')}}`)",
+        f'href="{BASE}/x?a=\\"',
+        f'href="{BASE}/$x"',
+        f'href="{BASE}/{{x}}"',
+        # It edits nothing after one, nor after a value that nothing closes.
+        r"""fetch("/x\d") + '<a href="/models">'""",
+        """<a href='/x> <a href="/models">""",
         f"""'<a href="{BASE}' + slug + '">'""",
         # A path that does not run to its own closing quote or parenthesis. The
         # browser may read the rest of it too: href="/macro/a'/../../models".
@@ -173,11 +217,101 @@ def test_a_path_spelled_any_other_way_fails_the_check_and_is_not_rewritten(spell
     assert site_paths.mount(spelled) == spelled
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        f"""'<a href="{BASE}/x?a=' + fetch('/y') + '">'""",
+        f'href="{BASE}/x?u=url(/a)"',
+        f'href="{BASE}/x#url(/a)"',
+        f"url({BASE}/x?src='/a')",
+    ],
+)
+def test_the_check_reads_a_path_inside_another_paths_value(text):
+    assert site_paths.unmounted(text), "the gate must flag the inner path"
+    assert site_paths.mount(text) == text
+    bare = text.replace(BASE + "/x", "/x")
+    assert site_paths.mount(bare) == text, "mount() edits the outer path alone"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        '<a href="https://h/url(/a)">',
+        'href="x?u=url(/a)"',
+        'href="//h/x?u=url(/a)"',
+        'href="#url(/a)"',
+        "url(data:image/svg+xml,href='/a')",
+        f'href="{BASE}/x?u=url(/a)&v=url(/b)"',
+        "href='x?u=url(/a)&v=url(/b)'",
+        f"""x = 'href="{BASE}/x?'; a.src='{BASE}/a?b"&u=url(/c)'""",
+    ],
+)
+def test_mount_edits_nothing_inside_any_value_it_reads(text):
+    assert site_paths.unmounted(text), "the gate must flag the inner path"
+    assert site_paths.mount(text) == text
+
+
+@pytest.mark.parametrize(
+    "before",
+    [
+        "", '<a href="/models">', "fetch('/a' + b);", "url(/a) url( '/b' )", '<a href="x"><img src="#y">',
+        # Another kind of value whose end cannot be told, or that nothing closes.
+        "fetch(`${u}/x`);", r'fetch("x\"y");', "url(data:x",
+    ],
+)
+def test_mount_moves_every_path_outside_another_value(before):
+    text = before + '<a href="/models"><img src="/a.png">'
+    assert site_paths.mount(text).endswith(f'<a href="{BASE}/models"><img src="{BASE}/a.png">')
+
+
+def stands_alone(tail: str) -> bool:
+    """Whether the check lets a bare base path be followed by ``tail``."""
+    text = f'href="{BASE}"{tail}'
+    alone = site_paths.unmounted(text) == []
+    # The two halves of the rule agree: "/" keeps its slash exactly when it may
+    # be extended, and nothing else about the text changes.
+    assert site_paths.mount(f'href="/"{tail}') == (text if alone else f'href="{BASE}/"{tail}')
+    return alone
+
+
+LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+# Every character up to U+02FF, every Unicode space, and U+FEFF, which JavaScript skips.
+CHARACTERS = [c for c in map(chr, range(sys.maxunicode + 1)) if c < "\u0300" or c.isspace() or c == "\ufeff"]
+
+
+def test_only_listed_characters_may_follow_a_base_path_that_stands_alone():
+    space, ends = " \t\n\r\f", ">,;:)]}\"'`_" + LETTERS
+    assert stands_alone("")
+    for char in CHARACTERS:
+        assert stands_alone(char + ";") is (char in space + ends), repr(char)
+        assert stands_alone(" " + char + "+ s") is (char in ends), repr(char)
+        assert stands_alone(f"/{char}+ s") is (char == ">"), repr(char)
+        assert stands_alone(f"<{char}script>") is (char == "/"), repr(char)
+
+
+def test_only_a_comment_of_plain_words_counts_as_space():
+    plain = " .,:;_-0123456789" + LETTERS
+    for char in CHARACTERS:
+        assert stands_alone(f"/*{char}*/;") is (char in plain), repr(char)
+        assert not stands_alone(f"// page{char};"), repr(char)
+    for tail in ("/* a */ /* b */;", " /**/ ;", "/* a */"):
+        assert stands_alone(tail), repr(tail)
+    for tail in ("/* a", "/* a */+ s", "/* a */${s}", "//", "// a", "// a\n;", "/* a */ // b\n;"):
+        assert not stands_alone(tail), repr(tail)
+
+
 def test_url_mounts_a_plain_path_and_refuses_any_other():
     assert site_paths.url("/models") == f"{BASE}/models"
     assert site_paths.url("/style.css?v=52") == f"{BASE}/style.css?v=52"
     assert site_paths.url("https://www.policyengine.org/us") == "https://www.policyengine.org/us"
-    for path in ("/a b", "/../models", "/caf\u00e9", "/%2e%2e/models"):
+    refused = (
+        "/a b", "/../models", "/caf\u00e9", "/%2e%2e/models", "/x?u=url(/a)",
+        # A quote would end the value the check reads before the path's own end.
+        f'{BASE}"/../models', '/x"/../y', '/x?"/../y', '/x" href="/y',
+        # It returns another kind of URL as it is, so one that holds a root path fails.
+        "https://h/x?u=url(/a)", "x?u=url(/a)", "//h/x?u=url(/a)", "#url(/a)",
+    )
+    for path in refused:
         with pytest.raises(ValueError, match="plainly"):
             site_paths.url(path)
 
@@ -434,10 +568,13 @@ def paths_served(names: list[str], config: dict) -> set[str]:
     """
     paths = set()
     for name in filter(None, names):
-        paths.add(below_base(name))
+        # A file in a directory named like the base path answers twice: at its
+        # own name on the host (/macro/x), and below the prefix (/macro/macro/x).
+        paths |= {name, below_base(name)}
         if name.endswith(".html"):
             page = name.removesuffix(".html")
-            paths.add(below_base("" if page == "index" else page.removesuffix("/index")))
+            page = "" if page == "index" else page.removesuffix("/index")
+            paths |= {page, below_base(page)}
     for rule in config["redirects"] + config.get("rewrites", []):
         if rule["source"] != f"{BASE}/:path*":
             paths.add(below_base(rule["source"]))
@@ -451,6 +588,14 @@ def paths_served(names: list[str], config: dict) -> set[str]:
 def test_a_rule_at_a_claimed_path_is_found_with_or_without_the_base_path(kind, source):
     config = {"redirects": [], "rewrites": []} | {kind: [{"source": source}]}
     assert any(claimed_by_website(path) for path in paths_served([], config))
+
+
+@pytest.mark.parametrize(
+    "name", ["macro/favicon.svg", "macro/favicon.svg.html", "macro/blog/index.html", "macro/blog.html", "macro/assets/icon.svg", "blog/index.html"]
+)
+def test_a_file_at_a_claimed_path_is_found_in_a_directory_named_like_the_base_path(name):
+    name = name.replace("macro", BASE.strip("/"))
+    assert any(map(claimed_by_website, paths_served([name], {"redirects": []})))
 
 
 def test_no_path_sits_where_policyengine_org_answers_first():
