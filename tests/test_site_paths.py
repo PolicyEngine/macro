@@ -87,17 +87,41 @@ def test_mount_leaves_other_urls_alone(unchanged):
 @pytest.mark.parametrize(
     ("before", "after"),
     [
-        # A quoted value keeps its spaces, so a path that only starts with the
-        # base name and a space is still outside the base path.
+        # A quoted value runs to its closing quote, so a path that only starts
+        # with the base name and a space or a parenthesis is still outside it.
         ('href="/macro archive/preview"', f'href="{BASE}/macro archive/preview"'),
         ('url("/macro archive.png")', f'url("{BASE}/macro archive.png")'),
         ("fetch('/macro data.json')", f"fetch('{BASE}/macro data.json')"),
+        ('href="/macro)x"', f'href="{BASE}/macro)x"'),
+        ('href="/)"', f'href="{BASE}/)"'),
+        # A browser trims the ends of a URL, so these are the site root and
+        # /models.
+        ('href="/ "', f'href="{BASE} "'),
+        ('href=" /models"', f'href=" {BASE}/models"'),
+        ('url( " /a.svg" )', f'url( " {BASE}/a.svg" )'),
     ],
 )
-def test_whitespace_ends_a_path_only_in_an_unquoted_url(before, after):
+def test_paths_are_read_as_a_browser_reads_them(before, after):
     assert site_paths.mount(before) == after
     assert site_paths.unmounted(before), "the gate must flag it"
     assert not site_paths.unmounted(after)
+
+
+@pytest.mark.parametrize(
+    "mounted",
+    [
+        # The URL parser drops tabs and newlines and trims trailing spaces, so
+        # each of these already resolves under the base path.
+        f'href="{BASE} "',
+        f'href="{BASE}\n/models"',
+        f'href="{BASE}\t"',
+        f"url( {BASE} )",
+        f'url("{BASE}/a.svg ")',
+    ],
+)
+def test_a_path_a_browser_resolves_under_the_base_path_is_left_alone(mounted):
+    assert site_paths.mount(mounted) == mounted
+    assert not site_paths.unmounted(mounted)
 
 
 @pytest.mark.parametrize(

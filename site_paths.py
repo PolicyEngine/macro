@@ -37,10 +37,14 @@ attributes, 6 in ``<object data>``, 29 in CSS ``url()`` and one ``fetch``.
 A quoted root followed by ``+`` (``"/" + slug``) becomes ``"/macro/"``, so the
 concatenation still yields a path under the prefix.
 
-The check sees only these shapes. A root path written any other way (a
-``srcset``, ``window.location = "/models"``, a ``data-href`` that a script
-turns into a link, a string a script assembles without a leading quoted
-``/``) passes it silently, so mount those by hand.
+It reads each path as a browser does: a quoted value runs to its closing
+quote, without tabs or newlines and with spaces trimmed from its ends, and an
+unquoted ``url()`` ends at whitespace or ``)``.
+
+The check sees only these shapes. A root path written any other way (an
+unquoted attribute, a ``srcset``, ``window.location = "/models"``, a
+``data-href`` that a script turns into a link, a string a script assembles
+without a leading quoted ``/``) passes it silently, so mount those by hand.
 
 ``//host`` (protocol-relative), ``https://...``, fragments and page-relative
 paths are left alone, and so is a path that already starts with the base
@@ -73,38 +77,56 @@ BASE_PATH = "/macro"
 # while ``xlink:href`` does. ``^=`` covers CSS prefix selectors such as
 # ``[href^="/connect"]``, which must test the mounted value; ``$=`` and ``*=``
 # match the end or the middle of a path and stay as written.
-_ATTRIBUTE = r"(?<![\w-])(?:href|src|data|action|poster)\s*\^?=\s*[\"']"
-_CSS_URL = r"\burl\(\s*[\"']?"
-_FETCH = r"\bfetch\(\s*[\"'`]"
+# A browser trims spaces from both ends of a URL, so a quoted value may start
+# with some before its slash.
+_SPACES = r"[ \t\n\r\f]*"
+_ATTRIBUTE = rf"(?<![\w-])(?:href|src|data|action|poster)\s*\^?=\s*[\"']{_SPACES}"
+_CSS_URL = rf"\burl\(\s*(?:[\"']{_SPACES})?"
+_FETCH = rf"\bfetch\(\s*[\"'`]{_SPACES}"
 # Everything up to and including the single leading slash of a root path.
 _ROOT_PATH = re.compile(rf"(?:{_ATTRIBUTE}|{_CSS_URL}|{_FETCH})/(?!/)")
-# Characters that end a path where it is the bare site root: a closing quote
-# or parenthesis, a query or a fragment.
-_ROOT_ENDS = "\"'`)?#"
-# An unquoted CSS ``url( / )`` also ends its path at whitespace. A quoted value
-# does not: ``href="/macro archive"`` is one path, outside the base path.
-_UNQUOTED_ENDS = _ROOT_ENDS + " \t\n\r\f"
 _QUOTES = "\"'`"
 # A quoted bare root that a script extends: ``"/" + slug``.
 _CONCATENATED = re.compile(r"[\"'`]\s*\+")
+# What the URL parser does to a value (WHATWG URL Standard): it removes every
+# tab and newline, then trims C0 controls and spaces from both ends.
+_DROPPED = str.maketrans("", "", "\t\n\r")
+_TRIMMED = "".join(chr(code) for code in range(0x21))
+# An unquoted CSS url() ends at whitespace or its closing parenthesis.
+_UNQUOTED_END = re.compile(r"[\s)]")
 
 
-def _already_mounted(tail: str, ends: str) -> bool:
+def _rest(lead: str, tail: str) -> str:
+    """The path after the leading slash, as a browser reads it.
+
+    A quoted value runs to its closing quote, so ``href="/macro archive"`` is
+    the one path ``/macro%20archive``, outside the base path, while
+    ``href="/macro "`` is ``/macro``. An unquoted ``url( /macro )`` ends at the
+    space.
+    """
+    quote = next((char for char in reversed(lead) if char in _QUOTES), None)
+    if quote is None:
+        end = _UNQUOTED_END.search(tail)
+        return tail[: end.start()] if end else tail
+    end = tail.find(quote)
+    value = tail if end == -1 else tail[:end]
+    return value.translate(_DROPPED).rstrip(_TRIMMED)
+
+
+def _already_mounted(rest: str) -> bool:
     name = BASE_PATH.lstrip("/")
-    return tail.startswith(name) and (
-        len(tail) == len(name) or tail[len(name)] in "/" + ends
-    )
+    return rest == name or (rest.startswith(name) and rest[len(name)] in "/?#")
 
 
 def _mount_match(match: re.Match[str]) -> str:
     lead = match.group(0)[:-1]  # everything before the leading slash
     tail = match.string[match.end():]
-    ends = _ROOT_ENDS if lead.endswith(tuple(_QUOTES)) else _UNQUOTED_ENDS
-    if _already_mounted(tail, ends):
+    rest = _rest(lead, tail)
+    if _already_mounted(rest):
         return match.group(0)
     if _CONCATENATED.match(tail):
         return lead + BASE_PATH + "/"
-    if not tail or tail[0] in ends:
+    if not rest or rest[0] in "?#":
         return lead + BASE_PATH
     return lead + BASE_PATH + "/"
 

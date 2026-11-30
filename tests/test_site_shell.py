@@ -88,14 +88,18 @@ def test_page_opens_with_the_policyengine_bar(path):
         assert "pe-shell-wide" not in labels[label], f"{label} is hidden on phones, but the audit requires it"
 
 
-# The links policyengine.org's own footer carries (website/src/components/Footer.tsx).
-FOOTER = {
-    "About us": "/team",
-    "Donate": "/donate",
-    "Developer tools": "/dev-tools",
-    "Privacy policy": "/privacy",
-    "Terms and conditions": "/terms",
-}
+# The links policyengine.org's own footer carries, in its order
+# (website/src/components/Footer.tsx).
+FOOTER = (
+    ("About us", "team"),
+    ("Donate", "donate"),
+    ("Developer tools", "dev-tools"),
+    ("Privacy policy", "privacy"),
+    ("Terms and conditions", "terms"),
+)
+# A country page on policyengine.org, the same country as the bar's links.
+FOOTER_HREF = re.compile(r"https://www\.policyengine\.org/(us|uk|ca|ng)/([a-z-]+)")
+COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 FOOTER_SITE = re.compile(r'<div class="foot-site">(.*?)</div>', re.DOTALL)
 FOOTER_NAV = re.compile(r'<nav class="footer-links"(?:(?!</nav>).)*</nav>', re.DOTALL)
 LINK = re.compile(r'<a href="([^"]+)">([^<]+)</a>')
@@ -103,16 +107,20 @@ LINK = re.compile(r'<a href="([^"]+)">([^<]+)</a>')
 
 @pytest.mark.parametrize("path", PAGES, ids=lambda p: p.relative_to(ROOT).as_posix())
 def test_page_footer_carries_policyengine_footer_links(path):
-    footers = FOOTER_NAV.findall(path.read_text())
+    footers = FOOTER_NAV.findall(COMMENT.sub("", path.read_text()))
     assert len(footers) == 1, f"expected one footer nav, found {len(footers)}"
     rows = FOOTER_SITE.findall(footers[0])
     assert len(rows) == 1, "the footer needs one row of PolicyEngine's footer links"
-    links = {label: href for href, label in LINK.findall(rows[0])}
-    for label, page in FOOTER.items():
-        href = links.get(label)
-        assert href is not None, f"the footer lacks {label}"
-        assert href.startswith("https://www.policyengine.org/") and href.endswith(page), (
-            f"{label} must link to policyengine.org's {page} page, not {href}"
+    links = LINK.findall(rows[0])
+    assert [label for _, label in links] == [label for label, _ in FOOTER], (
+        "the row must carry exactly policyengine.org's footer links, in its order"
+    )
+    bar_country = re.search(r'class="pe-shell-home" href="https://www\.policyengine\.org/([a-z]+)"', path.read_text())
+    for (href, label), (_, page) in zip(links, FOOTER):
+        found = FOOTER_HREF.fullmatch(href)
+        assert found and found.group(2) == page, f"{label} must link to policyengine.org's /<country>/{page}, not {href}"
+        assert bar_country and found.group(1) == bar_country.group(1), (
+            f"{label} links to /{found.group(1)}, but the bar links to another country"
         )
 
 
