@@ -115,9 +115,11 @@ root. So:
   without a quoted leading `/`, so write those with the prefix yourself.
 - **Spell paths plainly.** CI fails on a root path that holds anything but
   ASCII letters, digits and `-._~/` before its `?` or `#`, or a `.` or `..`
-  segment, and on `"/macro" + slug` (write `"/macro/" + slug`). `--write`
-  leaves such a path for you to respell. The docstring of `site_paths.py`
-  says why.
+  segment, and on `"/macro" + slug` (write `"/macro/" + slug`). A path runs to
+  its own closing quote, so one that a script string or a template breaks off
+  fails too: write `fetch("/data/" + id + ".json")`, not
+  `` fetch(`/data/${id}.json`) ``. `--write` leaves such a path for you to
+  respell. The docstring of `site_paths.py` says why.
 - **Every redirect and every path-scoped header rule in `vercel.json` has a
   `/macro` twin.** Vercel matches both on the requested path, before the
   rewrite, so `/papers` never sees a request for `/macro/papers`.

@@ -46,8 +46,11 @@ character references, percent-encoding, tabs and spaces, a backslash read as a
 slash, dot segments. Rather than imitate them, the check fails on a path whose
 part before ``?`` or ``#`` holds anything but ASCII letters, digits and ``-._~/``, or
 a ``.`` or ``..`` segment, and on ``"/macro" + slug``, which may leave the base
-path. ``mount`` and ``--write`` leave such a path as it is, for a person to
-spell plainly.
+path. The path runs to its own closing quote, or to the ``)`` of an unquoted
+``url(``, so a string or a template that a script breaks off inside it fails
+too: ``'<a href="/' + slug + '">'``, ``fetch(`/data/${id}.json`)``. Write
+``a.href = "/" + slug`` and ``fetch("/data/" + id + ".json")``. ``mount`` and
+``--write`` leave such a path as it is, for a person to spell plainly.
 
 What it cannot see
 ------------------
@@ -103,11 +106,6 @@ _ROOT_PATH = re.compile(
 )
 _QUOTES = "\"'`"
 _CSS_SPACE = " \t\n\r\f"
-# Where the known part of a path ends: at any quote (its own, or that of a
-# script string it sits in, ``'<a href="/' + slug``) or a template's ``${``,
-# and outside quotes also at CSS whitespace or a closing parenthesis.
-_QUOTED_STOP = re.compile(r"[\"'`]|\$\{")
-_BARE_STOP = re.compile(r"[\"'`) \t\n\r\f]|\$\{")
 # What extends a string literal, from just after its closing quote.
 _EXTENDED = re.compile(r"\s*(?:\+|\.|/[*/])")
 _PLAIN = re.compile(r"[A-Za-z0-9._~/-]*")
@@ -117,31 +115,25 @@ _DOT_SEGMENT = re.compile(r"(?:^|/)\.{1,2}(?:/|$)")
 
 def _mounted(match: re.Match[str]) -> str | None:
     """What ``match`` becomes, or None where the path is not spelled plainly."""
-    lead, gap = match["lead"], match["gap"]
-    tail = match.string[match.end():]
+    text, lead, gap, start = match.string, match["lead"], match["gap"], match.end()
     quoted = lead[-1] in _QUOTES
-    stop = (_QUOTED_STOP if quoted else _BARE_STOP).search(tail)
-    known = tail[: stop.start()] if stop else tail
-    after = tail[stop.start():] if stop else ""
-    path = re.split(r"[?#]", known, maxsplit=1)[0]
-    if quoted:
-        ends = after[:1] == lead[-1] and not _EXTENDED.match(after, 1)
-        if gap:
-            return None
-    else:
-        close = after.lstrip(_CSS_SPACE)
-        ends = close[:1] in ("", ")")
-        if gap.strip(_CSS_SPACE) or (after[:1] in tuple(_CSS_SPACE) and not ends):
-            return None
-    if not _PLAIN_LEAD.fullmatch(lead) or not _PLAIN.fullmatch(path) or _DOT_SEGMENT.search(path):
+    end = text.find(lead[-1] if quoted else ")", start)
+    if end == -1:
         return None
+    value = text[start:end]
+    if not quoted:
+        value, gap = value.rstrip(_CSS_SPACE), gap.strip(_CSS_SPACE)
+    path = re.split(r"[?#]", value, maxsplit=1)[0]
+    if gap or not _PLAIN_LEAD.fullmatch(lead) or not _PLAIN.fullmatch(path) or _DOT_SEGMENT.search(path):
+        return None
+    extended = quoted and _EXTENDED.match(text, end + 1) is not None
     name = BASE_PATH.lstrip("/")
-    if path == name and known == path and not ends:
+    if value == name and extended:
         return None  # "/macro" + slug
     if path == name or path.startswith(name + "/"):
         return match.group(0)
-    prefix = lead + gap + BASE_PATH
-    return prefix if not path and (known or ends) else prefix + "/"
+    prefix = lead + match["gap"] + BASE_PATH
+    return prefix if not path and (value or not extended) else prefix + "/"
 
 
 def _mount_match(match: re.Match[str]) -> str:
@@ -236,8 +228,8 @@ def main() -> int:
         if not args.write:
             print(f"run python3 site_paths.py --write to mount them under {BASE_PATH}", file=sys.stderr)
         print(
-            "--write leaves a path alone if it holds anything but ASCII letters, digits and -._~/,"
-            " or a dot segment: spell it plainly",
+            "--write leaves a path alone if it holds anything but ASCII letters, digits and -._~/"
+            " before its ? or #, or a dot segment: spell it plainly",
             file=sys.stderr,
         )
         return 1

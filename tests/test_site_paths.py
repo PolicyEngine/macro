@@ -55,10 +55,6 @@ CONFIG = json.loads((ROOT / "vercel.json").read_text())
         # A quoted root that a script extends keeps its slash.
         ('a.href = "/" + slug;', f'a.href = "{BASE}/" + slug;'),
         ("fetch('/'+path)", f"fetch('{BASE}/'+path)"),
-        ("""'<a href="/' + slug + '">'""", f"""'<a href="{BASE}/' + slug + '">'"""),
-        ("`<a href=\"/${slug}\">`", f"`<a href=\"{BASE}/${{slug}}\">`"),
-        ("fetch(`/data/${id}.json`)", f"fetch(`{BASE}/data/${{id}}.json`)"),
-        ('"background:url(/" + name + ")"', f'"background:url({BASE}/" + name + ")"'),
         # HTML attribute names and CSS function names ignore case.
         ('<A HREF="/models">', f'<A HREF="{BASE}/models">'),
         ("url(/assets/a.svg)".upper(), f"URL({BASE}/ASSETS/A.SVG)"),
@@ -149,7 +145,26 @@ def test_mount_leaves_other_urls_alone(unchanged):
         f'a.href = "{BASE}" + slug;',
         f"fetch(`{BASE}${{slug}}`)",
         f'a.href = "{BASE}".concat(slug);',
+        f'a.href = "{BASE}" /* page */ + slug;',
+        f'a.href = "{BASE}" // page\n  + slug;',
         f"""'<a href="{BASE}' + slug + '">'""",
+        # A path that does not run to its own closing quote or parenthesis. The
+        # browser may read the rest of it too: href="/macro/a'/../../models".
+        f"""href="{BASE}/a'/../../models\"""",
+        f"""href='{BASE}/a"/../../models'""",
+        f'href="{BASE}/a`/../../models"',
+        f'href="{BASE}/${{x}}/../../models"',
+        f"url({BASE}/${{x}}/../../a.svg)",
+        f"""url("{BASE}/a'/../../a.svg")""",
+        f"""fetch("{BASE}/a' + x/../../models")""",
+        """'<a href="/' + slug + '">'""",
+        f"""'<a href="{BASE}/' + slug + '">'""",
+        "`<a href=\"/${slug}\">`",
+        "fetch(`/data/${id}.json`)",
+        f"""'background:url({BASE}/' + name + ")'""",
+        '"background:url(/" + name + ")"',
+        f'href="{BASE}/models',
+        f"url({BASE}/a.svg",
         f'"background:url({BASE}" + name + ")"',
     ],
 )
@@ -164,7 +179,7 @@ SHAPES = (
 )
 PIECES = (
     "/", "macro", "a", ".", "..", "\\", "\\61 ", "\\x2f", " ", "\t", "\n", "\x00",
-    "\x0b", "\u00a0", "%2e", "%2F", "&#47;", "&sol;", "?", "#", ":", "@",
+    "\x0b", "\u00a0", "%2e", "%2F", "&#47;", "?", "#", ":", "'", '"', "`", "${x}",
 )
 
 
@@ -172,12 +187,13 @@ def test_whatever_passes_the_check_is_spelled_plainly_under_the_base_path():
     """Every path of up to three pieces after the slash, in every shape.
 
     The rule here is written out again rather than taken from ``site_paths``:
-    a path that passes is ``/macro`` or sits below it, in plain characters,
-    with no dot segment, and it passes as written.
+    a path that passes is ``/macro`` or sits below it, in plain characters up to
+    its own closing quote or parenthesis, with no dot segment, and it passes as
+    written.
     """
     passed = 0
     for shape in SHAPES:
-        bare = shape.startswith("url(") and '"' not in shape
+        close = shape[shape.index("{}") + 2:].strip()[0]
         for count in range(4):
             for pieces in itertools.product(PIECES, repeat=count):
                 value = "/" + "".join(pieces)
@@ -185,7 +201,8 @@ def test_whatever_passes_the_check_is_spelled_plainly_under_the_base_path():
                 if value.startswith("//") or site_paths.unmounted(text):
                     continue
                 assert site_paths.mount(text) == text
-                path = re.split("[?#]", value.rstrip(" \t\n") if bare else value)[0]
+                value = value.split(close)[0]
+                path = re.split("[?#]", value.rstrip(" \t\n") if close == ")" else value)[0]
                 assert re.fullmatch(r"/macro(/[A-Za-z0-9._~-]*)*", path), repr(text)
                 assert not {".", ".."} & set(path.split("/")), repr(text)
                 passed += 1
