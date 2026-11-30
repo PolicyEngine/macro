@@ -173,6 +173,15 @@ def test_a_path_spelled_any_other_way_fails_the_check_and_is_not_rewritten(spell
     assert site_paths.mount(spelled) == spelled
 
 
+def test_url_mounts_a_plain_path_and_refuses_any_other():
+    assert site_paths.url("/models") == f"{BASE}/models"
+    assert site_paths.url("/style.css?v=52") == f"{BASE}/style.css?v=52"
+    assert site_paths.url("https://www.policyengine.org/us") == "https://www.policyengine.org/us"
+    for path in ("/a b", "/../models", "/caf\u00e9", "/%2e%2e/models"):
+        with pytest.raises(ValueError, match="plainly"):
+            site_paths.url(path)
+
+
 SHAPES = (
     'href="{}"', "src='{}'", 'a.href = "{}";', "fetch('{}')", "fetch(`{}`)",
     'url("{}")', "url({})", "url( {} )", '[href^="{}"]',

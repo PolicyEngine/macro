@@ -39,9 +39,9 @@ concatenation still yields a path under the prefix.
 
 What it refuses to read
 -----------------------
-Every root path on the site is spelled in ASCII letters, digits and ``-._/``.
-HTML, CSS, JavaScript and the URL parser all read such a path the same way.
-Other spellings they decode in turn, each by its own rules: escapes (``/\\61.svg``),
+Every root path on the site is spelled in ASCII letters, digits and ``-._/`` up
+to its ``?`` or ``#``, if any. HTML, CSS, JavaScript and the URL parser all read
+such a path the same way. Other spellings they decode in turn, each by its own rules: escapes (``/\\61.svg``),
 character references, percent-encoding, tabs and spaces, a backslash read as a
 slash, dot segments. Rather than imitate them, the check fails on a path whose
 part before ``?`` or ``#`` holds anything but ASCII letters, digits and ``-._~/``, or
@@ -150,7 +150,10 @@ def mount(text: str) -> str:
 
 def url(path: str) -> str:
     """One root path, mounted: ``url("/models")`` -> ``"/macro/models"``."""
-    return mount(f'href="{path}"')[len('href="'):-1]
+    mounted = mount(f'href="{path}"')
+    if unmounted(mounted):
+        raise ValueError(f"{path!r} is not spelled plainly, so it cannot be mounted")
+    return mounted[len('href="'):-1]
 
 
 # The files a visitor's browser loads from this project. Third-party JavaScript
