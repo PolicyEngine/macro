@@ -23,6 +23,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+import site_paths  # noqa: E402  (every site path goes under the base path)
 HERE = Path(__file__).resolve().parent
 PAGE = ROOT / "olg" / "index.html"
 
@@ -93,7 +95,7 @@ def main():
     args = ap.parse_args()
 
     html = PAGE.read_text()
-    new = render_page(html)
+    new = site_paths.mount(render_page(html))
     if args.check:
         if new != html:
             print(f"{PAGE} is out of date; run: python3 olg/figures/make_showcase.py")

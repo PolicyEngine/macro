@@ -25,6 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 import chartkit  # noqa: E402  (stdlib-only, repo root)
+import site_paths  # noqa: E402  (every site path goes under the base path)
 ROUNDS = HERE / "rounds"
 PAGE = HERE / "index.html"
 
@@ -210,7 +211,7 @@ def main() -> int:
     args = ap.parse_args()
 
     page_now = PAGE.read_text()
-    page_fresh = render_page(page_now)
+    page_fresh = site_paths.mount(render_page(page_now))
 
     if args.check:
         if page_now != page_fresh:

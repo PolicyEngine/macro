@@ -35,6 +35,7 @@ ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 import chartkit  # noqa: E402  (stdlib-only, repo root)
+import site_paths  # noqa: E402  (every site path goes under the base path)
 
 
 # ---------------------------------------------------------------- helpers
@@ -1401,7 +1402,7 @@ def main():
     for page in pages:
         path = ROOT / page
         html = path.read_text()
-        new = render_page(page, html)
+        new = site_paths.mount(render_page(page, html))
         if new == html:
             continue
         if args.check:

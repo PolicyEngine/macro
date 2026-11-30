@@ -12,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import chartkit  # noqa: E402  (stdlib-only, repo root)
+import site_paths  # noqa: E402  (every site path goes under the base path)
 
 
 def points(values, xs, ymap):
@@ -168,7 +169,7 @@ def render(page: Path, name: str, content: str) -> str:
     )
     if count != 1:
         raise RuntimeError(f"expected one {name} block in {page}, found {count}")
-    return updated
+    return site_paths.mount(updated)
 
 
 if __name__ == "__main__":

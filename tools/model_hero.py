@@ -18,11 +18,14 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CSS_LINK = '<link rel="stylesheet" href="/models/model-pages.css?v=24" />'
-CSS_RE = re.compile(r'<link rel="stylesheet" href="/models/model-pages\.css(?:\?v=\d+)?" />\n?')
+CSS_LINK = '<link rel="stylesheet" href="/models/model-pages.css?v=25" />'
 
 sys.path.insert(0, str(ROOT))
 import site_nav  # noqa: E402  one icon system: session-wide Lucide set
+import site_paths  # noqa: E402  (every site path goes under the base path)
+
+_BASE = re.escape(site_paths.BASE_PATH)
+CSS_RE = re.compile(rf'<link rel="stylesheet" href="(?:{_BASE})?/models/model-pages\.css(?:\?v=\d+)?" />\n?')
 
 PUBLIC_ID = {"pe": "pe-microsim", "obr": "obr-macro", "svar": "boe-svar", "frb-us": "frb-us",
              "us-hank": "us-hank", "olg": "psl-og", "define": "define-uk"}
@@ -361,8 +364,8 @@ def stamp(rel: str, source: str) -> str:
     out = CSS_RE.sub("", out)
     # After the shell stylesheet and, on methodology tabs, after the MathJax
     # sheet that tools/prerender_math.py pins directly under style.css.
-    anchor = (r'(<link rel="stylesheet" href="/vendor/mathjax/chtml\.css[^"]*" />)'
-              if "/vendor/mathjax/chtml.css" in out else r'(<link rel="stylesheet" href="/style\.css[^"]*" />)')
+    anchor = (rf'(<link rel="stylesheet" href="(?:{_BASE})?/vendor/mathjax/chtml\.css[^"]*" />)'
+              if "/vendor/mathjax/chtml.css" in out else rf'(<link rel="stylesheet" href="(?:{_BASE})?/style\.css[^"]*" />)')
     out = re.sub(anchor, r"\1\n" + CSS_LINK, out, count=1)
     return out
 
@@ -373,7 +376,7 @@ def main() -> int:
     for rel in PAGES:
         path = ROOT / rel
         src = path.read_text()
-        new = stamp(rel, src)
+        new = site_paths.mount(stamp(rel, src))
         if new != src:
             stale.append(rel)
             if not check:

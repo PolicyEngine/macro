@@ -38,6 +38,9 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
+
+sys.path.insert(0, str(ROOT))
+import site_paths  # noqa: E402  (every site path goes under the base path)
 WORKFLOWS = ROOT / ".github" / "workflows"
 SCRIPT = ROOT / ".github" / "scripts" / "open-bot-pr.sh"
 
@@ -128,7 +131,7 @@ def test_data_hub_names_the_newest_committed_digest():
     shown = notes.marker_block(ROOT / "economy" / "index.html", "latest-release-digest")
     assert shown == notes.latest_digest_row()
     year, month, day = newest.split("-")
-    assert f'href="/notes/releases/{newest}"' in shown
+    assert f'href="{site_paths.url(f"/notes/releases/{newest}")}"' in shown
     assert re.search(rf"Latest release digest, {int(day)} [A-Z][a-z]{{2}} {year}:", shown)
     assert len(re.findall(r"/notes/releases/\d{4}-\d{2}-\d{2}", shown)) == 1
 

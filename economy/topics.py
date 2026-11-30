@@ -126,6 +126,7 @@ def topic_url(topic: dict) -> str:
 sys.path.insert(0, str(ROOT))
 import site_nav  # noqa: E402  (canonical header/crumbs/footer renderer)
 import chartkit  # noqa: E402  (charts; attach_table folds a data table into a chart footer)
+import site_paths  # noqa: E402  (every site path goes under the base path)
 
 
 def _module(name: str, path: Path):
@@ -3485,7 +3486,7 @@ def main() -> int:
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
 
-    artifacts = rendered()
+    artifacts = [(path, site_paths.mount(content)) for path, content in rendered()]
     if args.check:
         stale = [
             str(path.relative_to(ROOT))

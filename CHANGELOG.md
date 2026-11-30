@@ -10,6 +10,15 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### Served under policyengine.org/macro
+
+- **Base path.** Every link, image, stylesheet, object, font and fetch on the site now names a path under `/macro` (`site_paths.py`, `BASE_PATH`), so the site works when www.policyengine.org/macro proxies to this project. The project's own Vercel host still serves every page at its root as well.
+- **`vercel.json`.** Rewrites serve the tree under `/macro`; each of the 81 redirects and the 10 path-scoped header rules has a `/macro` twin.
+- **Generators.** `site_nav.render` and every generator that writes a page or a block mount their output, so each `--check` gate compares mounted pages. A new CI step, `python3 site_paths.py`, fails on a root path left without the prefix in any shape it mounts: an `href`, `src`, `data`, `action` or `poster` attribute or a CSS selector on one, a CSS `url()`, or a `fetch`. It also fails on such a path spelled in anything but ASCII letters, digits and `-._~/`, which `--write` leaves for a person to respell. It checks pages a generator has created but nobody has added yet, too. `models/model-pages.css` v25, for its two mounted `[href^=…]` selectors.
+- **PolicyEngine site shell.** Every page now opens with PolicyEngine's wordmark and its Research, Model, API, Python and Donate links (`site_nav.pe_shell`), and its footer gains a row of PolicyEngine's own footer links: About us, Donate, Developer tools, Privacy policy, and Terms and conditions (`site_nav.PE_FOOTER_LINKS`). policyengine.org's shell rule asks every page it serves for both. `style.css` v54. The bar's links wrap rather than scroll, so none is ever clipped, and Python drops below 460 px. `tests/test_site_shell.py` checks the bar and the footer row in each page's markup, though not the drawn layout the website's audit measures.
+- **Paths policyengine.org keeps.** The website's own `/:countryId/...` redirects and icon rewrites run before it proxies `/macro`, so `/macro/blog`, `/macro/methodology`, `/macro/<dir>/favicon.svg` and the other paths that `WEBSITE_RULES` in `tests/test_site_paths.py` lists never reach this project. That test fails on a page, file, redirect or rewrite there. No current path is affected.
+- **Not changed yet**: the canonical, `og:url` and `og:image` tags, `sitemap.xml`, `robots.txt`, the paper pages' citations and the papers' LaTeX and BibTeX sources, the API code samples, the README, `CITATION.cff`, `integration/pyproject.toml`, the `URL:` lines in `data/calendar.ics` and the User-Agent in `data/fetch.py` still name policyengine-macro.vercel.app (PolicyEngine/macro#295 lists all 327 mentions). They move once www.policyengine.org/macro is live. The calendar's event UIDs stay as they are, since a changed UID duplicates every subscriber's events.
+
 ### BoE SVAR re-pin to `17f5d82`
 
 - **Pin.** BoE SVAR `c827ab86` → `17f5d824` (boe-var-model #34, world CPI seasonal adjustment; #35, November 2026 MPR comparator and 2026Q3 scoring). After a redeploy the hosted `forecast_uk` and `latest_shocks` run this pin.
