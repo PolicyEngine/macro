@@ -20,6 +20,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+import site_paths  # noqa: E402  (every site path goes under the base path)
+
 CSV = ROOT / "papers" / "frb-us" / "figures" / "longbase_baseline_yoy.csv"
 PAGE = Path(__file__).resolve().parent / "us" / "index.html"
 
@@ -79,7 +82,7 @@ def main() -> int:
     args = ap.parse_args()
 
     page_now = PAGE.read_text()
-    page_fresh = render_page(page_now)
+    page_fresh = site_paths.mount(render_page(page_now))
 
     if args.check:
         if page_now != page_fresh:

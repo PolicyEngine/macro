@@ -22,6 +22,7 @@ import sys
 
 sys.path.insert(0, str(ROOT))
 import site_nav  # noqa: E402  (canonical header/crumbs/footer renderer)
+import site_paths  # noqa: E402  (every site path goes under the base path)
 
 
 def marker_replace(path: Path, name: str, body: str) -> None:
@@ -35,7 +36,7 @@ def marker_replace(path: Path, name: str, body: str) -> None:
     )
     if count != 1:
         raise RuntimeError(f"{path}: expected one {name} block, found {count}")
-    path.write_text(updated)
+    path.write_text(site_paths.mount(updated))
 
 
 def snapshots(vintage: str) -> list[dict]:
@@ -326,12 +327,12 @@ def latest_digest_row() -> str:
     )
     latest = latest_digest()
     if not latest:
-        return (
+        return site_paths.mount(
             f'    <p class="fc-note-row">{icon}<span><strong>Release digests:</strong> '
             'what each stored release changed. <a href="/notes/releases">All digests</a></span></p>'
         )
     day = datetime.strptime(latest, "%Y-%m-%d").strftime("%-d %b %Y")
-    return (
+    return site_paths.mount(
         f'    <p class="fc-note-row">{icon}<span><strong>Latest release digest, {day}:</strong> '
         f'what each stored release changed. <a href="/notes/releases/{latest}">Read the digest</a> · '
         '<a href="/notes/releases">All digests</a></span></p>'
@@ -380,7 +381,7 @@ def check() -> int:
     failures = []
     releases_index = RELEASES_INDEX.read_text()
     sitemap = SITEMAP.read_text()
-    if 'href="/notes/releases"' not in NOTES_INDEX.read_text():
+    if f'href="{site_paths.url("/notes/releases")}"' not in NOTES_INDEX.read_text():
         failures.append("forecasts index: missing collapsed link to /notes/releases")
     if "/notes/releases</loc>" not in sitemap:
         failures.append("sitemap: missing /notes/releases entry")

@@ -17,6 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from site_nav import icon, MODEL_ICONS  # noqa: E402
+import site_paths  # noqa: E402  (every site path goes under the base path)
 
 PAGES = {"index.html": "/", "models/index.html": "/models"}
 OPEN, CLOSE = "<!-- joins-hub:begin -->", "<!-- joins-hub:end -->"
@@ -136,7 +137,7 @@ def main() -> int:
         path = ROOT / page
         src = path.read_text()
         a, b = src.index(OPEN), src.index(CLOSE) + len(CLOSE)
-        new = src[:a] + render(page) + src[b:]
+        new = site_paths.mount(src[:a] + render(page) + src[b:])
         if new != src:
             stale.append(page)
             if not check:

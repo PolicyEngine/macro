@@ -30,6 +30,7 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
 import chartkit  # noqa: E402
 import site_nav  # noqa: E402
+import site_paths  # noqa: E402  (every site path goes under the base path)
 
 PAGE = HERE / "index.html"
 RESULTS = HERE / "results.json"
@@ -634,7 +635,7 @@ def main() -> int:
         for line in found:
             print(f"FAIL results.json: {line}", file=sys.stderr)
         return 1
-    out = page(data)
+    out = site_paths.mount(page(data))
     if args.check:
         if not PAGE.exists() or PAGE.read_text() != out:
             print("FAIL models/compare/index.html is stale: run python3 models/compare/build.py", file=sys.stderr)

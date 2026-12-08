@@ -93,6 +93,7 @@ GATES: tuple[tuple[str, ...], ...] = (
     py("assets/make_hero.py", "--check"),
     py("assets/make_current_outlooks.py", "--check"),
     py("site_nav.py"),
+    py("site_paths.py"),
     py("site_contract.py"),
     py("-m", "pytest", "tests", "-q"),
 )

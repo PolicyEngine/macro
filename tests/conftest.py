@@ -226,7 +226,7 @@ def load_page(path: Path) -> Page:
 
 @dataclass
 class Site:
-    """The repo as Vercel serves it: clean URLs plus the redirect table."""
+    """The repo as Vercel serves it: clean URLs, redirects and rewrites."""
 
     root: Path = ROOT
 
@@ -240,6 +240,14 @@ class Site:
             rule["source"]: rule["destination"]
             for rule in config.get("redirects", [])
         }
+        # The tree is served under the base path as well as at the root
+        # (site_paths.py), by rewrites of two shapes: an exact path and a
+        # ``/prefix/:path*`` catch-all. Vercel tries the filesystem first and
+        # rewrites only on a miss, after redirects; ``file_for`` does the same.
+        self.rewrites: list[tuple[str, str]] = [
+            (rule["source"], rule["destination"])
+            for rule in config.get("rewrites", [])
+        ]
 
     # -- origin ---------------------------------------------------------
     @property
@@ -287,8 +295,29 @@ class Site:
             fragment = new_fragment or fragment
         return path, fragment
 
+    def rewrite(self, path: str) -> str | None:
+        """Where the first matching rewrite sends ``path``, or None."""
+        for source, destination in self.rewrites:
+            if source.endswith("/:path*") and destination.endswith("/:path*"):
+                prefix = source[: -len("/:path*")]
+                if path == prefix or path.startswith(prefix + "/"):
+                    rest = path[len(prefix):].lstrip("/")
+                    return destination[: -len(":path*")] + rest
+            elif path == source:
+                return destination
+        return None
+
     def file_for(self, path: str) -> Path | None:
         """The file Vercel would serve for a site-absolute path, or None."""
+        found = self.file_on_disk(path)
+        if found is None:
+            rewritten = self.rewrite(self.canonicalise(path))
+            if rewritten is not None:
+                found = self.file_on_disk(rewritten)
+        return found
+
+    def file_on_disk(self, path: str) -> Path | None:
+        """The file at a site-absolute path, before any rewrite, or None."""
         path = self.canonicalise(path)
         if path == "/":
             index = self.root / "index.html"

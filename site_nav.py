@@ -8,22 +8,27 @@ import re
 import sys
 from pathlib import Path
 
+from site_paths import BASE_PATH, mount, url
+
 ROOT = Path(__file__).resolve().parent
 HEADER = re.compile(
+    # The bar's own element only: a plain lazy ``.*?</nav>`` would run on to a
+    # later </nav> to reach <header>, deleting whatever sat in between.
+    r'(?:<nav class="pe-shell"(?:(?!</nav>).)*</nav>\s*)?'
     r'<header class="nav">.*?</header>\s*'
     r'(?:<nav class="section-tabs".*?</nav>\s*)?'
     r'(?:<nav class="crumbs.*?</nav>\s*)?',
     re.DOTALL,
 )
 FOOTER_DIR = re.compile(r'<nav class="footer-dir".*?</nav>\s*', re.DOTALL)
-STYLESHEET = re.compile(r'href="/style\.css(?:\?v=[0-9]+)?"')
+STYLESHEET = re.compile(rf'href="(?:{re.escape(BASE_PATH)})?/style\.css(?:\?v=[0-9]+)?"')
 
 # Cache buster for the one shared stylesheet. Bump it whenever style.css
 # changes in a way a cached copy would render wrongly; ``render`` writes it
 # into every page and the generators read it from here (economy/topics.py,
 # notes/generate_release_notes.py), so no page can be left on an old copy.
-STYLE_VERSION = 51
-STYLE_HREF = f"/style.css?v={STYLE_VERSION}"
+STYLE_VERSION = 54
+STYLE_HREF = url(f"/style.css?v={STYLE_VERSION}")
 
 # Inter (latin) is the body face on every page, but the browser only finds the
 # file after it has fetched and parsed fonts.css and laid out text. With
@@ -32,8 +37,8 @@ STYLE_HREF = f"/style.css?v={STYLE_VERSION}"
 # 1440 px. Preloading it starts the download with the HTML, so the first paint
 # is already in Inter. JetBrains Mono is not preloaded: 14 pages never use it.
 # ``render`` writes the line into every page; economy/topics.py emits it too.
-FONTS_CSS_LINK = '<link rel="stylesheet" href="/vendor/fonts/fonts.css" />'
-FONT_PRELOAD = (
+FONTS_CSS_LINK = mount('<link rel="stylesheet" href="/vendor/fonts/fonts.css" />')
+FONT_PRELOAD = mount(
     '<link rel="preload" href="/vendor/fonts/inter-latin.woff2" as="font" '
     'type="font/woff2" crossorigin />'
 )
@@ -358,13 +363,13 @@ def subtabs(url: str) -> str | None:
 
 # Every page with a StepPanel or an "On this page" rail loads the one shared
 # script; the inline copies it replaced must not come back.
-STEPPER_TAG = '<script src="/stepper.js" defer></script>'
+STEPPER_TAG = mount('<script src="/stepper.js" defer></script>')
 INLINE_STEPPER = re.compile(r"<script>(?:(?!</script>).)*?(?:\.meth-step|\.page-rail)", re.DOTALL)
 
 
 # Section sub-nav script (r12): folds the topic links into a "Topics" menu on
 # narrow screens. Added to every page carrying .economy-subnav.
-SUBNAV_TAG = '<script src="/assets/subnav.js" defer></script>'
+SUBNAV_TAG = mount('<script src="/assets/subnav.js" defer></script>')
 
 
 def needs_stepper(source: str) -> bool:
@@ -416,6 +421,57 @@ def crumbs(path: Path) -> str:
     return ""
 
 
+# The PolicyEngine site shell. Every page served on policyengine.org carries
+# PolicyEngine's own header (the wordmark and the Research, Model, API and
+# Donate links), and an app zone renders it itself: the website proxies
+# /macro to this project and injects nothing (policyengine-app-v2,
+# docs/engineering/skills/repository-guidance.md, "The shell rule"). Its
+# app-zone-shell-audit fails a zone whose top 140 px lack the wordmark or any
+# of those four labels. So this bar sits above the Macro header on every page,
+# in the order and with the labels policyengine.org's own header uses. The
+# links are absolute: on this project's Vercel host a root path is this site.
+# The same rule asks every page for PolicyEngine's footer links too, which
+# the audit does not check; PE_FOOTER_LINKS puts them in a row of the Macro
+# footer. tests/test_site_shell.py fails if a page loses the bar, a required
+# label or one of those footer links.
+PE_SITE = "https://www.policyengine.org"
+# (path, label, shown on a phone). Python is the one link a phone drops, below
+# 460 px (style.css); the four the audit needs never do.
+PE_SHELL_LINKS = (
+    ("/us/research", "Research", True),
+    ("/us/model", "Model", True),
+    ("/us/api", "API", True),
+    ("/us/python", "Python", False),
+    ("/us/donate", "Donate", True),
+)
+
+
+# The links policyengine.org's own footer carries, in its order and with its
+# labels (website/src/components/Footer.tsx in PolicyEngine/policyengine-app-v2),
+# on the same country as the bar.
+PE_FOOTER_LINKS = (
+    ("/us/team", "About us"),
+    ("/us/donate", "Donate"),
+    ("/us/dev-tools", "Developer tools"),
+    ("/us/privacy", "Privacy policy"),
+    ("/us/terms", "Terms and conditions"),
+)
+
+
+def pe_shell() -> str:
+    links = "\n".join(
+        f'    <a{"" if on_phone else ' class="pe-shell-wide"'} href="{PE_SITE}{href}">{label}</a>'
+        for href, label, on_phone in PE_SHELL_LINKS
+    )
+    return (
+        '<nav class="pe-shell" aria-label="PolicyEngine">\n'
+        f'  <a class="pe-shell-home" href="{PE_SITE}/us"><img src="/assets/policyengine-white.png" '
+        'alt="PolicyEngine" width="96" height="20" /></a>\n'
+        f'  <span class="pe-shell-links">\n{links}\n  </span>\n'
+        "</nav>\n"
+    )
+
+
 GITHUB = (
     '    <a class="nav-gh" href="https://github.com/PolicyEngine/macro" aria-label="GitHub">'
     + icon("github", 18) + "</a>"
@@ -454,15 +510,20 @@ _FOOTER_MAIN = (
 def _footer_links() -> str:
     """Compact footer (Vahid, 16 Nov: "much less height, keep only mains"):
     the wordmark and one row of main links. Model pages, papers, release
-    notes and issues are reachable from Models, Use and GitHub."""
+    notes and issues are reachable from Models, Use and GitHub. Below them,
+    one muted row of PolicyEngine's own footer links (PE_FOOTER_LINKS)."""
     items = "\n".join(
         f'      <a class="footer-text" href="{href}">{icon(key, 15)}{label}</a>'
         for href, label, key in _FOOTER_MAIN
     )
+    site = "\n".join(
+        f'      <a href="{PE_SITE}{href}">{label}</a>' for href, label in PE_FOOTER_LINKS
+    )
     return (
         '    <div class="footer-policyengine"><a class="brand-home" href="/" aria-label="PolicyEngine Macro home">'
         '<img src="/assets/policyengine-white.png" alt="PolicyEngine" width="96" height="20" /></a><span>Macro</span></div>\n'
-        f'    <div class="foot-main">\n{items}\n    </div>'
+        f'    <div class="foot-main">\n{items}\n    </div>\n'
+        f'    <div class="foot-site">\n{site}\n    </div>'
     )
 
 
@@ -512,7 +573,7 @@ def header(path: Path) -> str:
         links.append(
             f"    <a{class_attr} href=\"{href}\"{current_attr}>{icon(key, 18)}{label}</a>"
         )
-    return """<header class="nav">
+    return pe_shell() + """<header class="nav">
   <div class="brand">
     <a class="brand-home" href="/" aria-label="PolicyEngine Macro home"><img class="brand-logo" src="/assets/policyengine-white.png" alt="PolicyEngine" width="115" height="24" /></a><span class="brand-name">Macro</span>
   </div>
@@ -599,9 +660,20 @@ def render(path: Path, source: str | None = None) -> str:
     """
     if source is None:
         source = path.read_text()
+    # Mount first, so the presence checks below compare like with like, and
+    # again last, for the header, footer and sub-tabs this function stamps in
+    # (site_paths.py: every path on the page goes under BASE_PATH).
+    source = mount(source)
     updated, replacements = HEADER.subn(header(path), source, count=1)
     if replacements != 1:
         raise ValueError(f"could not locate navigation in {path.relative_to(ROOT)}")
+    if updated.count('<nav class="pe-shell"') != 1:
+        # Content between the bar and the Macro header keeps HEADER from
+        # taking the old bar, so stamping would add a second one.
+        raise ValueError(
+            f"{path.relative_to(ROOT)}: the PolicyEngine bar must sit directly above "
+            '<header class="nav">; move anything between them above the bar'
+        )
     updated = updated.replace(" has-section-tabs", "")
     updated = STYLESHEET.sub(f'href="{STYLE_HREF}"', updated)
     if FONT_PRELOAD not in updated:
@@ -635,7 +707,7 @@ def render(path: Path, source: str | None = None) -> str:
         updated = updated.replace("</body>", f"{SUBNAV_TAG}\n</body>", 1)
     if needs_stepper(updated) and STEPPER_TAG not in updated:
         updated = updated.replace("</body>", f"{STEPPER_TAG}\n</body>", 1)
-    return updated
+    return mount(updated)
 
 
 def main() -> int:

@@ -4,9 +4,12 @@ from pathlib import Path
 import csv
 import json
 import re
+import sys
 
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+import site_paths  # noqa: E402  (pages link under the base path)
 
 
 def _read(path: str) -> str:
@@ -184,7 +187,7 @@ def test_paper_landings_publish_the_page_count_of_the_pdf_they_link():
     for slug, pages in expected.items():
         landing = _read(f"papers/{slug}/index.html")
         assert re.search(rf"{re.escape(slug)} · [^<]* · {pages} pages", landing)
-        assert f'href="/papers/{slug}"' in hub
+        assert f'href="{site_paths.url(f"/papers/{slug}")}"' in hub
 
 
 MODEL_PAGES = {

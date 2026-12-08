@@ -33,6 +33,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import chartkit  # noqa: E402  (stdlib-only, repo root)
+import site_paths  # noqa: E402  (every site path goes under the base path)
 HERE = Path(__file__).resolve().parent
 ROUNDS = HERE / "rounds"
 OUTTURNS = HERE / "outturns.json"
@@ -1487,9 +1488,9 @@ def main() -> int:
     fresh = build()
     rendered = json.dumps(fresh, indent=2) + "\n"
     page_now = PAGE.read_text()
-    page_fresh = render_page(page_now, fresh)
+    page_fresh = site_paths.mount(render_page(page_now, fresh))
     home_now = HOME.read_text()
-    home_fresh = render_home(home_now, fresh)
+    home_fresh = site_paths.mount(render_home(home_now, fresh))
 
     if args.check:
         stale = []
