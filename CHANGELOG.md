@@ -19,6 +19,10 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 - **Paths policyengine.org keeps.** The website's own `/:countryId/...` redirects and icon rewrites run before it proxies `/macro`, so `/macro/blog`, `/macro/methodology`, `/macro/<dir>/favicon.svg` and the other paths that `WEBSITE_RULES` in `tests/test_site_paths.py` lists never reach this project. That test fails on a page, file, redirect or rewrite there. No current path is affected.
 - **Not changed yet**: the canonical, `og:url` and `og:image` tags, `sitemap.xml`, `robots.txt`, the paper pages' citations and the papers' LaTeX and BibTeX sources, the API code samples, the README, `CITATION.cff`, `integration/pyproject.toml`, the `URL:` lines in `data/calendar.ics` and the User-Agent in `data/fetch.py` still name policyengine-macro.vercel.app (PolicyEngine/macro#295 lists all 327 mentions). They move once www.policyengine.org/macro is live. The calendar's event UIDs stay as they are, since a changed UID duplicates every subscriber's events.
 
+### Embedding
+
+- **Any `*.vercel.app` site can embed the Macro site in an iframe.** `frame-ancestors` in `vercel.json` replaces two single `vercel.app` addresses with `https://*.vercel.app`, so decks, dashboards and preview deployments hosted on Vercel can show it live. policyengine.org and localhost stay allowed; the rest of the security policy is unchanged.
+
 ### BoE SVAR re-pin to `17f5d82`
 
 - **Pin.** BoE SVAR `c827ab86` → `17f5d824` (boe-var-model #34, world CPI seasonal adjustment; #35, November 2026 MPR comparator and 2026Q3 scoring). After a redeploy the hosted `forecast_uk` and `latest_shocks` run this pin.
