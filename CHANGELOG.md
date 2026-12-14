@@ -10,6 +10,13 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### FRB/US lever units: which add-factors stack, and by how much
+
+- **`rfftay_aerr` does not stack.** The non-inertial Taylor rule has no lag of the funds rate, but the lever carried the inertial rule's text ("periods=4 peaks near +3pp"). Held for four quarters at 1.0 the funds rate is +1.00, +0.82, +0.71, +0.55pp above baseline, never above +1pp. The text now says so.
+- **`ebfi_aerr` keeps building.** "1% higher BFI after one period" holds in the shocked quarter only: one 0.01 shock gives +1.0% on impact and +1.79% in the fourth quarter (q4, three quarters after the shock).
+- **Per-lever stacking figures.** The six fiscal and demand levers shared one sentence quoting egfe and trp. Each now quotes its own fourth-quarter figure for 0.01 held four quarters: egfe 2.9%, egse 3.7%, trp 2.3pp (was "~2.4pp"), trci 2.95pp, consumption 4.2%, BFI 5.95%. A one-quarter consumption shock is 1.06% on impact and 1.01% in q4. `egfe_aerr` says egfe is about 4.5% of real GDP, so 0.01 is about 0.045% of GDP (was 4.6% and 0.046%). `poil_aerr` says +$10 is about 15% of the baseline price in 2026Q1 and about 10% in the next three quarters.
+- All figures are from local solves at us-frb-model `162cfe6` (October 2026 LONGBASE) and match the table in us-frb-model #28. A slow test checks them against the installed model in the nightly contract job. Tool text only; no result changes.
+
 ### `hank_shock_incidence`: state the labour-tax financing the overlay leaves out (#214)
 
 - **Gap.** The overlay scales pre-tax employment income by the HANK wage and labor paths and leaves PolicyEngine's taxes unchanged. In the model the labour tax rate moves every period to balance the government budget, and nothing in the result said that leg was missing. At us-hank-model `58353e5`, a spending rise of 1% of GDP (persistence 0.8) gives a pre-tax earnings factor of +0.28% for the first year while the model's labour tax rate is 1.16pp higher on average.
