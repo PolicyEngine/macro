@@ -161,8 +161,9 @@ def test_monetary_easing_is_expansionary_with_the_documented_shape():
     assert len(res["results"]) == core.HANK_DEFAULT_HORIZON
     assert res["shock_input"] == "rstar"
     # tax (the budget-balancing labour tax) is returned for every kind since
-    # us-hank-model 58353e5; i is the Taylor-rule outcome the adapter reads
-    # from the Jacobian.
+    # us-hank-model 58353e5; i is the Taylor-rule outcome, which the model
+    # returns itself from 30db9a4 (us-hank-model #21) and the adapter read
+    # from the Jacobian before that.
     assert set(res["series_meaning"]) == {
         "Y", "C", "I", "pi", "r", "w", "N", "tax", "i"}
     # The intercept falls 25bp a quarter; the policy rate the rule sets falls

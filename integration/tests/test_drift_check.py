@@ -37,7 +37,8 @@ def _obr_response(gdp_m, revision, model_id="obr-macro", url=OBR_URL):
 
 
 # Bank Rate +1 x12, quarter-by-quarter ΔGDP (£m). NEW is the current pin
-# (obr 0e44ec8, October 2026 EFO, every quarter converged); OLD is the
+# (obr 05f34fb, unchanged from 0e44ec8; October 2026 EFO, every quarter
+# converged); OLD is the
 # earlier pin e4d7faa, which the canaries must reject.
 NEW_PIN_PATH = [-128, -356, -381, -406, -431, -446, -461, -472, -481, -488, -494, -500]
 OLD_PIN_PATH = [-121, -200, -300, -431, -460, -470, -480, -482, -470, -450, -430, -416]

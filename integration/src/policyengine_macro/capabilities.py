@@ -290,8 +290,9 @@ MODEL_QUALITY = {
             "real data to numerical precision.",
             "Keep all exact invariants hard-gated for every specification.",
         ),
-        # Figures in this entry and the next are read at boe-var-model 17f5d82
-        # (data through 2026Q2, world CPI seasonally adjusted in #34), the run
+        # Figures in this entry and the next are read at boe-var-model bd77c88
+        # (the result files are unchanged since 17f5d82; data through 2026Q2,
+        # world CPI seasonally adjusted in #34), the run
         # vintage cited on /svar/validation; the values before #34 are at
         # c827ab8 (UK CPI global share 41.5%, smallest q 0.39, Bank Rate 0.79).
         "predictive_validation": _quality(

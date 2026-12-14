@@ -72,7 +72,7 @@ def test_obr_household_lever_is_symmetric_and_linear():
     its GDP figure is a difference of two solves on this lever. On 6 Nov
     2026, at a pin where no quarter converged, +1000 and -1000 differed by
     32% of the peak response and doubling the shock missed by 16% (macro
-    #215). At obr-macroeconomic-model 0e44ec8 both are 0.15%. The bound is
+    #215). At obr-macroeconomic-model 0e44ec8 both were 0.15%. The bound is
     2% of the peak: loose enough for a re-pin to move it, tight enough that
     a return of solver residue fails.
     """

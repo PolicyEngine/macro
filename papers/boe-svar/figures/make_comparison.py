@@ -101,7 +101,7 @@ QUARTERS_AHEAD = 4       # the paper's "one year after the shocks"
 # Fast fixed-seed configuration, identical to tests/conftest.py.
 N_DRAWS, SAMPLE_SEED, IDENT_SEED, LAGS = 600, 1, 2, 4
 
-# Production artifact (results/summary.md at boe-var-model 17f5d82, after #34
+# Production artifact (results/summary.md at boe-var-model bd77c88, unchanged since 17f5d82, after #34
 # seasonally adjusted the world CPI proxy; data through 2026Q2): 10,000 draws,
 # 731 accepted, importance-weighted, sample 1992Q1-2025Q1. Posterior MEAN of
 # the per-draw group share at 4 quarters — the paper-comparable statistic.

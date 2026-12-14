@@ -15,7 +15,7 @@
       "local_cheap": true,
       "quoted_at": "obr/index.html",
       "quote": "a sustained +100bp lowers GDP by about £128m on impact, £406m by quarter 4, £472m by quarter 8 and £500m by quarter 12",
-      "basis": "site quote; reproduces at OBR pin 0e44ec8 (October 2026 EFO, obr results/site_figures.json, run at b56fe3b; 0fe04c9 gave -128/-406/-475/-503 before the forecast population followed the EFO, obr #74), every quarter converged (6fbbe06 on the March 2026 EFO gave -129/-405/-480/-522; e4d7faa gave -121/-431/-482/-416)",
+      "basis": "site quote; reproduces at OBR pin 05f34fb (local run 14 Dec 2026: -128.4/-406.3/-472.2/-499.6; October 2026 EFO, obr results/site_figures.json, run at 4f03403), unchanged from 0e44ec8 (run at b56fe3b; 0fe04c9 gave -128/-406/-475/-503 before the forecast population followed the EFO, obr #74), every quarter converged (6fbbe06 on the March 2026 EFO gave -129/-405/-480/-522; e4d7faa gave -121/-431/-482/-416)",
       "checks": [
         {
           "name": "dgdp_q1_m",
@@ -79,7 +79,7 @@
       "local_cheap": true,
       "quoted_at": "obr/index.html",
       "quote": "obr_shock reports real GDP, where the q12 ratio is 0.33 (tiles: 0.21 after 1 year and 0.37 after 3 years in current prices, against the OBR's published 0.3; the run uses the current £6.55bn costing)",
-      "basis": "site quote; the 1p basic-rate costing (£6.55bn/yr = £1,637.5m/q) held on household income for an explicit 12-quarter window, so the ratio does not depend on score_reform's default window. Ratio = −ΔGDP(£m) / 1,637.5 (the add-factor carries the revenue raised, so GDP falls). 0e44ec8 (October 2026 EFO, local run 19 Nov 2026) gives 0.328 (−536.4 at q12); 0fe04c9 gave 0.330 (−540.2); 6fbbe06 gave 0.330 on £1,615.75m, e4d7faa 0.342, 1ed742c 0.357 (this is real GDP per current-price pound; the like-for-like current-price ratio is 0.374, obr #63/#66)",
+      "basis": "site quote; the 1p basic-rate costing (£6.55bn/yr = £1,637.5m/q) held on household income for an explicit 12-quarter window, so the ratio does not depend on score_reform's default window. Ratio = −ΔGDP(£m) / 1,637.5 (the add-factor carries the revenue raised, so GDP falls). 05f34fb (October 2026 EFO, local run 14 Dec 2026) gives 0.328 (−536.4 at q12), as 0e44ec8 did (19 Nov 2026); 0fe04c9 gave 0.330 (−540.2); 6fbbe06 gave 0.330 on £1,615.75m, e4d7faa 0.342, 1ed742c 0.357 (this is real GDP per current-price pound; the like-for-like current-price ratio is 0.374, obr #63/#66)",
       "checks": [
         {
           "name": "gdp_per_revenue_q12",
@@ -109,7 +109,7 @@
       "local_cheap": true,
       "quoted_at": "frb-us/validation/index.html",
       "quote": "Real GDP, trough −0.56%, q8; unemployment peak +0.28pp, q9 (2026Q1 start)",
-      "basis": "site quote; us-frb-model 162cfe6 results/site_numbers.json (October 2026 LONGBASE): xgdp trough −0.5554 (2027Q4), lur peak +0.2758 (2028Q1)",
+      "basis": "site quote; us-frb-model 9d9cb08 results/site_numbers.json (unchanged from 162cfe6; the package source and data are identical at the two commits) (October 2026 LONGBASE): xgdp trough −0.5554 (2027Q4), lur peak +0.2758 (2028Q1)",
       "checks": [
         {
           "name": "gdp_trough_pct",
@@ -164,7 +164,7 @@
       "local_cheap": true,
       "quoted_at": "connect/index.html",
       "quote": "pe-macro hank-shock --kind monetary --size -0.0025 --persistence 0.61 (the command the page quotes); the prompt beside it says about 13bp off the policy rate on impact",
-      "basis": "the page quotes the command at persistence 0.61 and one number, the impact fall in the policy rate (about 13bp). Before 25 Nov 2026 this canary ran the tool's default persistence, 0.9, which is a different experiment: there the policy rate rises 0.25pp on impact and output moves +0.361%. Local run at us-hank-model 58353e5 on 25 Nov 2026, persistence 0.61: policy rate i -0.1316pp on impact, output Y +0.4926% on impact and +0.0971% at quarter 3. The two output checks are regression pins, not site figures",
+      "basis": "the page quotes the command at persistence 0.61 and one number, the impact fall in the policy rate (about 13bp). Before 25 Nov 2026 this canary ran the tool's default persistence, 0.9, which is a different experiment: there the policy rate rises 0.25pp on impact and output moves +0.361%. Local run at us-hank-model 30db9a4 on 14 Dec 2026, persistence 0.61: policy rate i -0.1316pp on impact, output Y +0.4926% on impact and +0.0971% at quarter 3, the same as at 58353e5 on 25 Nov 2026. The two output checks are regression pins, not site figures",
       "checks": [
         {
           "name": "policy_rate_impact_pp",
@@ -212,7 +212,7 @@
       "local_cheap": false,
       "quoted_at": "svar/index.html",
       "quote": "Live-facing fan chart; median from papers/boe-svar/figures/current_forecast.json, the archived 2026-11-12 round (6,000 draws): GDP 2026Q3 1.567, CPI 2026Q3 2.971",
-      "basis": "site figure. The page shows the archived 12 Nov 2026 round (6,000 draws, 455 accepted, boe_var e7ad032); the hosted call runs 2,000 draws, so 0.1pp covers sampling noise. Since the 17f5d82 re-pin the hosted model also has a seasonally adjusted world CPI series (boe-var-model #34), which the archived round predates: a local 2,000-draw call at 17f5d82 on 21 Nov 2026 gave GDP 1.632 and CPI 2.879, 0.065 and 0.092 from the expected values, inside the tolerance but close to it for CPI. If this canary fails before a post-#34 round is archived, that gap is the first thing to check. Both use the simple YoY basis. A new data edge moves the first quarter and fails the label lookup, which is the point: the page would then be stale",
+      "basis": "site figure. The page shows the archived 12 Nov 2026 round (6,000 draws, 455 accepted, boe_var e7ad032); the hosted call runs 2,000 draws, so 0.1pp covers sampling noise. Since the 17f5d82 re-pin the hosted model also has a seasonally adjusted world CPI series (boe-var-model #34), which the archived round predates: a local 2,000-draw call at 17f5d82 on 21 Nov 2026 gave GDP 1.632 and CPI 2.879, 0.065 and 0.092 from the expected values, inside the tolerance but close to it for CPI. The bd77c88 re-pin leaves forecast_uk unchanged (same model code and bundled data): on 14 Dec 2026 the same local 2,000-draw call gave GDP 1.582 and CPI 2.912 at both 17f5d82 and bd77c88 (147 accepted, ESS 55.3), 0.015 and 0.059 from the expected values; the 21 Nov figures were not reproduced in that environment at either pin. If this canary fails before a post-#34 round is archived, that gap is the first thing to check. Both use the simple YoY basis. A new data edge moves the first quarter and fails the label lookup, which is the point: the page would then be stale",
       "checks": [
         {
           "name": "gdp_2026Q3_median",
