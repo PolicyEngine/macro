@@ -17,6 +17,10 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 - **Numbers that move** (`forecasts/scorecard.json`, the `scorecard-*` blocks on `/forecasts`, the record strip on the home page): average miss 0.34 → 0.33pp; average signed error −0.33 → −0.31pp. Per entry, CPI 2026Q2 (round 21 Jul) error −0.12 → −0.09pp; CPI 2026Q3 −0.39 → −0.35pp (21 Jul) and −0.56 → −0.53pp (29 Jul); the four GDP entries move by 0.01pp. Shown medians move with them (CPI 2026Q3, 29 Jul: 2.54% → 2.57%). All nine scored outturns stay inside or outside the same bands.
 - **Not changed.** The dated note `notes/2026-07-25-cpi-2026q2` still says the outturn was 0.12pp above the median, which is the log-basis figure it was written with.
 
+### Embedding
+
+- **Any `*.vercel.app` site can embed the Macro site in an iframe.** `frame-ancestors` in `vercel.json` replaces two single `vercel.app` addresses with `https://*.vercel.app`, so decks, dashboards and preview deployments hosted on Vercel can show it live. policyengine.org and localhost stay allowed; the rest of the security policy is unchanged.
+
 ### BoE SVAR re-pin to `17f5d82`
 
 - **Pin.** BoE SVAR `c827ab86` → `17f5d824` (boe-var-model #34, world CPI seasonal adjustment; #35, November 2026 MPR comparator and 2026Q3 scoring). After a redeploy the hosted `forecast_uk` and `latest_shocks` run this pin.
