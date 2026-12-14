@@ -10,6 +10,11 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### `obr_shock`: household lever no longer fails on a shock shorter than the solve window
+
+- **Bug.** `obr_shock(var="HHDI_ADDFACTOR", ...)` with `periods` below 12 raised `TypeError: float() argument must be a string or a real number, not 'NoneType'` after both solves had run, locally and on the hosted server. The model solves to 2027Q4 at least and leaves the GDP-per-pound ratio undefined in the quarters after the shock ends; the adapter tried to round those. In place since the ratio was added on 16 Nov 2026 (`9b2c8e1d`).
+- **Fix.** `gdp_per_revenue_current_price`, `gdp_per_revenue_real` and `cpi_pct_delta` keep `null` for an undefined quarter, so each list still lines up with `results` row for row. No published number changes: the site's figures use 12 shocked quarters, where every ratio is defined.
+
 ### Forecast scorecard: score log-basis rounds on the simple four-quarter rate (#208)
 
 - **What was mixed.** The two boe-svar rounds archived in July 2026 hold the model's four-quarter log difference, 100·log(P_t/P_{t-4}). The outturns and the published forecasts beside them are simple rates, 100·(P_t/P_{t-4} − 1). `forecasts/score.py` subtracted one from the other. The adapter has published the simple rate since 6 Nov 2026 (`e2ef6752`), so the 12 Nov round is unaffected.
