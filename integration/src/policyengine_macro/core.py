@@ -6,6 +6,7 @@ serialisable.
 
 from __future__ import annotations
 
+import math
 import os
 import re
 import time
@@ -334,6 +335,23 @@ def _obr_result_rows(df) -> list[dict]:
     ]
 
 
+def _rounded_or_none(values, n: int, digits: int = 4) -> list:
+    """The first ``n`` per-quarter values, rounded; undefined ones stay None.
+
+    The model marks a quarter where a ratio is undefined with None (or NaN).
+    Neither may become a number: JSON has no NaN, and a 0.0 would read as a
+    measured zero.
+    """
+    out = []
+    for v in list(values)[:n]:
+        if v is None:
+            out.append(None)
+            continue
+        f = float(v)
+        out.append(round(f, digits) if math.isfinite(f) else None)
+    return out
+
+
 def obr_shock(
     var: str,
     shock: float,
@@ -462,11 +480,16 @@ def obr_shock(
     # bases on the frame (obr #63/#66); without them an MCP caller can only
     # form -delta_gdp/shock, the real-GDP ratio, and compare it with the
     # OBR's current-price 0.3.
+    # The model leaves the ratio undefined (None) in every quarter after the
+    # shock ends, where there is no revenue to divide by. Those quarters stay
+    # None here so the list lines up with `results` row for row; before 25
+    # Nov 2026 float(None) raised, so every household-lever call with fewer
+    # shocked quarters than solved ones (periods < 12) failed after the solve.
     attrs = getattr(df, "attrs", {}) or {}
     for key in ("gdp_per_revenue_current_price", "gdp_per_revenue_real"):
         values = attrs.get(key)
         if values is not None:
-            result[key] = [round(float(v), 4) for v in list(values)[: len(rows)]]
+            result[key] = _rounded_or_none(values, len(rows))
     if attrs.get("gdp_per_revenue_basis_note"):
         result["gdp_per_revenue_basis_note"] = str(attrs["gdp_per_revenue_basis_note"])
     # The model's own labels (obr #70). They live on the frame's attrs, which
@@ -519,9 +542,7 @@ def obr_shock(
             result["price_passthrough_note"] = str(attrs["price_passthrough_note"])
         cpi = (attrs.get("price_passthrough_detail") or {}).get("cpi_pct_delta")
         if cpi is not None:
-            result["cpi_pct_delta"] = [
-                round(float(v), 4) for v in list(cpi)[: len(rows)]
-            ]
+            result["cpi_pct_delta"] = _rounded_or_none(cpi, len(rows))
     return result
 
 
@@ -606,10 +627,12 @@ FRBUS_VARIABLES = [
         "description": "Add-error on the non-inertial Taylor rule — the "
                        "monetary policy shock when policy_rule='taylor'",
         "units": "percentage points on the funds rate, PER SHOCKED PERIOD "
-                 "(1.0 = 100bp). With periods>1 the add-factors stack: "
-                 "shock=1.0, periods=4 peaks near +3pp on the funds "
-                 "rate, not +1pp — set periods=1 for a one-quarter "
-                 "100bp move.",
+                 "(1.0 = 100bp). This rule has no lag of the funds rate, so "
+                 "the add-factor does not stack: shock=1.0, periods=4 puts "
+                 "the funds rate +1.00pp above baseline in the first "
+                 "quarter and then lower as the rule responds (+0.82, "
+                 "+0.71, +0.55pp), never above +1pp. The inertial rule's "
+                 "lever (rffintay_aerr) does stack.",
         "typical_shock": 1.0,
         "requires_policy_rule": "taylor",
     },
@@ -618,10 +641,10 @@ FRBUS_VARIABLES = [
         "description": "Add-error on federal government purchases (defence + "
                        "non-defence consumption and investment)",
         "units": "LOG POINTS of quarterly growth in egfe (0.01 ~ a 1% higher "
-                 "level of federal purchases; egfe is ~4.6% of GDP, so 0.01 "
-                 "is roughly 0.046% of GDP). NOT billions of dollars — a "
+                 "level of federal purchases; egfe is ~4.5% of real GDP, so 0.01 "
+                 "is roughly 0.045% of GDP). NOT billions of dollars — a "
                  "shock of order 1 or more diverges the solver."
-                 " PER SHOCKED PERIOD: with periods>1 the add-errors accumulate through the equation's own lags, so the realised level move exceeds one period's shock (periods=4 at 0.01 lifts egfe ~2.9%, trp ~+2.4pp); the realised lever path is returned in the results.",
+                 " PER SHOCKED PERIOD: with periods>1 the add-errors accumulate through the equation's own lags, so the realised move exceeds one period's shock: 0.01 held for periods=4 lifts egfe 2.9% by the fourth quarter. The realised lever path is returned in the results.",
         "typical_shock": 0.01,
         "requires_policy_rule": None,
     },
@@ -630,7 +653,7 @@ FRBUS_VARIABLES = [
         "description": "Add-error on state and local government purchases",
         "units": "log points of quarterly growth in egse (0.01 ~ a 1% higher "
                  "level of S&L purchases after one period)."
-                 " PER SHOCKED PERIOD: with periods>1 the add-errors accumulate through the equation's own lags, so the realised level move exceeds one period's shock (periods=4 at 0.01 lifts egfe ~2.9%, trp ~+2.4pp); the realised lever path is returned in the results.",
+                 " PER SHOCKED PERIOD: with periods>1 the add-errors accumulate through the equation's own lags, so the realised move exceeds one period's shock: 0.01 held for periods=4 lifts egse 3.7% by the fourth quarter. The realised lever path is returned in the results.",
         "typical_shock": 0.01,
         "requires_policy_rule": None,
     },
@@ -639,7 +662,7 @@ FRBUS_VARIABLES = [
         "description": "Add-error on the personal income tax rate",
         "units": "decimal rate change (0.01 = a 1 percentage point rise in the "
                  "effective personal tax rate on impact)."
-                 " PER SHOCKED PERIOD: with periods>1 the add-errors accumulate through the equation's own lags, so the realised level move exceeds one period's shock (periods=4 at 0.01 lifts egfe ~2.9%, trp ~+2.4pp); the realised lever path is returned in the results.",
+                 " PER SHOCKED PERIOD: with periods>1 the add-errors accumulate through the equation's own lags, so the realised move exceeds one period's shock: 0.01 held for periods=4 raises trp 2.3pp by the fourth quarter. The realised lever path is returned in the results.",
         "typical_shock": 0.01,
         "requires_policy_rule": None,
     },
@@ -648,7 +671,7 @@ FRBUS_VARIABLES = [
         "description": "Add-error on the corporate income tax rate",
         "units": "decimal rate change (0.01 = a 1pp rise in the effective "
                  "corporate tax rate on impact)."
-                 " PER SHOCKED PERIOD: with periods>1 the add-errors accumulate through the equation's own lags, so the realised level move exceeds one period's shock (periods=4 at 0.01 lifts egfe ~2.9%, trp ~+2.4pp); the realised lever path is returned in the results.",
+                 " PER SHOCKED PERIOD: with periods>1 the add-errors accumulate through the equation's own lags, so the realised move exceeds one period's shock: 0.01 held for periods=4 raises trci 2.95pp by the fourth quarter. The realised lever path is returned in the results.",
         "typical_shock": 0.01,
         "requires_policy_rule": None,
     },
@@ -659,16 +682,17 @@ FRBUS_VARIABLES = [
         "units": "log points of quarterly consumption growth (0.01 ~ 1% higher "
                  "consumption after one period; large, since consumption is "
                  "~68% of GDP)."
-                 " PER SHOCKED PERIOD: with periods>1 the add-errors accumulate through the equation's own lags, so the realised level move exceeds one period's shock (periods=4 at 0.01 lifts egfe ~2.9%, trp ~+2.4pp); the realised lever path is returned in the results.",
+                 " PER SHOCKED PERIOD: with periods>1 the add-errors accumulate through the equation's own lags, so the realised move exceeds one period's shock: 0.01 held for periods=4 lifts consumption 4.2% by the fourth quarter, and a one-period shock barely decays (1.06% on impact, 1.01% in the fourth quarter). The realised lever path is returned in the results.",
         "typical_shock": 0.01,
         "requires_policy_rule": None,
     },
     {
         "var": "ebfi_aerr",
         "description": "Add-error on business fixed investment",
-        "units": "log points of quarterly BFI growth (0.01 ~ 1% higher BFI "
-                 "after one period)."
-                 " PER SHOCKED PERIOD: with periods>1 the add-errors accumulate through the equation's own lags, so the realised level move exceeds one period's shock (periods=4 at 0.01 lifts egfe ~2.9%, trp ~+2.4pp); the realised lever path is returned in the results.",
+        "units": "log points of quarterly BFI growth (0.01 ~ 1.0% higher BFI "
+                 "in the shocked quarter only: the response keeps building "
+                 "after a one-period shock, to 1.79% in the fourth quarter)."
+                 " PER SHOCKED PERIOD: with periods>1 the add-errors accumulate through the equation's own lags, so the realised move exceeds one period's shock: 0.01 held for periods=4 lifts BFI 5.95% by the fourth quarter. The realised lever path is returned in the results.",
         "typical_shock": 0.01,
         "requires_policy_rule": None,
     },
@@ -677,7 +701,8 @@ FRBUS_VARIABLES = [
         "description": "Add-error on the price of imported oil (an identity, "
                        "poil = poilr*pxb + poil_aerr) — an oil-price shock",
         "units": "US dollars per barrel added to the oil price LEVEL (+10 is "
-                 "about +15% at the 2026 LONGBASE price). An identity, so it "
+                 "about +15% of the baseline price in 2026Q1 and about +10% "
+                 "in the next three quarters). An identity, so it "
                  "does not stack over periods: periods=4 holds the price "
                  "+$10 for four quarters.",
         "typical_shock": 10.0,
@@ -4164,6 +4189,19 @@ def frbus_shock_incidence(
     return out
 
 
+def _hank_tax_annual_mean(payload: dict, year: int, start_year: int):
+    """Annual mean of the HANK labour tax path (pp) over ``year``, or None.
+
+    The same four quarters from_hank_result averages for w and N. None when
+    the payload carries no ``tax`` series, never a zero.
+    """
+    offset = 4 * (int(year) - int(start_year))
+    window = payload["results"][offset:offset + 4]
+    if len(window) < 4 or any("tax" not in r for r in window):
+        return None
+    return round(sum(float(r["tax"]) for r in window) / 4.0, 6)
+
+
 def hank_shock_incidence(
     kind: str,
     size: float,
@@ -4255,6 +4293,12 @@ def hank_shock_incidence(
             "variables_tried": list(SCALED_INPUT_VARIABLES),
             "earnings_factor": ea.earnings_factor,
             "applied": modifier is not None,
+            # The model's financing of the shock, which the overlay does not
+            # apply (#214): annual mean of the labour tax rate's pp deviation
+            # over the incidence year. None when the payload has no tax path.
+            "labour_tax_rate_change_pp_not_applied": _hank_tax_annual_mean(
+                payload, year, start_year
+            ),
         },
         "microsim": micro,
         "assumptions": assumptions,
