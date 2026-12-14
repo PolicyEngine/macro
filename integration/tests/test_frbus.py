@@ -343,8 +343,9 @@ def test_every_stacking_lever_says_so_and_poil_has_real_units():
 
 # Levers whose own equation carries the shock forward, so holding the
 # add-error for several quarters builds the move up. Measured at us-frb-model
-# 162cfe6 (October 2026 LONGBASE), shock from 2026Q1; the same table is pinned
-# upstream in us-frb-model #28.
+# 162cfe6 (October 2026 LONGBASE), shock from 2026Q1, and unchanged at the
+# current pin 9d9cb08 (same package source and data), where the same table is
+# in VALIDATION.md and pinned by tests/test_lever_units.py (us-frb-model #28).
 _FRBUS_STACKING = {
     # lever: (own variable, shock, policy rule, own variable in the fourth
     #         of four shocked quarters: % for levels, decimal for tax rates)
