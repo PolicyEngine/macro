@@ -98,8 +98,12 @@ def recommend_model(
     dynamic_scoring, economic_shock, translated_policy_scenario, forecast,
     economic_diagnosis, structural_change, or climate_policy_scenario; any
     other value is an error. Unsupported combinations return no model rather
-    than an invented mapping. ``horizon`` is echoed back but does not yet
-    change the routing.
+    than an invented mapping.
+
+    ``horizon`` is deprecated: it is accepted for backward compatibility and
+    echoed back, but it has never changed the routing. When it is passed the
+    result carries ``horizon_note`` saying so. Each recommended model's own
+    horizon is in ``details``; choose on that.
     """
     return capabilities.recommend(
         question_type=question_type,
@@ -263,6 +267,8 @@ def obr_shock(
     the peak percent-of-GDP effect, plus a caveat for levers whose channel is
     partial and, for HHDI_ADDFACTOR, the GDP-per-pound ratio on both bases
     (gdp_per_revenue_current_price is the one to compare with the OBR's 0.3).
+    The ratio lists line up with the rows and are null in the quarters after
+    the shock ends, where there is no revenue to divide by.
     Identity-passthrough and overlay runs are labelled in the payload
     (mechanical_passthrough, transmission_note, price_passthrough_note).
     Takes about one to two minutes (two solves); on a cold hosted server use
@@ -418,8 +424,8 @@ def hank_shock(
             QUARTERLY nominal Taylor rule, not in the policy rate: the rule
             also responds to the inflation the shock causes, so the quarterly
             policy rate falls only about 13bp on impact for -0.0025 at
-            persistence 0.61 (us-hank-model #18; not pinned at other
-            persistences, including the default 0.9). -0.0025 is
+            persistence 0.61 (us-hank-model #18) and RISES about 25bp at
+            the default 0.9 (us-hank-model #22; see persistence). -0.0025 is
             a 25bp-per-quarter intercept shift, about 100bp annualised; for a
             25bp annualised intercept shift use -0.000625. fiscal_spending is a level
             change in G (steady-state Y = 1, so 0.01 = 1% of GDP);
@@ -432,6 +438,10 @@ def hank_shock(
             default because the spending multiplier depends on it (impact
             multiplier 0.175 at 0.8, 0.075 at 0.9); quote it with any
             multiplier. Defaults to 0.9 for monetary and productivity.
+            At 0.9, above the two_asset sign change at about 0.75, a
+            negative monetary size (an easing) raises the policy rate i on
+            impact while the ex-ante real rate falls and output rises; use
+            about 0.61 for a falling policy rate (us-hank-model #22).
         horizon: Quarters reported (default 20 = 5 years; max 300).
         variant: 'two_asset' (default — the paper model) or 'one_asset' (fast
             no-capital variant: monetary/productivity only, no investment
@@ -579,7 +589,12 @@ def hank_shock_incidence(
     stylized model around the Auclert-Bardóczy-Rognlie-Straub 2021
     calibrated steady state, not a US forecast baseline); allocate job
     losses to individual households (uniform scaling — stated in
-    caveats). US only.
+    caveats); apply the model's financing. In HANK the labour tax rate
+    moves every period to balance the government budget (it rises after a
+    spending increase), and the overlay leaves that out: it scales pre-tax
+    earnings only. The model's tax change is reported as
+    application.labour_tax_rate_change_pp_not_applied and in the caveats,
+    and for a spending shock it can outweigh the pre-tax gain. US only.
 
     Returns the hank payload, the economic_assumptions factors, an
     `application` block, the microsim incidence block, and a common

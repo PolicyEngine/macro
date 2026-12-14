@@ -23,6 +23,44 @@ No published number changes.
 - **Checks.** `tests/test_site_integrity.py` gains six structural tests: unique page titles, link-preview metadata, unique ids within a page, labelled form controls, header cells on every table, and `rel="noopener"` on new-tab links. `tools/check_external_links.py` checks every external link at a polite rate; it is a manual tool, not a CI gate, because its result depends on other servers.
 - **Docs.** `CONTRIBUTING.md` and `tests/README.md` give the current page count (71) and describe the new script, test file and tool.
 
+### Adapters: labels from two open model PRs, `horizon` deprecated
+
+- **`obr_shock`** forwards three more of the model's labels when the model sets them: `subsidy_residual_warning`, `procurement_residual_warning` and `nominal_consistent_legs` (obr-macroeconomic-model #90). The first two say that the listing's subsidy or procurement residual absorbed the shock, so the borrowing figures are not the effect of the spending change. The current pin sets `nominal_consistent_legs` only, for `CGG`; the warnings arrive with a re-pin. It also forwards obr-macroeconomic-model #95's labels saying which borrowing total a shock moved: `la_borrowing_identity`, `la_borrowing_note`, `investment_total_warning`, `procurement_offset_note` and `procurement_offset_m`.
+- **`hank_shock` text** now says that at the default persistence of 0.9, above the two-asset sign change at about 0.75, an easing raises the policy rate on impact while the ex-ante real rate falls and output rises. Use about 0.61 for a falling policy rate (us-hank-model #22). The default is unchanged.
+- **`define_scenario`** reports a `BaselineParameterMismatch` (define-uk-model #36) as its own refusal, `"refused": "baseline parameter mismatch"`, like the stock-flow one. It fell into the generic branch, whose hint is about a cached run that does not depart from baseline. The class is matched by name, so the adapter works before and after the DEFINE re-pin.
+- **`recommend_model`**: `horizon` is deprecated (#210). It never changed the routing. It stays in the tool schema and is echoed back, so no caller breaks; a caller who passes it now gets `horizon_note` (and Python callers a `DeprecationWarning`) saying it was ignored and pointing at each candidate's own `horizon` under `details`.
+- **Drift canary `hank_25bp_easing`** gains a `description`: the 25bp is per quarter, a shift in the Taylor-rule intercept of about 100bp annualised. The id is unchanged, so drift reports and #264 still refer to it.
+
+### FRB/US lever units: which add-factors stack, and by how much
+
+- **`rfftay_aerr` does not stack.** The non-inertial Taylor rule has no lag of the funds rate, but the lever carried the inertial rule's text ("periods=4 peaks near +3pp"). Held for four quarters at 1.0 the funds rate is +1.00, +0.82, +0.71, +0.55pp above baseline, never above +1pp. The text now says so.
+- **`ebfi_aerr` keeps building.** "1% higher BFI after one period" holds in the shocked quarter only: one 0.01 shock gives +1.0% on impact and +1.79% in the fourth quarter (q4, three quarters after the shock).
+- **Per-lever stacking figures.** The six fiscal and demand levers shared one sentence quoting egfe and trp. Each now quotes its own fourth-quarter figure for 0.01 held four quarters: egfe 2.9%, egse 3.7%, trp 2.3pp (was "~2.4pp"), trci 2.95pp, consumption 4.2%, BFI 5.95%. A one-quarter consumption shock is 1.06% on impact and 1.01% in q4. `egfe_aerr` says egfe is about 4.5% of real GDP, so 0.01 is about 0.045% of GDP (was 4.6% and 0.046%). `poil_aerr` says +$10 is about 15% of the baseline price in 2026Q1 and about 10% in the next three quarters.
+- All figures are from local solves at us-frb-model `162cfe6` (October 2026 LONGBASE) and match the table in us-frb-model #28. A slow test checks them against the installed model in the nightly contract job. Tool text only; no result changes.
+
+### `hank_shock_incidence`: state the labour-tax financing the overlay leaves out (#214)
+
+- **Gap.** The overlay scales pre-tax employment income by the HANK wage and labor paths and leaves PolicyEngine's taxes unchanged. In the model the labour tax rate moves every period to balance the government budget, and nothing in the result said that leg was missing. At us-hank-model `58353e5`, a spending rise of 1% of GDP (persistence 0.8) gives a pre-tax earnings factor of +0.28% for the first year while the model's labour tax rate is 1.16pp higher on average.
+- **Change.** The result now carries a caveat saying the financing is not applied, with the model's annual-mean tax change, and reports it as `application.labour_tax_rate_change_pp_not_applied`. The applied earnings factor and every incidence number are unchanged; applying the tax leg is a separate decision.
+
+### `obr_shock`: household lever no longer fails on a shock shorter than the solve window
+
+- **Bug.** `obr_shock(var="HHDI_ADDFACTOR", ...)` with `periods` below 12 raised `TypeError: float() argument must be a string or a real number, not 'NoneType'` after both solves had run, locally and on the hosted server. The model solves to 2027Q4 at least and leaves the GDP-per-pound ratio undefined in the quarters after the shock ends; the adapter tried to round those. In place since the ratio was added on 16 Nov 2026 (`9b2c8e1d`).
+- **Fix.** `gdp_per_revenue_current_price`, `gdp_per_revenue_real` and `cpi_pct_delta` keep `null` for an undefined quarter, so each list still lines up with `results` row for row. No published number changes: the site's figures use 12 shocked quarters, where every ratio is defined.
+
+### Forecast scorecard: score log-basis rounds on the simple four-quarter rate (#208)
+
+- **What was mixed.** The two boe-svar rounds archived in July 2026 hold the model's four-quarter log difference, 100·log(P_t/P_{t-4}). The outturns and the published forecasts beside them are simple rates, 100·(P_t/P_{t-4} − 1). `forecasts/score.py` subtracted one from the other. The adapter has published the simple rate since 6 Nov 2026 (`e2ef6752`), so the 12 Nov round is unaffected.
+- **Change.** `score.py` converts a listed log-basis round as it reads it (`LOG_BASIS_ROUNDS`, `100·expm1(x/100)`). The round files are untouched. The map is monotone, so medians and band edges convert exactly and no band result changes. Each affected scorecard entry keeps the archived median as `forecast_archived_log_basis`, and the scoreboard's notes say what was converted.
+- **Numbers that move** (`forecasts/scorecard.json`, the `scorecard-*` blocks on `/forecasts`, the record strip on the home page): average miss 0.34 → 0.33pp; average signed error −0.33 → −0.31pp. Per entry, CPI 2026Q2 (round 21 Jul) error −0.12 → −0.09pp; CPI 2026Q3 −0.39 → −0.35pp (21 Jul) and −0.56 → −0.53pp (29 Jul); the four GDP entries move by 0.01pp. Shown medians move with them (CPI 2026Q3, 29 Jul: 2.54% → 2.57%). All nine scored outturns stay inside or outside the same bands.
+- **Not changed.** The dated note `notes/2026-07-25-cpi-2026q2` still says the outturn was 0.12pp above the median, which is the log-basis figure it was written with.
+
+### Drift canaries follow the pages; two pinned-model gates
+
+- **HANK canary.** `/connect` quotes `pe-macro hank-shock --kind monetary --size -0.0025 --persistence 0.61` and "about 13bp off the policy rate on impact". The canary ran the tool's default persistence (0.9), a different experiment in which the policy rate rises on impact. It now runs 0.61 and checks the quoted number: policy rate −0.132pp on impact, with output +0.493% on impact and +0.097% at quarter 3 as regression pins (hosted and local agree at us-hank-model `58353e5`).
+- **DEFINE canary.** Its quote text said "PASS — peak +0.92% vs ≈+1%"; the page says "PINNED, not a replication — peak +0.92% vs our own 0.7–1.3% band". The text now matches. The check itself is unchanged.
+- **Nightly gates** (`tests/test_contract.py`, slow): the household lever must be symmetric and linear to within 2% of its peak response (0.15% at obr-macroeconomic-model `0e44ec8`; 32% and 16% at the non-converging pin in #215), and the hand-typed SVAR data-edge strings must match the last quarter of the pinned data (#225).
+
 ### Model pages: provenance review of the SVAR, FRB/US, HANK and DEFINE-UK pages
 
 Every change was checked against the model repository at the pinned commit; no model was run.
@@ -33,6 +71,10 @@ Every change was checked against the model repository at the pinned commit; no m
 - **US HANK** (`us-hank-model` `58353e5`): the discount-factor variant states its 0.53-a-year discount factor; the methodology gives the Phillips-curve slopes; the spending-multiplier gate is (0, 0.5), as tested; the `/connect` prompt and the US forecasts command state the shock size and persistence.
 - **`/models/compare`** (results file `2026-11-19.2`): the SVAR shock is described as a 25bp normalisation (one s.d. is about 10bp), and a stale reference to a 186-draw sense check is gone; HANK quarters use the page's own numbering (impact is q1); the FRB/US spending row says its 0.2 gap to the 2010 FRB-US line is unexplained, where it said the gap was consistent; closed issues are no longer labelled open.
 - **Cross-PR consistency** (not at a pinned commit): the capability note and the DEFINE-UK paper source set the clean-room 1.52 against the upstream's 2.25 from the 2027 policy start, as the site does (the committed paper PDF is not rebuilt); the `/models/compare` energy note no longer says the FRB/US tool labels the oil lever "model units" (it says US dollars per barrel); the SVAR gap note replaces "a GDP trough of about −0.16% against the paper's −0.07%" with the paper's response of −0.12% on impact fading to −0.07% by five years against the replication's −0.14%, −0.16% at two years and −0.17% at five. Those figures are from the benchmark in boe-var-model #37 (`results/irf_vs_paper.md`), which is not merged.
+
+### Embedding
+
+- **Any `*.vercel.app` site can embed the Macro site in an iframe.** `frame-ancestors` in `vercel.json` replaces two single `vercel.app` addresses with `https://*.vercel.app`, so decks, dashboards and preview deployments hosted on Vercel can show it live. policyengine.org and localhost stay allowed; the rest of the security policy is unchanged.
 
 ### BoE SVAR re-pin to `17f5d82`
 
