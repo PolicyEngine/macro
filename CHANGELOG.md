@@ -16,6 +16,10 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 - **DEFINE canary.** Its quote text said "PASS — peak +0.92% vs ≈+1%"; the page says "PINNED, not a replication — peak +0.92% vs our own 0.7–1.3% band". The text now matches. The check itself is unchanged.
 - **Nightly gates** (`tests/test_contract.py`, slow): the household lever must be symmetric and linear to within 2% of its peak response (0.15% at obr-macroeconomic-model `0e44ec8`; 32% and 16% at the non-converging pin in #215), and the hand-typed SVAR data-edge strings must match the last quarter of the pinned data (#225).
 
+### Embedding
+
+- **Any `*.vercel.app` site can embed the Macro site in an iframe.** `frame-ancestors` in `vercel.json` replaces two single `vercel.app` addresses with `https://*.vercel.app`, so decks, dashboards and preview deployments hosted on Vercel can show it live. policyengine.org and localhost stay allowed; the rest of the security policy is unchanged.
+
 ### BoE SVAR re-pin to `17f5d82`
 
 - **Pin.** BoE SVAR `c827ab86` → `17f5d824` (boe-var-model #34, world CPI seasonal adjustment; #35, November 2026 MPR comparator and 2026Q3 scoring). After a redeploy the hosted `forecast_uk` and `latest_shocks` run this pin.
