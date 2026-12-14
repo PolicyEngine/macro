@@ -263,6 +263,8 @@ def obr_shock(
     the peak percent-of-GDP effect, plus a caveat for levers whose channel is
     partial and, for HHDI_ADDFACTOR, the GDP-per-pound ratio on both bases
     (gdp_per_revenue_current_price is the one to compare with the OBR's 0.3).
+    The ratio lists line up with the rows and are null in the quarters after
+    the shock ends, where there is no revenue to divide by.
     Identity-passthrough and overlay runs are labelled in the payload
     (mechanical_passthrough, transmission_note, price_passthrough_note).
     Takes about one to two minutes (two solves); on a cold hosted server use
@@ -579,7 +581,12 @@ def hank_shock_incidence(
     stylized model around the Auclert-Bardóczy-Rognlie-Straub 2021
     calibrated steady state, not a US forecast baseline); allocate job
     losses to individual households (uniform scaling — stated in
-    caveats). US only.
+    caveats); apply the model's financing. In HANK the labour tax rate
+    moves every period to balance the government budget (it rises after a
+    spending increase), and the overlay leaves that out: it scales pre-tax
+    earnings only. The model's tax change is reported as
+    application.labour_tax_rate_change_pp_not_applied and in the caveats,
+    and for a spending shock it can outweigh the pre-tax gain. US only.
 
     Returns the hank payload, the economic_assumptions factors, an
     `application` block, the microsim incidence block, and a common
