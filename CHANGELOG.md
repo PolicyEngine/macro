@@ -21,6 +21,10 @@ Every change was checked against the model repository at the pinned commit; no m
 - **`/models/compare`** (results file `2026-11-19.2`): the SVAR shock is described as a 25bp normalisation (one s.d. is about 10bp), and a stale reference to a 186-draw sense check is gone; HANK quarters use the page's own numbering (impact is q1); the FRB/US spending row says its 0.2 gap to the 2010 FRB-US line is unexplained, where it said the gap was consistent; closed issues are no longer labelled open.
 - **Cross-PR consistency** (not at a pinned commit): the capability note and the DEFINE-UK paper source set the clean-room 1.52 against the upstream's 2.25 from the 2027 policy start, as the site does (the committed paper PDF is not rebuilt); the `/models/compare` energy note no longer says the FRB/US tool labels the oil lever "model units" (it says US dollars per barrel); the SVAR gap note replaces "a GDP trough of about −0.16% against the paper's −0.07%" with the paper's response of −0.12% on impact fading to −0.07% by five years against the replication's −0.14%, −0.16% at two years and −0.17% at five. Those figures are from the benchmark in boe-var-model #37 (`results/irf_vs_paper.md`), which is not merged.
 
+### Embedding
+
+- **Any `*.vercel.app` site can embed the Macro site in an iframe.** `frame-ancestors` in `vercel.json` replaces two single `vercel.app` addresses with `https://*.vercel.app`, so decks, dashboards and preview deployments hosted on Vercel can show it live. policyengine.org and localhost stay allowed; the rest of the security policy is unchanged.
+
 ### BoE SVAR re-pin to `17f5d82`
 
 - **Pin.** BoE SVAR `c827ab86` → `17f5d824` (boe-var-model #34, world CPI seasonal adjustment; #35, November 2026 MPR comparator and 2026Q3 scoring). After a redeploy the hosted `forecast_uk` and `latest_shocks` run this pin.
