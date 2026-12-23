@@ -10,6 +10,7 @@ import click
 from policyengine_macro import core
 from policyengine_macro import capabilities
 from policyengine_macro import reporting
+from policyengine_macro.number_inputs import NumberInputError
 
 
 def _emit_json(obj) -> None:
@@ -794,16 +795,19 @@ def _echo_summary(label: str, summary: dict, sym: str) -> None:
 @click.option("--reform", default=None, help=_REFORM_HELP)
 def household(country, people, year, benunit, tax_unit, household, spm, as_json, reform):
     """Calculate taxes and benefits for a household (PolicyEngine)."""
-    res = core.pe_household(
-        country=country,
-        people=_json_opt(people, "people"),
-        year=year,
-        reform=_json_opt(reform, "reform"),
-        benunit=_json_opt(benunit, "benunit"),
-        tax_unit=_json_opt(tax_unit, "tax-unit"),
-        household=_json_opt(household, "household"),
-        spm=_json_opt(spm, "spm"),
-    )
+    try:
+        res = core.pe_household(
+            country=country,
+            people=_json_opt(people, "people"),
+            year=year,
+            reform=_json_opt(reform, "reform"),
+            benunit=_json_opt(benunit, "benunit"),
+            tax_unit=_json_opt(tax_unit, "tax-unit"),
+            household=_json_opt(household, "household"),
+            spm=_json_opt(spm, "spm"),
+        )
+    except NumberInputError as e:
+        raise click.ClickException(str(e)) from e
     if as_json:
         _emit_json(res)
         return
@@ -818,16 +822,19 @@ def household(country, people, year, benunit, tax_unit, household, spm, as_json,
 @click.option("--reform", required=True, help=_REFORM_HELP)
 def household_impact(country, people, year, benunit, tax_unit, household, spm, as_json, reform):
     """Baseline-vs-reform impact of a reform on one household (PolicyEngine)."""
-    res = core.pe_household_impact(
-        country=country,
-        people=_json_opt(people, "people"),
-        reform=_json_opt(reform, "reform"),
-        year=year,
-        benunit=_json_opt(benunit, "benunit"),
-        tax_unit=_json_opt(tax_unit, "tax-unit"),
-        household=_json_opt(household, "household"),
-        spm=_json_opt(spm, "spm"),
-    )
+    try:
+        res = core.pe_household_impact(
+            country=country,
+            people=_json_opt(people, "people"),
+            reform=_json_opt(reform, "reform"),
+            year=year,
+            benunit=_json_opt(benunit, "benunit"),
+            tax_unit=_json_opt(tax_unit, "tax-unit"),
+            household=_json_opt(household, "household"),
+            spm=_json_opt(spm, "spm"),
+        )
+    except NumberInputError as e:
+        raise click.ClickException(str(e)) from e
     if as_json:
         _emit_json(res)
         return
