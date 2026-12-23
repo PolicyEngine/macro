@@ -64,6 +64,9 @@ JOB_TOOLS: tuple[str, ...] = (
     "svar_forecast",
 )
 
+# The arguments of those calls that are a calendar year.
+YEAR_ARGUMENTS: tuple[str, ...] = ("year", "start_year")
+
 # How long a get_job_result call blocks.
 #
 # The hard ceiling is 150s, but staying under it is not sufficient: measured
@@ -118,9 +121,23 @@ def run(tool: str, arguments: dict | None) -> dict:
     return resolve(tool)(**(arguments or {}))
 
 
+def _check_years(arguments: dict) -> None:
+    """Refuse a year argument that isn't a year, naming it."""
+    for name in YEAR_ARGUMENTS:
+        if name not in arguments:
+            continue
+        try:
+            int(arguments[name])
+        except (TypeError, ValueError, OverflowError) as e:
+            raise ValueError(
+                f"{name} must be a year, e.g. 2026, got {arguments[name]!r}"
+            ) from e
+
+
 def start(tool: str, arguments: dict | None = None) -> dict:
     """Queue an adapter call and return a handle without waiting for it."""
     resolve(tool)  # validate before spawning, so a typo fails in milliseconds
+    _check_years(arguments or {})
     if not backend_available():
         raise NoBackend(_NO_BACKEND_MESSAGE.format(tools=", ".join(JOB_TOOLS)))
     job_id = _spawn(tool, arguments or {})

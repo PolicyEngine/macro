@@ -91,6 +91,24 @@ def test_a_bad_tool_name_fails_before_anything_is_spawned():
     assert spawned == [], "a rejected tool still reached the backend"
 
 
+@pytest.mark.parametrize("name", ["year", "start_year"])
+@pytest.mark.parametrize("text", ["abc", "12 apples", "1,200", "nan", ""])
+def test_a_year_that_is_not_one_fails_before_anything_is_spawned(name, text):
+    spawned = []
+    jobs.set_backend(lambda t, a: spawned.append((t, a)) or "fc-1", lambda j, w: (True, {}))
+    with pytest.raises(ValueError, match=f"^{name} must be a year"):
+        jobs.start("score_reform", {name: text})
+    assert spawned == []
+
+
+@pytest.mark.parametrize("year", [2026, "2026"])
+def test_a_year_is_passed_on_as_it_was_sent(year):
+    spawned = []
+    jobs.set_backend(lambda t, a: spawned.append(a) or "fc-1", lambda j, w: (True, {}))
+    jobs.start("score_reform", {"start_year": year})
+    assert spawned == [{"start_year": year}]
+
+
 def test_start_returns_a_handle_that_says_how_to_collect_it():
     calls = []
     jobs.set_backend(lambda t, a: calls.append((t, a)) or "fc-abc", lambda j, w: (True, {}))

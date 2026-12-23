@@ -10,6 +10,11 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### Check input types in household calculations
+
+- Number inputs in `calculate_household` and `household_reform_impact` are checked for type: number text is read as the number, and other text is an error that says where it is.
+- A reform value must be finite, and `start_job` refuses a year that isn't one.
+
 ### Re-pin OBR, BoE SVAR, FRB/US and US HANK to their 14 Dec mains
 
 - **Pins.** OBR `0e44ec87` → `05f34fb2` (obr-macroeconomic-model #86, #87, #89, #90, #91, #94, #95), BoE SVAR `17f5d824` → `bd77c881` (boe-var-model #36–#40, #42, #44), FRB/US `162cfe6a` → `9d9cb08f` (us-frb-model #28, #30, #31), US HANK `58353e5f` → `30db9a41` (us-hank-model #21, #22). In `integration/pyproject.toml` and `integration/modal_app.py`; `forecasts/nowcast.py` and the nowcast workflow read `BOE_REVISION` from there. After a redeploy the hosted tools run these pins. DEFINE-UK is not pinned here and is unchanged.

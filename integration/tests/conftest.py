@@ -7,9 +7,22 @@ Mirrors the OBR emulator repo's tests/conftest.py.
 
 The live-deployment tests in test_remote_mcp.py are gated separately by the
 POLICYENGINE_MACRO_REMOTE_TESTS environment variable.
+
+Tests that read a household with a country model's own variable types ask for
+the `us_system` or `uk_system` fixture. They are skipped where that model is
+not installed, unless POLICYENGINE_MACRO_REQUIRE_PE=1, which makes a missing
+model a failure.
 """
 
+import importlib.util
+import os
+
 import pytest
+
+COUNTRY_MODELS = {
+    "us_system": "policyengine_us",
+    "uk_system": "policyengine_uk",
+}
 
 
 def pytest_addoption(parser):
@@ -22,6 +35,14 @@ def pytest_addoption(parser):
 
 
 def pytest_collection_modifyitems(config, items):
+    if os.environ.get("POLICYENGINE_MACRO_REQUIRE_PE") != "1":
+        for fixture, model in COUNTRY_MODELS.items():
+            if importlib.util.find_spec(model) is not None:
+                continue
+            missing = pytest.mark.skip(reason=f"{model} is not installed")
+            for item in items:
+                if fixture in getattr(item, "fixturenames", ()):
+                    item.add_marker(missing)
     if config.getoption("--runslow"):
         return
     skip = pytest.mark.skip(reason="slow test; use --runslow")

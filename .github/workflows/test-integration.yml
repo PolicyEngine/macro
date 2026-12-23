@@ -68,3 +68,26 @@ jobs:
         # (live-deployment) tests are skipped because POLICYENGINE_MACRO_REMOTE_TESTS is
         # unset. Keeps the check fast and green without Modal auth.
         run: pytest tests -q
+
+  # The household tools read their number inputs by the variable types of the
+  # UK and US models, so these tests need both models. The job above skips
+  # them; here a missing model is a failure.
+  household-inputs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: integration
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v8.3.2
+      # The [models] extra names the versions the hosted server installs.
+      - name: Install with full models
+        run: uv pip install --system -e ".[models]" pytest
+      - name: Household number inputs
+        run: pytest tests/test_number_inputs.py tests/test_household_number_inputs.py -q
+        env:
+          POLICYENGINE_MACRO_REQUIRE_PE: "1"

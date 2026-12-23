@@ -7,6 +7,8 @@ input fails fast with an actionable ValueError instead of a raw pydantic or
 strptime dump.
 """
 
+import math
+
 import pytest
 
 from policyengine_macro import core
@@ -113,6 +115,16 @@ def test_non_numeric_dated_value_rejected():
     with pytest.raises(ValueError) as exc:
         core.validate_reform({RATE: {"2026-01-01": "twenty-one percent"}})
     assert "must be a number" in str(exc.value)
+
+
+@pytest.mark.parametrize("number", [math.nan, math.inf, -math.inf])
+def test_value_that_is_not_finite_rejected(number):
+    with pytest.raises(ValueError) as exc:
+        core.validate_reform({RATE: number})
+    assert f"reform['{RATE}'] must be a number" in str(exc.value)
+    with pytest.raises(ValueError) as exc:
+        core.validate_reform({RATE: {"2026-01-01": number}})
+    assert f"reform['{RATE}']['2026-01-01'] must be a number" in str(exc.value)
 
 
 def test_empty_dated_spec_rejected():

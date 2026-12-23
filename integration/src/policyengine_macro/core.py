@@ -18,6 +18,7 @@ import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator
 
 from policyengine_macro.capabilities import MODELS
+from policyengine_macro.number_inputs import read_number_inputs
 
 # Fallback checkout of boe-var-model for svar_summary when the boe_var
 # package is not installed; unset means no fallback.
@@ -2282,6 +2283,13 @@ _REFORM_SHAPES_HELP = (
 )
 
 
+def _is_parameter_number(value) -> bool:
+    """Whether value is a number or true/false; NaN and infinity are not."""
+    return isinstance(value, int) or (
+        isinstance(value, float) and math.isfinite(value)
+    )
+
+
 def validate_reform(reform, *, argument: str = "reform") -> dict:
     """Validate a reform dict and return it normalised to {path: {date: value}}.
 
@@ -2308,7 +2316,7 @@ def validate_reform(reform, *, argument: str = "reform") -> dict:
                 f"{path!r}.\n" + _REFORM_SHAPES_HELP
             )
         if not isinstance(spec, dict):
-            if isinstance(spec, (int, float, bool)):
+            if _is_parameter_number(spec):
                 # Left as a scalar: PolicyEngine applies it from
                 # {year}-01-01, which is the documented behaviour.
                 normalised[path] = spec
@@ -2348,7 +2356,7 @@ def validate_reform(reform, *, argument: str = "reform") -> dict:
                     "Effective dates must be YYYY-MM-DD.\n"
                     + _REFORM_SHAPES_HELP
                 )
-            if not isinstance(value, (int, float, bool)):
+            if not _is_parameter_number(value):
                 raise ValueError(
                     f"{argument}['{path}']['{key}'] must be a number, got "
                     f"{type(value).__name__} ({value!r}).\n"
@@ -2574,6 +2582,44 @@ def _validate_household_inputs(country, people, household, spm):
     return country, people, household, spm
 
 
+def _household_system(country):
+    """The tax-benefit system a household run uses: the country model's own,
+    since policyengine.py's calculate_household gives its simulation none."""
+    if country == "uk":
+        from policyengine_uk.system import system
+
+        return system
+    from policyengine_us import Simulation
+
+    return Simulation.default_tax_benefit_system_instance
+
+
+def _read_household_numbers(country, people, **groups):
+    """Return people, then each group, with their number inputs as numbers.
+
+    A name the model doesn't have stays as given: policyengine.py ignores
+    ``id`` and refuses any other, suggesting the nearest name it knows.
+    """
+    system = _household_system(country)
+
+    def known(record):
+        return {k: v for k, v in record.items() if k in system.variables}
+
+    given = {name: group for name, group in groups.items()
+             if isinstance(group, dict)}
+    read = read_number_inputs(
+        {
+            "people": {i: known(person) for i, person in enumerate(people)},
+            **{name: known(group) for name, group in given.items()},
+        },
+        system,
+    )
+    for name, group in given.items():
+        groups[name] = {**group, **read[name]}
+    people = [{**person, **read["people"][i]} for i, person in enumerate(people)]
+    return people, *groups.values()
+
+
 def _pe_run(country, people, year, reform, benunit, tax_unit, household, spm=None):
     country, people, household, spm = _validate_household_inputs(
         country, people, household, spm
@@ -2582,11 +2628,17 @@ def _pe_run(country, people, year, reform, benunit, tax_unit, household, spm=Non
         reform = validate_reform(reform)
     pe = _import_pe()
     if country == "uk":
+        people, benunit, household = _read_household_numbers(
+            country, people, benunit=benunit, household=household
+        )
         return pe.uk.calculate_household(
             people=people, benunit=benunit, household=household,
             year=int(year), reform=reform,
         )
     if country == "us":
+        people, tax_unit, household = _read_household_numbers(
+            country, people, tax_unit=tax_unit, household=household
+        )
         return pe.us.calculate_household(
             people=people, tax_unit=tax_unit, household=household,
             year=int(year), reform=reform, spm=spm,
