@@ -1,25 +1,32 @@
-"""Tie the BoE SVAR paper's headline numbers to committed files.
+"""Tie the BoE SVAR paper's numbers to the files of the run it reports.
 
-Offline, standard library only. The production run's variance shares and
-bands are checked against the copies this repository holds
-(``evaluation/sources/boe-svar.json`` and ``comparison_numbers.json``). The
-68 per cent bands, the domestic shares, the accepted draws and the effective
-sample size are only in the model repository's ``results/summary.md``, which
-CI does not have, so they are not checked here.
+Offline, standard library only. The paper is checked against its own frozen
+files (``papers/boe-svar/frozen/`` and ``figures/``), which record the model
+commit they were run at. The site's figures follow the pin instead
+(``tests/test_svar_numbers.py``). When the two commits differ, the paper's page
+and every link to the paper from ``/svar`` must say so.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import re
+import sys
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import svar_numbers  # noqa: E402
+from model_hero import model_pins  # noqa: E402
+
 PAPER = ROOT / "papers" / "boe-svar"
 FIGURES = PAPER / "figures"
+FROZEN = PAPER / "frozen"
+RUN = json.loads((FROZEN / "RUN.json").read_text(encoding="utf-8"))
 QUARTERS = ["2024Q3", "2024Q4", "2025Q1", "2025Q2", "2025Q3", "2025Q4", "2026Q1"]
 
 
@@ -56,7 +63,7 @@ def test_global_shares_match_the_production_run():
     checks = {
         c["id"]: c["value"]
         for c in json.loads(
-            (ROOT / "evaluation/sources/boe-svar.json").read_text(encoding="utf-8")
+            (FROZEN / "evaluation.json").read_text(encoding="utf-8")
         )["checks"]
     }
     gdp, cpi = shares["gdp"], shares["cpi"]
@@ -145,3 +152,94 @@ def test_band_coverage_matches_the_coverage_evaluation():
         in VALIDATION
     )
     assert f"re-estimated at {coverage['origins']} historical" in VALIDATION
+
+
+def test_the_frozen_files_are_the_ones_of_the_recorded_run():
+    assert re.fullmatch(r"[0-9a-f]{40}", RUN["commit"])
+    recorded = dict(RUN["copied_from_results_at_that_commit"])
+    recorded |= {name: entry["sha256"] for name, entry in RUN["run_for_the_paper"].items()}
+    for name, digest in recorded.items():
+        assert hashlib.sha256((PAPER / name).read_bytes()).hexdigest() == digest, name
+    held = {f"frozen/{p.name}" for p in FROZEN.iterdir()} - {"frozen/RUN.json"}
+    assert held <= set(recorded), "a frozen file has no recorded hash"
+    assert f"revision \\texttt{{{RUN['commit'][:7]}}}" in ABSTRACT
+
+
+def test_draws_bands_and_domestic_shares_match_the_frozen_summary():
+    run = svar_numbers.summary(FROZEN)
+    implementation = tex("sections/implementation.tex")
+    assert f"of which \\textbf{{{run['accepted']}}} survive" in implementation
+    assert f"(a {run['rate']} per cent acceptance rate)" in implementation
+    assert f"effective sample size is \\textbf{{{run['ess']}}}" in implementation
+    for text in (COMPARISON, VALIDATION):
+        assert f"{run['accepted']} accepted, importance-weighted" in text
+    (_, gdp_lo, gdp_hi), (_, cpi_lo, cpi_hi) = run["gdp_global"], run["cpi_global"]
+    assert f"run from {gdp_lo} to {gdp_hi} and from {cpi_lo} to {cpi_hi} per cent" in ABSTRACT
+    for text in (COMPARISON, VALIDATION):
+        assert f"$[{gdp_lo}, {gdp_hi}]$ for GDP and $[{cpi_lo}, {cpi_hi}]$ for CPI" in text
+    gdp, (cpi, lo, hi) = run["gdp_domestic"][0], run["cpi_domestic"]
+    assert f"it is {gdp} per cent for UK GDP but {cpi} per cent for UK CPI" in VALIDATION
+    assert f"$[{lo}, {hi}]$" in VALIDATION and f"$[{lo}, {hi}]$" in COMPARISON
+    assert f"{gdp}\\% / {cpi}\\% & $-{40 - float(gdp):.1f}$ / $-{40 - float(cpi):.1f}$" in COMPARISON
+    assert f"domestic shocks explain {cpi} per cent of UK CPI variance" in ABSTRACT
+    assert f"UK CPI variance is {cpi} per cent" in LIMITATIONS
+    identified = [100 - float(run[f"{v}_unidentified"][0]) for v in ("gdp", "cpi")]
+    assert f"{identified[0]:.0f}\\% / {identified[1]:.0f}\\%" in COMPARISON
+    policy = run["gdp"]["UK mon. pol."]
+    assert f"UK monetary policy {policy} per cent of UK GDP variance" in ABSTRACT
+    assert f"UK monetary policy explains {policy} per cent of UK GDP" in VALIDATION
+    assert f"({policy} per cent of GDP variance" in LIMITATIONS
+    assert f"UK supply ({run['cpi']['UK supply']}\\% vs {run['cpi']['UK mon. pol.']}\\%)" in COMPARISON
+
+
+def test_impulse_responses_match_the_frozen_run():
+    irf = json.loads((FROZEN / "irf_reference.json").read_text(encoding="utf-8"))["irf"]
+    oil = irf["world_supply"]["oil_price"]["median"][0]
+    for text in (ABSTRACT, VALIDATION, COMPARISON):
+        assert f"{oil:+.2f}" in text
+    assert f"${irf['world_supply']['uk_gdp']['median'][20]:.2f}$" in COMPARISON
+    assert f"UK CPI is {-irf['uk_monpol']['cpisa']['median'][20]:.2f} per cent lower here" in COMPARISON
+    paper = (FROZEN / "irf_vs_paper.md").read_text(encoding="utf-8")
+    in68, in90 = re.search(r"68% set at (\d+)% of points and inside the 90% set at (\d+)%", paper).groups()
+    sign = re.search(r"the same sign at (\d+)%", paper).group(1)
+    assert f"68 per cent band at {in68} per cent of points" in COMPARISON
+    assert f"90 per cent band at {in90} per cent" in COMPARISON
+    assert f"share a sign at {sign} per cent" in COMPARISON
+    ratio = re.search(r"divided by the paper's has a median of ([\d.]+)\.", paper).group(1)
+    assert f"this replication to the paper is {ratio}." in COMPARISON
+
+
+def test_seed_averages_match_the_frozen_runs():
+    seeds = json.loads((FROZEN / "global_share_seeds.json").read_text(encoding="utf-8"))
+    shares = seeds["runs"]["pull_request"]["shares"]
+    gdp, cpi = (100 * shares[v]["mean"]["average"] for v in ("uk_gdp", "uk_cpi"))
+    assert f"it gives {gdp:.1f} per cent for UK GDP and {cpi:.1f} per cent for UK CPI" in VALIDATION
+    assert f"it gives {100 * shares['uk_cpi']['medians']['average']:.1f} per cent and is outside" in VALIDATION
+    many = {row["name"]: row["new"] for row in json.loads(
+        (FROZEN / "data_vintage_comparison.json").read_text(encoding="utf-8"))["rows"]}
+    assert f"{many['UK GDP: global']:.1f} per cent for GDP and {many['UK CPI: global']:.1f} for CPI" in COMPARISON
+
+
+NOTE = "Written before the prior was corrected on 25 December 2026"
+
+
+def unmarked_links(html: str) -> list[str]:
+    """Paragraphs, list items and cells that link the paper without the note."""
+    blocks = re.findall(r"<(?:p|li|td|a class=\"pp-row\")\b(?:(?!</(?:p|li|td)>).)*?href=\"/papers/boe-svar[/\"]"
+                        r".*?</(?:p|li|td)>", html, re.S)
+    return [block for block in blocks if NOTE.lower() not in block.lower()]
+
+
+@pytest.mark.skipif(model_pins()["svar"][1] == RUN["commit"], reason="the paper and the site use one commit")
+def test_a_paper_older_than_the_pin_says_so_wherever_it_is_linked():
+    page = (PAPER / "index.html").read_text(encoding="utf-8")
+    assert NOTE in page and "<strong>" + NOTE in page
+    assert RUN["commit"][:7] in page
+    for rel in ("index", "methodology/index", "validation/index", "code/index"):
+        path = ROOT / "svar" / f"{rel}.html"
+        assert not unmarked_links(path.read_text(encoding="utf-8")), path
+
+
+def test_the_link_check_finds_a_link_without_the_note():
+    assert unmarked_links('<p>See the <a href="/papers/boe-svar">paper</a>.</p>')
+    assert not unmarked_links(f'<p>See the <a href="/papers/boe-svar">paper</a>. {NOTE}.</p>')

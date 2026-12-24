@@ -49,9 +49,9 @@ def pct(share: float, digits: int = 0) -> str:
     return f"{100 * share:.{digits}f}"
 
 
-def summary() -> dict:
+def summary(folder: Path = SOURCES) -> dict:
     """The variance shares and the run's draws, from the model's summary.md."""
-    text = (SOURCES / "summary.md").read_text()
+    text = (folder / "summary.md").read_text()
     out: dict = {}
     draws = re.search(r"Posterior draws: (\d+); accepted identified draws: (\d+) "
                       r"\(acceptance rate ([\d.]+)%\).*?seed: (\d+)", text)
