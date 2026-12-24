@@ -25,6 +25,12 @@ calculation (policyengine tax_benefit_models/uk/model.py). The modifier
 uses ``Simulation.set_input`` (policyengine_core) on the populated
 employment-income input holder.
 
+The US engine has no such hook: ``PolicyEngineUSLatest.run`` reads only
+parameter values from a Dynamic and drops a ``simulation_modifier`` without
+an error (policyengine 6.11.1). For the US, core.py scales the same input
+column in a copy of the dataset instead, and both countries check after the
+run that employment income moved by the factor.
+
 WHY NOT A PARAMETER OVERLAY ON THE UPRATING INDICES (empirical finding,
 2026-07-20): an earlier version of this module overrode the derived index
 ``gov.economic_assumptions.indices.obr.average_earnings`` in the reform
@@ -66,6 +72,7 @@ INCOME_CONCEPTS = ("wage", "wage_bill")
 # Same plausibility gate for every constructor: a factor outside this band
 # is a degenerate solve or a mis-sized shock, not an overlay to apply.
 _FACTOR_BOUNDS = (0.5, 2.0)
+_MAX_TAX_CHANGE_PP = 30.0
 
 
 def _check_factor(label: str, factor: float, source: str) -> None:
@@ -119,6 +126,9 @@ class EconomicAssumptions(BaseModel):
     labour_supply_factor: float   # L_reform / L_baseline
     interest_rate_baseline: float
     interest_rate_reform: float
+    # Change in a flat tax on wages that comes with the shock, in pp (HANK's
+    # budget-balancing labour tax). None when the source has no such tax.
+    labour_tax_rate_change_pp: float | None = None
     notes: list[str] = []
     # Constructor-specific caveats. When set, caveat_strings() returns these
     # verbatim; when empty (the OG constructor), the v1 OG-specific caveats
@@ -331,6 +341,11 @@ class EconomicAssumptions(BaseModel):
         (w + N) [income_concept="wage_bill"] over the four quarters of
         ``year``, / 100 — a transition-quarter average around the steady
         state, not a steady-state shift.
+
+        labour_tax_rate_change_pp = annual mean of the model's ``tax`` path,
+        the flat labour tax that balances its government budget. The caller
+        applies it on top of the earnings factor. None when the payload has
+        no complete ``tax`` path (one_asset).
         """
         _check_income_concept(income_concept)
         year, start_year = int(year), int(start_year)
@@ -385,8 +400,7 @@ class EconomicAssumptions(BaseModel):
             f"{offset}-{offset + 3}, shock start mapped to "
             f"{start_year}Q1), not a steady-state shift",
             "pre-tax scaling: the factor moves gross employment income; "
-            "PolicyEngine applies statutory taxes and benefits to the "
-            "scaled inputs",
+            "PolicyEngine applies taxes and benefits to the scaled inputs",
             "country pair: US HANK (stylized calibrated model) feeding the "
             "PolicyEngine US population microsimulation",
         ]
@@ -413,31 +427,50 @@ class EconomicAssumptions(BaseModel):
                 "against a 0.0 baseline convention"
             )
         notes.append(rate_note)
-        # The financing leg the overlay leaves out (macro #214). The DAG
-        # holds bond supply fixed and balances the government budget every
-        # period with the labour tax rate, so the model's households see a
-        # tax change alongside the pre-tax wage and labor paths. The overlay
-        # applies only the pre-tax paths; say so, and report the size.
-        financing_caveat = (
-            "HANK's labour-tax financing is not applied: in the model the "
-            "labour tax rate moves every period to balance the government "
-            "budget, so households' post-tax labour income changes by a "
-            "different amount from the pre-tax earnings factor used here"
-        )
-        if "tax" in rows[0]:
+        # The financing leg (macro #214). The DAG holds bond supply fixed and
+        # balances the government budget every period with a flat labour tax,
+        # so the model's households pay a different tax rate alongside the
+        # pre-tax wage and labor paths. Carry the rate change next to the
+        # pre-tax factor rather than folding it into the factor: the microsim
+        # would tax a post-tax factor a second time, and would book a tax rise
+        # as lost revenue.
+        tax_pp = None
+        if all(r.get("tax") is not None for r in window):
             tax_pp = _annual_mean("tax")
+            if not abs(tax_pp) <= _MAX_TAX_CHANGE_PP:  # NaN-safe
+                raise ValueError(
+                    f"implausible labour tax change {tax_pp!r}pp (more than "
+                    f"{_MAX_TAX_CHANGE_PP}pp either way) from {src} — inspect "
+                    "the model run rather than applying it as an overlay"
+                )
             notes.append(
-                f"labour tax rate: the model moves it {tax_pp:+.3f}pp on "
-                f"average over {year} to balance the government budget; "
-                "reported, not applied (PolicyEngine's statutory taxes are "
-                "the same on both sides)"
+                f"labour-tax financing applied: the model moves its flat "
+                f"labour tax rate {tax_pp:+.3f}pp on average over {year} to "
+                "balance the government budget, and the same change is added "
+                "to the tax rate on all wages in the microsim"
             )
-            financing_caveat += (
-                f" (the model's rate is {tax_pp:+.3f}pp from steady state "
-                f"on average over {year}). Where the tax rate and pre-tax "
-                "earnings move in the same direction they work against "
-                "each other, and the net effect on workers' income can "
-                "have the opposite sign from the one reported"
+            if all(r.get("labour_income_post_tax") is not None
+                   for r in window):
+                notes.append(
+                    "the model's own post-tax labour income moves "
+                    f"{_annual_mean('labour_income_post_tax'):+.3f}% on "
+                    f"average over {year} (wage and labor together, at its "
+                    "35.6% steady-state tax rate)"
+                )
+            financing_caveat = (
+                "labour-tax financing is mapped as a flat change in the "
+                "employee tax rate on all wages, uncapped, like the model's "
+                "tax. It is the model's balancing item, not an enacted or "
+                "proposed US tax change, and self-employment income does not "
+                "pay it here. Another financing choice would give a "
+                "different incidence"
+            )
+        else:
+            financing_caveat = (
+                "labour-tax financing is not applied: the hank_shock payload "
+                "has no complete 'tax' path (the one_asset variant returns "
+                "none), so only pre-tax earnings move and households' "
+                "post-tax income changes by a different amount in the model"
             )
         caveats = [
             financing_caveat,
@@ -462,6 +495,7 @@ class EconomicAssumptions(BaseModel):
             labour_supply_factor=labour_supply_factor,
             interest_rate_baseline=0.0,
             interest_rate_reform=rate_ref,
+            labour_tax_rate_change_pp=tax_pp,
             notes=notes,
             caveats=caveats,
         )
@@ -624,6 +658,9 @@ class EconomicAssumptions(BaseModel):
                 "return a silently static result as a dynamic one."
             )
 
+        # The US engine has no modifier hook; core reads the factor from here
+        # and scales the US input data instead.
+        modifier.earnings_factor = factor
         return modifier
 
     def assumption_strings(self) -> list[str]:

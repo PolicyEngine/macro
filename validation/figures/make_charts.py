@@ -119,6 +119,10 @@ def load_svar_fan():
     Medians and bands: papers/boe-svar/figures/figure_numbers.json (forecast_table,
     entries [median, lo68, hi68, lo90, hi90]). Outturns: the committed arrays in
     papers/boe-svar/figures/make_figures.py.
+
+    The committed forecast paths are 100 x log differences; the outturns are
+    simple four-quarter rates, as ONS publishes them. The paths are converted
+    here, exactly, so the two are on one basis (#208).
     """
     d = json.loads((ROOT / "papers" / "boe-svar" / "figures" / "figure_numbers.json").read_text())
     ft = d["forecast_table"]
@@ -128,9 +132,10 @@ def load_svar_fan():
     for var in ("gdp", "cpi"):
         m = re.search(rf"outturn_{var}\s*=\s*\[([^\]]+)\]", src)
         outturns[var] = [float(v) for v in m.group(1).split(",")]
-    series = {var: {"median": [ft[q][var][0] for q in quarters],
-                    "lo68": [ft[q][var][1] for q in quarters],
-                    "hi68": [ft[q][var][2] for q in quarters]}
+    def path(var, i):
+        return [100 * math.expm1(ft[q][var][i] / 100) for q in quarters]
+
+    series = {var: {"median": path(var, 0), "lo68": path(var, 1), "hi68": path(var, 2)}
               for var in ("gdp", "cpi")}
     return quarters, series, outturns
 
@@ -698,7 +703,8 @@ def chart_svar_fan():
         f"restrictions; it is a different run from the FEVD comparison elsewhere on this page, "
         f"which comes from the production artifact. Medians and 68 per cent bands from "
         f"papers/boe-svar/figures/figure_numbers.json (forecast_table, entries [median, lo68, "
-        f"hi68]); ONS outturns from papers/boe-svar/figures/make_figures.py. Coordinates: GDP "
+        f"hi68]), converted from log differences to the simple yearly rates ONS publishes; "
+        f"ONS outturns from papers/boe-svar/figures/make_figures.py. Coordinates: GDP "
         f"panel maps value v to y = {base_y:g} - (v + 1) * {per_unit:g} for the -1 to 3 per cent "
         f"axis; CPI panel y = {base_y:g} - (v - 1) * {per_unit:g} for the 1 to 5 per cent axis; "
         f"quarter i of {npts} maps to x = 58 + i * {panels['gdp']['step']:.3f} (GDP) or "

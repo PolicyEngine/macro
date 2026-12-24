@@ -333,11 +333,19 @@ def _echo_incidence(res: dict, shock_line: str) -> None:
     click.echo(f"Earnings factor: {ea['earnings_factor']}   "
                f"Labour-supply factor: {ea['labour_supply_factor']}   "
                f"applied: {res['application']['applied']}\n")
+    if ea.get("labour_tax_rate_change_pp") is not None:
+        click.echo("Labour tax rate change applied: "
+                   f"{ea['labour_tax_rate_change_pp']:+.3f}pp on all wages\n")
     micro = res["microsim"]
     click.echo(micro["headline"])
     sym = "£" if micro["country"] == "uk" else "$"
     click.echo(f"Budget change: {sym}{micro['budgetary_impact_bn']}bn/year "
                f"({micro['budgetary_impact_basis']})")
+    split = micro.get("budgetary_impact_split_bn")
+    if split:
+        click.echo(f"  of which labour-tax financing: "
+                   f"{sym}{split['labour_tax_financing']}bn, automatic "
+                   f"stabilizers: {sym}{split['automatic_stabilizers']}bn")
     click.echo(f"Household net income change: "
                f"{sym}{micro['household_net_income_change_bn']}bn/year")
     click.echo(f"Winners: {micro['winners']:,}   Losers: {micro['losers']:,}\n")
@@ -449,8 +457,9 @@ def hank_shock_incidence(kind, size, year, persistence, horizon, variant,
 
     Runs hank_shock (which surfaces the pre-tax real wage w and labor N
     IRFs), turns the year's mean deviations into a pre-tax earnings factor,
-    scales the US microsim's employment-income inputs (no reform), and
-    reports the automatic-stabilizer budget change plus decile impacts.
+    scales the US microsim's employment-income inputs, adds the model's
+    budget-balancing labour tax change to the tax on wages (no reform), and
+    reports the budget change plus decile impacts.
     Stylized calibrated model; NOT a forecaster, NOT reform scoring.
     """
     hank_payload = _load_payload_file(hank_payload_path, "--hank-payload")
