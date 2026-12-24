@@ -278,6 +278,11 @@ def obr_shock(
     the shock ends, where there is no revenue to divide by.
     Identity-passthrough and overlay runs are labelled in the payload
     (mechanical_passthrough, transmission_note, price_passthrough_note).
+    Borrowing is computed by the model but not returned. For a line of
+    government spending, nominal_consistent_note says which borrowing totals
+    rise with the shock; subsidy_residual_warning, procurement_residual_warning
+    or investment_total_warning says that another line absorbed it, so
+    borrowing did not rise by the shock.
     Takes about one to two minutes (two solves); on a cold hosted server use
     start_job.
     """

@@ -10,6 +10,11 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### OBR emulator: eight more spending lines reach borrowing
+
+- **Pin.** OBR `c1841ef3` → `b21fb0f0` (obr-macroeconomic-model #101). A shock to debt interest (`DICGOP`, `DIPCOP`), subsidies (`CGSUBPR`, `LATSUB`, `LASUBP`, `LASUBPR`) or the ended EU payments (`EUVAT`, `GNP4`) now raises public sector net borrowing by the shock. Before, a subsidy residual absorbed it. The baseline and every committed result file are identical, so no published figure moves.
+- **`obr_shock`** now passes on the model's `nominal_consistent_note`, which says which borrowing totals rise with a spending shock and what does not respond. It was dropped before, for every spending line. The tool still returns GDP, consumption and investment only, not borrowing, and the note says so.
+
 ### The hosted server says which model commits it runs
 
 - **`get_model_status`** reports `installed_commit` for the OBR emulator, BoE SVAR, FRB/US and US HANK: the commit, how it was found, or "unknown". It is read from files on the server and never from the pin. It is the commit that was checked out or downloaded at install, and does not detect files edited afterwards.

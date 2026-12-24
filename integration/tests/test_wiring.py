@@ -422,7 +422,7 @@ def test_obr_shock_carries_the_lever_caveat_in_the_payload():
     "~1 by construction" reading was documented on the website -- but the
     website is exactly what an MCP caller never sees, which is the reason
     the other two levers carry caveats at all. Measured at obr 0e44ec8
-    and unchanged at c1841ef (October 2026 EFO): +1250/qtr gives GDP +1.266bn rising to +1.300bn, a multiplier of 1.01
+    and unchanged at b21fb0f (October 2026 EFO): +1250/qtr gives GDP +1.266bn rising to +1.300bn, a multiplier of 1.01
     rising to 1.04, against the OBR's published 0.45 (1.0000 and flat under
     the old published closure). That is the largest published-vs-modelled gap of any
     lever here, so it is the last one that should have shipped silent.
@@ -742,6 +742,36 @@ def test_obr_shock_forwards_the_residual_warnings_and_spending_legs(monkeypatch)
     assert "subsidy_residual_warning" not in procurement
 
 
+def test_obr_shock_forwards_the_spending_note(monkeypatch):
+    """obr #100: the note that says borrowing rises by the shock, and what does
+    not respond, travels; so does the fact that borrowing is not returned."""
+    from policyengine_macro import core
+
+    note = "The LATSUB shock is matched on PSCE. LATSUB is a sum companies do not see."
+    monkeypatch.setattr(core, "_import_obr", lambda: lambda **kw: _obr_frame(
+        {"nominal_consistent_legs": ["PSCE"], "nominal_consistent_note": note}))
+    monkeypatch.setattr(core, "_obr_window_end", lambda periods: "2025Q2")
+    out = core.obr_shock("LATSUB", 1000.0, periods=2)
+    assert out["nominal_consistent_note"] == f"{note} {core._OBR_NO_BORROWING_NOTE}"
+    assert "not borrowing" in core._OBR_NO_BORROWING_NOTE
+
+
+OBR_100_LINES = ("DICGOP", "CGSUBPR", "EUVAT", "GNP4", "LATSUB", "LASUBP",
+                 "LASUBPR", "DIPCOP")
+
+
+def test_the_pinned_obr_model_moves_current_spending_for_the_100_lines():
+    """The installed model, not a stub: each line has the PSCE leg and a note
+    of its own, and the lines left out carry a reason."""
+    reform = pytest.importorskip("obr_macro.reform_analysis")
+    for var in OBR_100_LINES:
+        assert reform.NOMINAL_SPENDING_LEGS[var] == ("PSCE",), var
+        assert reform.CASH_LINE_NOTES[var], var
+    for var in ("ECNET", "CGWS", "LAWS", "RCGIM", "RLAIM"):
+        assert var not in reform.NOMINAL_SPENDING_LEGS
+        assert reform.LINES_WITHOUT_LEG[var], var
+
+
 def test_obr_shock_without_the_new_attrs_adds_no_keys(monkeypatch):
     """Before the re-pin the model sets none of the obr #90 warnings; the
     adapter must not invent them or fail on their absence."""
@@ -751,7 +781,8 @@ def test_obr_shock_without_the_new_attrs_adds_no_keys(monkeypatch):
     monkeypatch.setattr(core, "_obr_window_end", lambda periods: "2025Q2")
     out = core.obr_shock("CGG", 1000.0, periods=2)
     for key in ("subsidy_residual_warning", "procurement_residual_warning",
-                "nominal_consistent_legs", "la_borrowing_identity",
+                "nominal_consistent_legs", "nominal_consistent_note",
+                "la_borrowing_identity",
                 "la_borrowing_note", "investment_total_warning",
                 "procurement_offset_note", "procurement_offset_m"):
         assert key not in out
