@@ -18,6 +18,7 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 ### Evaluation page
 
 - New page at `/evaluation`, in the header between Models and Use. `evaluation/build.py` works out each verdict from `evaluation/registry.json` and the copied files in `evaluation/sources/`, and stops if a file is missing or breaks the contract. `/models` and each validation tab link to it.
+- The page says where a model's passes come from, names rows that are off their benchmark even when they have no verdict, and says that the model pages grade more rows on an older scale. The two OBR multiplier labels in `registry.json` say "model's own dynamics"; no rule, role or benchmark changes.
 - On a phone the header tabs are words only, so all five fit at 375px.
 
 ### Evaluation rules

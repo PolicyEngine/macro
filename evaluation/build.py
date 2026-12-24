@@ -44,7 +44,7 @@ REPO_BLOB = "https://github.com/PolicyEngine/macro/blob/main/evaluation"
 TITLE = "Evaluation"
 DESCRIPTION = (
     "How each PolicyEngine Macro model compares with its source paper, published responses to "
-    "standard shocks and later outturns: every check, its benchmark, its rule and the verdict."
+    "standard shocks and later outturns: the checks set in the evaluation rules, in one place."
 )
 
 ROLES = ("held_out", "calibration_target", "by_construction", "regression_pin",
@@ -67,6 +67,17 @@ MODELS = {
                   "and outside paths from the model’s manual."),
 }
 NOT_COVERED = (("PolicyEngine microsimulation", "/pe/validation"), ("OG-UK", "/olg/validation"))
+
+SECTION_WORDS = {
+    "replication": "replication of the source", "shock_response": "standard shocks",
+    "forecast": "forecasts", "uncertainty": "uncertainty",
+}
+# What an interval in a model file is, where the page can name it. Coverage
+# intervals are bootstrap 95% (registry) and are named beside the verdict.
+INTERVAL_WORDS = {
+    ("boe-svar", "fevd_global_share_uk_gdp"): "90% posterior band",
+    ("boe-svar", "fevd_global_share_uk_cpi"): "90% posterior band",
+}
 
 # Why a row outside the held-out role has no verdict, in words.
 ROLE_WORDS = {
@@ -117,7 +128,7 @@ def verdict(spec: dict, check: dict) -> Verdict:
     if value is None:
         return Verdict("none", "not computed")
     if (check.get("benchmark") or {}).get("approx"):
-        return Verdict("none", "the model repository marks the benchmark as approximate")
+        return Verdict("none", "the model repository marks this comparison as approximate; its note says why")
     if kind == "range":
         ok = bench["low"] <= value <= bench["high"]
     elif kind == "point":
@@ -136,6 +147,17 @@ def verdict(spec: dict, check: dict) -> Verdict:
     else:
         raise EvaluationError(f"{spec['id']}: unknown rule {kind}")
     return Verdict("pass" if ok else "fail")
+
+
+def misses_rule(row: dict) -> bool:
+    """A held-out row with no verdict whose number would not meet the rule. The
+    page says so in words, without grading it."""
+    spec, check = row["spec"], row["check"]
+    if spec["role"] != "held_out" or row["verdict"].result != "none":
+        return False
+    bare_spec = {k: v for k, v in spec.items() if k != "no_verdict_reason"}
+    bare_check = {**check, "benchmark": {**(check.get("benchmark") or {}), "approx": False}}
+    return verdict(bare_spec, bare_check).result == "fail"
 
 
 # --- contract --------------------------------------------------------------
@@ -233,12 +255,31 @@ def _check_rule(key, rule: dict, bench: dict) -> None:
         raise EvaluationError(f"registry: {key} lacks what a {kind} rule needs")
 
 
+def read_manifest(path: Path) -> dict:
+    """The manifest's entries, or an EvaluationError that says what is wrong."""
+    if not path.exists():
+        return {}
+    try:
+        doc = json.loads(path.read_text())
+    except ValueError as err:
+        raise EvaluationError(f"{path.name} is not valid JSON: {err}") from err
+    entries = doc.get("sources") if isinstance(doc, dict) else None
+    if not isinstance(entries, dict):
+        raise EvaluationError(f"{path.name} has no \"sources\" object; run evaluation/pull_sources.py")
+    for model, entry in entries.items():
+        lacks = [k for k in ("repo", "path", "commit", "sha256")
+                 if not (isinstance(entry, dict) and isinstance(entry.get(k), str) and entry[k])]
+        if lacks:
+            raise EvaluationError(f"{path.name}: {model} lacks {', '.join(lacks)}; run evaluation/pull_sources.py")
+    return entries
+
+
 def load(sources: Path = SOURCES, registry_path: Path = REGISTRY, fixtures: bool = False) -> dict:
     """Registry, sources and verdicts, checked. Raises EvaluationError."""
     registry = loads(registry_path.read_text())
     check_registry(registry)
     manifest_path = sources / "MANIFEST.json"
-    manifest = json.loads(manifest_path.read_text())["sources"] if manifest_path.exists() else {}
+    manifest = read_manifest(manifest_path)
     order = list(dict.fromkeys(s["model_id"] for s in registry["checks"]))
     found: list[str] = [f"{m}: in the manifest, not in the registry" for m in manifest if m not in order]
     found += [f"{p.name}: not a model in the registry" for p in sorted(sources.glob("*.json"))
@@ -452,6 +493,19 @@ def tally(model: dict) -> dict:
     return counts
 
 
+def pass_sections(model: dict) -> str:
+    """Which sections a model's passes come from, so a count is not read as more than it is."""
+    counts: dict[str, int] = {}
+    for row in model["rows"]:
+        if row["verdict"].result == "pass":
+            words = SECTION_WORDS[row["spec"]["section"]]
+            counts[words] = counts.get(words, 0) + 1
+    total = sum(counts.values())
+    if len(counts) == 1:
+        return {1: "", 2: "both "}.get(total, "all ") + next(iter(counts))
+    return ", ".join(f"{n} {words}" for words, n in counts.items())
+
+
 def strip(data: dict) -> str:
     cards = []
     for model in data["models"]:
@@ -464,7 +518,8 @@ def strip(data: dict) -> str:
             f'<dl class="ev-tally"><div><dt>Passes</dt><dd>{n["pass"]}</dd></div>'
             f'<div><dt>Fails</dt><dd>{n["fail"]}</dd></div>'
             f'<div><dt>No verdict</dt><dd>{n["none"]}</dd></div></dl>'
-            f'<p class="ev-fitted">{esc(fitted)}</p></li>'
+            + (f'<p class="ev-from">Passes: {esc(pass_sections(model))}.</p>' if n["pass"] else "")
+            + f'<p class="ev-fitted">{esc(fitted)}</p></li>'
         )
     return f'<ul class="ev-strip">{"".join(cards)}</ul>'
 
@@ -479,7 +534,7 @@ def benchmark_cell(spec: dict, check: dict) -> str:
             where = link(bench["url"], where + '<span class="visually-hidden"> of ' + esc(bench["source"]) + "</span>")
         out += f'<span class="ev-sub">{esc(bench["source"])}{", " if where else ""}{where}</span>'
     if bench.get("approx"):
-        out += '<span class="ev-sub"><strong>Approximate</strong>, as marked by the model repository.</span>'
+        out += '<span class="ev-sub"><strong>Approximate comparison</strong>, as marked by the model repository.</span>'
     if bench.get("quote"):
         opened = f' Opened {esc(bench["opened"])}.' if bench.get("opened") else ""
         out += f'<details class="ev-quote"><summary>Quote<span class="visually-hidden"> from {esc(bench.get("source") or "the source")}</span></summary>“{esc(bench["quote"])}”{opened}</details>'
@@ -505,7 +560,8 @@ def value_cell(spec: dict, check: dict) -> str:
     out = f'<span class="{css}">{esc(value_words(value, unit))}</span>'
     if check.get("interval") and (spec["rule"] or {}).get("type") != "coverage":  # that one sits by the verdict
         low, high = check["interval"]
-        out += f'<span class="ev-sub">Interval {num(low)} to {with_unit(high, unit)}</span>'
+        name = INTERVAL_WORDS.get((spec["model_id"], spec["id"]), "Interval")
+        out += f'<span class="ev-sub">{name} {num(low)} to {with_unit(high, unit)}</span>'
     if is_num(value) and long_unit(unit):
         out = out.replace("</span>", f'</span><span class="ev-sub">{esc(long_unit(unit))}</span>', 1)
     return out
@@ -530,13 +586,18 @@ def table(data: dict, section: str, caption: str, judged: bool = True) -> str:
                         f'<details class="ev-quote"><summary>Note<span class="visually-hidden"> on {esc(spec["label"])}</span></summary>{esc(check["note"])}</details>')
             cells = [value_cell(spec, check), benchmark_cell(spec, check)]
             if judged:
+                # Without a verdict, no word may read as one: keep a distance, drop
+                # "Inside" and "Reached", and do not state the rule as if it were met.
+                judged_row = result.result != "none"
                 gap = gap_words(spec, check)
+                if not judged_row and gap in ("Inside", "Reached"):
+                    gap = ""
                 reason = f'<span class="cmp-why">{esc(result.reason[:1].upper() + result.reason[1:])}</span>' if result.reason else ""
                 if spec["rule"] and spec["rule"]["type"] == "coverage" and check.get("interval"):
                     low, high = check["interval"]
                     reason = f'<span class="cmp-why">95% interval {num(low)} to {num(high)}</span>' + reason
                 cells += [esc(gap) if gap else '<span class="cmp-na">n/a</span>',
-                          esc(rule_words(spec)),
+                          esc(rule_words(spec)) if judged_row else "Not applied",
                           f'<strong class="ev-verdict ev-{result.result}">{VERDICT_WORDS[result.result]}</strong>{reason}']
             else:
                 words = ROLE_WORDS.get(spec["role"], "")
@@ -548,7 +609,7 @@ def table(data: dict, section: str, caption: str, judged: bool = True) -> str:
         bodies.append("<tbody>\n" + "\n".join(out) + "\n</tbody>")
     head = "".join(f'<th scope="col">{h}</th>' for h in heads)
     return (
-        '<div class="table-scroll cmp-scroll">\n<table class="cmp-table ev-table" data-stack="no">\n'
+        f'<div class="table-scroll cmp-scroll" tabindex="0" role="region" aria-label="{esc(caption)}">\n<table class="cmp-table ev-table" data-stack="no">\n'
         f'<caption class="visually-hidden">{esc(caption)}</caption>\n<thead><tr>{head}</tr></thead>\n'
         + "\n".join(bodies) + "\n</table>\n</div>"
     )
@@ -568,17 +629,33 @@ def forecast_counts(card: dict) -> str:
     )
 
 
+def missed_words(row: dict) -> str:
+    """One plain sentence for a row that is off its benchmark and has no verdict."""
+    spec, check = row["spec"], row["check"]
+    bench, gap = benchmark_words(spec, check), gap_words(spec, check)
+    kind = "range of " if spec["rule"]["type"] == "range" else ""
+    reason = row["verdict"].reason
+    return (f"{spec['label']}: the model gives {value_words(check['value'], check.get('unit') or '')} "
+            f"against a published {kind}{bench}{f', {gap} it' if kind else f', a gap of {gap}'}. No verdict: {reason[:1].lower() + reason[1:]}.")
+
+
 def falls_short(data: dict) -> str:
     out = []
     for model in data["models"]:
         name, href, _ = MODELS[model["id"]]
         failed = [r for r in model["rows"] if r["verdict"].result == "fail"]
+        missed = [r for r in model["rows"] if misses_rule(r)]
         open_rows = [r for r in model["rows"]
-                     if r["spec"]["role"] == "held_out" and r["verdict"].result == "none"]
-        body = (f'<ul>{"".join(f"<li>{esc(shortfall(r))}</li>" for r in failed)}</ul>' if failed else
-                "<p>No held-out check here failed. That covers these checks only.</p>")
+                     if r["spec"]["role"] == "held_out" and r["verdict"].result == "none" and r not in missed]
+        body = f'<ul>{"".join(f"<li>{esc(shortfall(r))}</li>" for r in failed)}</ul>' if failed else ""
+        if missed:
+            body += (f'<p>Away from the published figures, with no verdict. '
+                     f'{link(href + "/validation", f"The {esc(name)} validation tab")} has more on these.</p>'
+                     f'<ul>{"".join(f"<li>{esc(missed_words(r))}</li>" for r in missed)}</ul>')
+        if not body:
+            body = "<p>Nothing to list from these checks. They do not cover everything the model does.</p>"
         if open_rows:
-            body += "<p>No verdict:</p><ul>" + "".join(
+            body += "<p>Other rows with no verdict:</p><ul>" + "".join(
                 f'<li>{esc(r["spec"]["label"])}: {esc(r["verdict"].reason[:1].upper() + r["verdict"].reason[1:])}.</li>'
                 for r in open_rows) + "</ul>"
         out.append(f'<div class="ev-short"><h3>{esc(name)}</h3>{body}'
@@ -615,7 +692,9 @@ def body(data: dict, card: dict) -> str:
               if data["fixtures"] else "")
     rules = (f'<p class="callout callout-neutral" id="rules"><strong>The rules came after most of the results.</strong> '
              f'They were set on {set_on}, with most values already known, so they are not pre-registered. '
-             f'{link(REPO_BLOB + "/README.md", "Read the rules")}. There is no overall score.</p>\n')
+             f'{link(REPO_BLOB + "/README.md", "Read the rules")}. There is no overall score.</p>\n'
+             '<p class="cmp-note" id="older-scale">The model pages grade more rows, on an older scale. '
+             'Where the two differ, the row’s note here says why.</p>\n')
     calibration = site_nav.expander(
         "list", "Calibrated or true by construction", "These rows are shown for completeness and get no verdict",
         table(data, "calibration", "Checks the models were fitted to or that hold by construction", judged=False))
@@ -624,7 +703,8 @@ def body(data: dict, card: dict) -> str:
                 "Checks not used to build or tune the model. Models are in site order, not ranked.",
                 banner + rules + strip(data) + f'<p class="cmp-note">Not covered here: {others}. The rules set no checks for them yet.</p>'),
         section("replication", "book", "Replication of the source",
-                "Does the model reproduce the paper or program it comes from?",
+                "Does the model reproduce the paper or program it comes from? A pass here shows the source was "
+                "reproduced. It is not evidence that the model fits the data.",
                 table(data, "replication", "Replication checks, by model")),
         section("shocks", "scale", "Response to standard shocks",
                 "Each response against a published benchmark for the same kind of shock.",
@@ -637,13 +717,13 @@ def body(data: dict, card: dict) -> str:
                 + table(data, "uncertainty", "Uncertainty checks, by model")),
         section("calibration", "target", "Not evidence of accuracy",
                 "A model should match what it was fitted to.", calibration),
-        section("short", "alert", "Where each model falls short", "Written from the failed rows above.", falls_short(data)),
+        section("short", "alert", "Where each model falls short", "Written from the rows above that failed, or that have no verdict.", falls_short(data)),
     ))
     return f"""<main id="top">
   <section class="hero model-hero">
     <div class="hero-inner">
       <h1 class="reveal page-title" style="--d:1">{TITLE}</h1>
-      <p class="lede reveal" style="--d:2">Every check on the macro models in one place: the model’s value, the benchmark, the rule and the verdict.</p>
+      <p class="lede reveal" style="--d:2">The checks set in the evaluation rules, in one place: the model’s value, the benchmark, the rule and the verdict.</p>
     </div>
   </section>
   <div class="with-rail">

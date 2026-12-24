@@ -89,6 +89,7 @@ def test_range_includes_its_ends(value, low, high, want):
     (ABS, 0.45, 0.4, "pass"), (ABS, 0.35, 0.4, "pass"), (ABS, 0.4501, 0.4, "fail"),
     (ABS, -0.01, 0.02, "fail"),  # close, but the signs disagree
     (ABS, 0.0, 0.02, "pass"),  # zero has no sign to disagree with
+    (REL, 0.2758, 0.2189, "fail"), (REL, 393.18, 407.32, "pass"),  # FRB/US unemployment, DEFINE 2025 emissions
 ])
 def test_point(rule, value, target, want):
     assert judge(rule, value, {"value": target}).result == want
@@ -245,6 +246,73 @@ def test_each_failed_row_has_a_sentence(data, built):
     assert part.count("<li>") == len(failed) + sum(r["verdict"].result == "none" for r in held)
     for row in failed:
         assert build.esc(build.shortfall(row)) in part
+
+
+def _real_row(model_id: str, cid: str, value, unit: str = "", approx: bool = False) -> dict:
+    registry = build.loads((HERE / "registry.json").read_text())
+    spec = next(c for c in registry["checks"] if (c["model_id"], c["id"]) == (model_id, cid))
+    check = build.loads(json.dumps({"value": value, "unit": unit, "benchmark": {"approx": approx}}))
+    return {"spec": spec, "check": check, "verdict": build.verdict(spec, check)}
+
+
+def test_a_row_off_its_benchmark_without_a_verdict_is_still_named():
+    row = _real_row("us-hank", "mpc_500_quarterly", 0.104)
+    assert row["verdict"].result == "none" and build.misses_rule(row)
+    model = {"id": "us-hank", "rows": [row]}
+    text = build.falls_short({"models": [model]})
+    assert "0.104" in text and "0.046 below" in text and "0.15 to 0.25" in text
+    assert "No verdict:" in text and 'href="/us-hank/validation"' in text
+    assert "failed" not in text.lower()
+    near = _real_row("us-hank", "impact_consumption_paper", 0.8643)
+    assert near["verdict"].result == "none" and not build.misses_rule(near)
+
+
+def test_a_row_without_a_verdict_does_not_read_as_a_pass(data, built):
+    seen = 0
+    for model in data["models"]:
+        for row in model["rows"]:
+            if row["spec"]["role"] != "held_out" or row["verdict"].result != "none":
+                continue
+            seen += 1
+            part = built.split(f'id="{model["id"]}-{row["spec"]["id"]}"')[1].split("</tr>")[0]
+            for cell in ("Gap", "Rule"):
+                words = part.split(f'data-label="{cell}"')[1].split("</td>")[0]
+                assert not re.search("Inside|Reached|Within", words), (row["spec"]["id"], cell)
+    assert seen
+
+
+def test_strip_says_which_section_the_passes_come_from():
+    rows = [{"spec": {"section": s}, "verdict": build.Verdict("pass")} for s in ("replication", "replication")]
+    assert build.pass_sections({"rows": rows}) == "both replication of the source"
+    rows.append({"spec": {"section": "uncertainty"}, "verdict": build.Verdict("pass")})
+    assert build.pass_sections({"rows": rows}) == "2 replication of the source, 1 uncertainty"
+    rows.append({"spec": {"section": "uncertainty"}, "verdict": build.Verdict("fail")})
+    assert build.pass_sections({"rows": rows}) == "2 replication of the source, 1 uncertainty"
+
+
+def test_variance_share_intervals_are_named_as_posterior_bands(data, built):
+    specs = {(r["spec"]["model_id"], r["spec"]["id"]) for m in data["models"] for r in m["rows"]}
+    assert set(build.INTERVAL_WORDS) <= specs
+    spec = {"model_id": "boe-svar", "id": "fevd_global_share_uk_gdp", "rule": ABS}
+    check = build.loads(json.dumps({"value": 0.368, "interval": [0.134, 0.63], "unit": "share"}))
+    assert "90% posterior band 0.134 to 0.63" in build.value_cell(spec, check)
+
+
+def test_scrolling_tables_can_be_reached_and_are_named(built):
+    boxes = re.findall(r'<div class="table-scroll[^>]*>', built)
+    assert boxes and all('tabindex="0" role="region" aria-label="' in b for b in boxes)
+
+
+@pytest.mark.parametrize("text, message", [
+    ("{", "not valid JSON"), ("[]", 'no "sources" object'), ('{"schema": 1}', 'no "sources" object'),
+    ('{"sources": {"us-hank": {"repo": "x", "path": "y"}}}', "us-hank lacks commit, sha256"),
+    ('{"sources": {"us-hank": null}}', "us-hank lacks repo"),
+])
+def test_a_malformed_manifest_says_what_is_wrong(tmp_path, text, message):
+    fixtures.write(tmp_path)
+    (tmp_path / "MANIFEST.json").write_text(text)
+    with pytest.raises(build.EvaluationError, match=message):
+        build.load(tmp_path, fixtures=True)
 
 
 def test_evidence_links_carry_the_commit(built):
