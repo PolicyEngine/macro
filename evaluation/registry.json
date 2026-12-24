@@ -1,0 +1,484 @@
+{
+ "schema": 1,
+ "set_on": "2026-12-24",
+ "note": "Rules were set on 24 December 2026, after most of these values were already known from earlier validation work. They are fixed from here on, not pre-registered.",
+ "roles": {
+  "held_out": "Not used to build or tune the model. The only role that gets a verdict.",
+  "calibration_target": "The model was fitted to this. No verdict.",
+  "by_construction": "True by construction. No verdict.",
+  "regression_pin": "Pinned at its current value to catch changes. No verdict.",
+  "internal_check": "Compares the model with itself or a cached run. No verdict.",
+  "figure_read": "Benchmark read off a published figure. No verdict."
+ },
+ "checks": [
+  {
+   "model_id": "obr-macro",
+   "id": "bank_rate_100bp_gdp_peak",
+   "section": "shock_response",
+   "role": "held_out",
+   "label": "Peak GDP response to Bank Rate +1pp",
+   "rule": {
+    "type": "range"
+   },
+   "benchmark_hint": "Bank of England (1999), The transmission mechanism of monetary policy"
+  },
+  {
+   "model_id": "obr-macro",
+   "id": "bank_rate_100bp_inflation_peak",
+   "section": "shock_response",
+   "role": "held_out",
+   "label": "Peak inflation response to Bank Rate +1pp",
+   "rule": {
+    "type": "range"
+   },
+   "benchmark_hint": "Bank of England (1999)"
+  },
+  {
+   "model_id": "obr-macro",
+   "id": "gov_consumption_multiplier_y1",
+   "section": "shock_response",
+   "role": "held_out",
+   "label": "Government consumption multiplier, year 1",
+   "rule": {
+    "type": "point",
+    "tolerance": 0.1,
+    "kind": "relative"
+   },
+   "benchmark_hint": "OBR published fiscal multipliers"
+  },
+  {
+   "model_id": "obr-macro",
+   "id": "gov_consumption_multiplier_vs_ramey",
+   "section": "shock_response",
+   "role": "held_out",
+   "label": "Government consumption multiplier against the empirical range",
+   "rule": {
+    "type": "range"
+   },
+   "benchmark_hint": "Ramey (2019), Journal of Economic Perspectives"
+  },
+  {
+   "model_id": "obr-macro",
+   "id": "income_tax_multiplier_y1",
+   "section": "shock_response",
+   "role": "held_out",
+   "label": "Personal tax multiplier, year 1",
+   "rule": {
+    "type": "point",
+    "tolerance": 0.1,
+    "kind": "relative"
+   },
+   "benchmark_hint": "OBR published fiscal multipliers"
+  },
+  {
+   "model_id": "obr-macro",
+   "id": "basic_rate_1p_costing",
+   "section": "shock_response",
+   "role": "held_out",
+   "label": "Static cost of 1p on the basic rate",
+   "rule": {
+    "type": "point",
+    "tolerance": 0.1,
+    "kind": "relative"
+   },
+   "benchmark_hint": "HMRC, Direct effects of illustrative tax changes"
+  },
+  {
+   "model_id": "obr-macro",
+   "id": "anchored_baseline_gap_gdp",
+   "section": "calibration",
+   "role": "by_construction",
+   "label": "Anchored baseline GDP against the EFO",
+   "rule": null,
+   "benchmark_hint": null
+  },
+  {
+   "model_id": "obr-macro",
+   "id": "free_running_gap_gdp",
+   "section": "calibration",
+   "role": "regression_pin",
+   "label": "Free-running emulator GDP against the EFO",
+   "rule": null,
+   "benchmark_hint": null
+  },
+  {
+   "model_id": "obr-macro",
+   "id": "free_running_gap_consumption",
+   "section": "calibration",
+   "role": "regression_pin",
+   "label": "Free-running emulator consumption against the EFO",
+   "rule": null,
+   "benchmark_hint": null
+  },
+  {
+   "model_id": "boe-svar",
+   "id": "rmse_vs_random_walk",
+   "section": "forecast",
+   "role": "held_out",
+   "label": "Forecasts that beat a random walk with drift",
+   "rule": {
+    "type": "skill",
+    "rmse_ratio_below": 1.0,
+    "q_below": 0.1
+   },
+   "benchmark_hint": null
+  },
+  {
+   "model_id": "boe-svar",
+   "id": "coverage_90_raw",
+   "section": "uncertainty",
+   "role": "held_out",
+   "label": "Outturns inside the raw 90% band",
+   "rule": {
+    "type": "coverage",
+    "interval": "bootstrap 95%"
+   },
+   "benchmark_hint": null
+  },
+  {
+   "model_id": "boe-svar",
+   "id": "coverage_68_raw",
+   "section": "uncertainty",
+   "role": "held_out",
+   "label": "Outturns inside the raw 68% band",
+   "rule": {
+    "type": "coverage",
+    "interval": "bootstrap 95%"
+   },
+   "benchmark_hint": null
+  },
+  {
+   "model_id": "boe-svar",
+   "id": "coverage_90_split_sample",
+   "section": "uncertainty",
+   "role": "held_out",
+   "label": "Outturns inside the corrected 90% band, split sample",
+   "rule": {
+    "type": "coverage",
+    "interval": "bootstrap 95%"
+   },
+   "benchmark_hint": null
+  },
+  {
+   "model_id": "boe-svar",
+   "id": "band_factor_full_sample",
+   "section": "calibration",
+   "role": "calibration_target",
+   "label": "Band correction factor fitted to past forecast errors",
+   "rule": null,
+   "benchmark_hint": null
+  },
+  {
+   "model_id": "boe-svar",
+   "id": "fevd_global_share_uk_gdp",
+   "section": "replication",
+   "role": "held_out",
+   "label": "Global shocks' share of UK GDP variance",
+   "rule": {
+    "type": "point",
+    "tolerance": 0.05,
+    "kind": "absolute"
+   },
+   "benchmark_hint": "Brignone and Piffer (2025)"
+  },
+  {
+   "model_id": "boe-svar",
+   "id": "fevd_global_share_uk_cpi",
+   "section": "replication",
+   "role": "held_out",
+   "label": "Global shocks' share of UK CPI variance",
+   "rule": {
+    "type": "point",
+    "tolerance": 0.05,
+    "kind": "absolute"
+   },
+   "benchmark_hint": "Brignone and Piffer (2025)"
+  },
+  {
+   "model_id": "boe-svar",
+   "id": "irf_medians_vs_paper",
+   "section": "replication",
+   "role": "figure_read",
+   "label": "Impulse-response medians inside this model's 90% set",
+   "rule": null,
+   "benchmark_hint": "Brignone and Piffer (2025), Figures 2-3"
+  },
+  {
+   "model_id": "boe-svar",
+   "id": "sign_zero_restrictions",
+   "section": "calibration",
+   "role": "by_construction",
+   "label": "Identifying sign and zero restrictions",
+   "rule": null,
+   "benchmark_hint": null
+  },
+  {
+   "model_id": "frb-us",
+   "id": "pyfrbus_shocked_path_max_gap",
+   "section": "replication",
+   "role": "held_out",
+   "label": "Largest gap to the Board's own pyfrbus on a shocked path",
+   "rule": {
+    "type": "at_most",
+    "value": "the tolerance already in the repository's vendor test"
+   },
+   "benchmark_hint": null
+  },
+  {
+   "model_id": "frb-us",
+   "id": "tightening_100bp_core_pce",
+   "section": "replication",
+   "role": "held_out",
+   "label": "Core PCE response to a 100bp tightening",
+   "rule": {
+    "type": "point",
+    "tolerance": 0.1,
+    "kind": "relative"
+   },
+   "benchmark_hint": "Federal Reserve Board published FRB/US simulation"
+  },
+  {
+   "model_id": "frb-us",
+   "id": "tightening_100bp_output_gap",
+   "section": "replication",
+   "role": "held_out",
+   "label": "Output gap response to a 100bp tightening",
+   "rule": {
+    "type": "point",
+    "tolerance": 0.1,
+    "kind": "relative"
+   },
+   "benchmark_hint": "Federal Reserve Board published FRB/US simulation"
+  },
+  {
+   "model_id": "frb-us",
+   "id": "tightening_100bp_unemployment",
+   "section": "replication",
+   "role": "held_out",
+   "label": "Unemployment response to a 100bp tightening",
+   "rule": {
+    "type": "point",
+    "tolerance": 0.1,
+    "kind": "relative"
+   },
+   "benchmark_hint": "Federal Reserve Board published FRB/US simulation"
+  },
+  {
+   "model_id": "frb-us",
+   "id": "purchases_multiplier_ramey",
+   "section": "shock_response",
+   "role": "held_out",
+   "label": "Federal purchases multiplier, year 1",
+   "rule": {
+    "type": "range"
+   },
+   "benchmark_hint": "Ramey (2019)"
+  },
+  {
+   "model_id": "frb-us",
+   "id": "purchases_multiplier_cbo",
+   "section": "shock_response",
+   "role": "held_out",
+   "label": "Federal purchases multiplier",
+   "rule": {
+    "type": "range"
+   },
+   "benchmark_hint": "CBO (2015), Table 3"
+  },
+  {
+   "model_id": "frb-us",
+   "id": "tracking_invariant",
+   "section": "calibration",
+   "role": "by_construction",
+   "label": "Baseline tracking with add-factors",
+   "rule": null,
+   "benchmark_hint": null
+  },
+  {
+   "model_id": "frb-us",
+   "id": "board_baseline_core_pce_miss",
+   "section": "forecast",
+   "role": "internal_check",
+   "label": "The Board's April baseline for core PCE against outturns (not a model solve)",
+   "rule": null,
+   "benchmark_hint": null
+  },
+  {
+   "model_id": "us-hank",
+   "id": "beta_calibrated",
+   "section": "replication",
+   "role": "held_out",
+   "label": "Discount factor",
+   "rule": {
+    "type": "printed_precision"
+   },
+   "benchmark_hint": "Auclert, Bardoczy, Rognlie and Straub (2021)"
+  },
+  {
+   "model_id": "us-hank",
+   "id": "chi1_calibrated",
+   "section": "replication",
+   "role": "held_out",
+   "label": "Portfolio adjustment cost",
+   "rule": {
+    "type": "printed_precision"
+   },
+   "benchmark_hint": "Auclert et al. (2021)"
+  },
+  {
+   "model_id": "us-hank",
+   "id": "impact_consumption_paper",
+   "section": "replication",
+   "role": "held_out",
+   "label": "Impact consumption response to the paper's monetary shock",
+   "rule": {
+    "type": "point",
+    "tolerance": 0.1,
+    "kind": "relative"
+   },
+   "benchmark_hint": "Auclert et al. (2021)"
+  },
+  {
+   "model_id": "us-hank",
+   "id": "spending_multiplier_impact",
+   "section": "shock_response",
+   "role": "held_out",
+   "label": "Spending multiplier on impact, tax-financed",
+   "rule": {
+    "type": "range"
+   },
+   "benchmark_hint": "Ramey (2019)"
+  },
+  {
+   "model_id": "us-hank",
+   "id": "mpc_500_quarterly",
+   "section": "shock_response",
+   "role": "held_out",
+   "label": "Quarterly MPC out of $500",
+   "rule": {
+    "type": "range"
+   },
+   "benchmark_hint": "US tax rebate studies"
+  },
+  {
+   "model_id": "us-hank",
+   "id": "grid_refinement_max_change",
+   "section": "uncertainty",
+   "role": "internal_check",
+   "label": "Largest change in impact responses when grids are doubled",
+   "rule": null,
+   "benchmark_hint": null
+  },
+  {
+   "model_id": "us-hank",
+   "id": "linear_vs_nonlinear_output",
+   "section": "uncertainty",
+   "role": "internal_check",
+   "label": "Linear against nonlinear impact output",
+   "rule": null,
+   "benchmark_hint": null
+  },
+  {
+   "model_id": "us-hank",
+   "id": "steady_state_targets",
+   "section": "calibration",
+   "role": "calibration_target",
+   "label": "Steady-state targets: output, capital, real rate, wealth, bonds, spending",
+   "rule": null,
+   "benchmark_hint": null
+  },
+  {
+   "model_id": "define-uk",
+   "id": "baseline_gdp_growth_2025",
+   "section": "forecast",
+   "role": "regression_pin",
+   "label": "Baseline GDP growth, 2025",
+   "rule": null,
+   "benchmark_hint": null
+  },
+  {
+   "model_id": "define-uk",
+   "id": "baseline_emissions_near",
+   "section": "forecast",
+   "role": "held_out",
+   "label": "Baseline emissions against external projection, near horizon",
+   "rule": {
+    "type": "point",
+    "tolerance": 0.05,
+    "kind": "relative"
+   },
+   "benchmark_hint": "external projection named in validation/table4_scorecard.csv"
+  },
+  {
+   "model_id": "define-uk",
+   "id": "baseline_emissions_mid",
+   "section": "forecast",
+   "role": "held_out",
+   "label": "Baseline emissions against external projection, mid horizon",
+   "rule": {
+    "type": "point",
+    "tolerance": 0.05,
+    "kind": "relative"
+   },
+   "benchmark_hint": "external projection named in validation/table4_scorecard.csv"
+  },
+  {
+   "model_id": "define-uk",
+   "id": "baseline_emissions_far",
+   "section": "forecast",
+   "role": "held_out",
+   "label": "Baseline emissions against external projection, far horizon",
+   "rule": {
+    "type": "point",
+    "tolerance": 0.05,
+    "kind": "relative"
+   },
+   "benchmark_hint": "external projection named in validation/table4_scorecard.csv"
+  },
+  {
+   "model_id": "define-uk",
+   "id": "cleanroom_gdp_gap_fitted",
+   "section": "replication",
+   "role": "internal_check",
+   "label": "Reimplemented GDP path against the cached run, fitted world demand",
+   "rule": null,
+   "benchmark_hint": null
+  },
+  {
+   "model_id": "define-uk",
+   "id": "cleanroom_gdp_gap_unfitted",
+   "section": "replication",
+   "role": "internal_check",
+   "label": "Reimplemented GDP path against the cached run, no fitted factor",
+   "rule": null,
+   "benchmark_hint": null
+  },
+  {
+   "model_id": "define-uk",
+   "id": "cleanroom_emissions_gap",
+   "section": "replication",
+   "role": "internal_check",
+   "label": "Reimplemented emissions path against the cached run",
+   "rule": null,
+   "benchmark_hint": null
+  },
+  {
+   "model_id": "define-uk",
+   "id": "world_demand_factor",
+   "section": "calibration",
+   "role": "calibration_target",
+   "label": "World-demand factor, fitted to the run's printed export-demand path",
+   "rule": null,
+   "benchmark_hint": null
+  },
+  {
+   "model_id": "define-uk",
+   "id": "exogenous_inputs",
+   "section": "calibration",
+   "role": "by_construction",
+   "label": "Exogenous paths taken from the manual",
+   "rule": null,
+   "benchmark_hint": null
+  }
+ ]
+}
