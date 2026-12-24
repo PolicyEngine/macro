@@ -23,13 +23,13 @@ lag={"max":0.0}
 gil={"max":0.0}
 async def lagger():
     while True:
-        t=time.monotonic(); await asyncio.sleep(.05); lag["max"]=max(lag["max"],time.monotonic()-t-.05)
+        faulthandler.dump_traceback_later(3,repeat=False); t=time.monotonic(); await asyncio.sleep(.05); lag["max"]=max(lag["max"],time.monotonic()-t-.05)
 def gilwatch():   # a second thread: how long can it be starved of the GIL (Modal's heartbeat lives in one)
     while True:
         t=time.monotonic(); time.sleep(.05); gil["max"]=max(gil["max"],time.monotonic()-t-.05)
 def report():
     while True:
-        time.sleep(5); a,b=lag["max"],gil["max"]; lag["max"]=gil["max"]=0
+        time.sleep(2); a,b=lag["max"],gil["max"]; lag["max"]=gil["max"]=0
         log("mon",rss(),f"loop_lag={a:.2f} thread_lag={b:.2f}")
 started=False
 async def app(scope,receive,send):
