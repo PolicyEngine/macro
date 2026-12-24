@@ -35,14 +35,14 @@ for mode in ("modalwrap",):
         cap+=["--device-read-bps",d+":"+os.environ.get("BPS","20mb")]; subprocess.run("sync; echo 3 | sudo tee /proc/sys/vm/drop_caches >/dev/null",shell=True); print("throttle",d,flush=True)
     while not IDLE.empty(): IDLE.get()
     for j,n in enumerate(names):
-        p=sh("docker","run","-d","--name",n,"--runtime",RT,"-p",f"{8000+j}:8000",*cap,*EXTRA,"-e","PYTHONFAULTHANDLER=1","-e","PYTHONUNBUFFERED=1","-e",f"THREADED={TH}","-e",f"MODE={mode}","-e",f"DUMP={os.environ.get('DUMP','0')}",IMG,"python","/diag/srv.py")
+        p=sh("docker","run","-d","--name",n,"--runtime",RT,"-p",f"{8000+j}:8000",*cap,*EXTRA,"-e","PYTHONFAULTHANDLER=1","-e","PYTHONUNBUFFERED=1","-e",f"THREADED={TH}","-e",f"MODE={mode}","-e","PROC="+os.environ.get("PROC","0"),"-e",f"DUMP={os.environ.get('DUMP','0')}",IMG,"python","/diag/run.py")
         if p.returncode: print("RUNFAIL",p.stderr); sys.exit(1)
     for j in range(N):
         for _ in range(900):
             try: urllib.request.urlopen(f"http://localhost:{8000+j}/ok",timeout=2); break
             except Exception: time.sleep(1)
         IDLE.put(8000+j)
-    rs=[]
+    rs=[]; T1=time.time()
     for g in groups:
         with cf.ThreadPoolExecutor(min(4,len(g))) as ex: rs+=list(ex.map(call,g))
     time.sleep(3); inss=[json.loads(sh("docker","inspect",n).stdout)[0]["State"] for n in names]; ins=next((x for x in inss if not x["Running"]),inss[0])
@@ -51,7 +51,7 @@ for mode in ("modalwrap",):
     open(f"{OUT}/{mode}_{name}.log","w").write(log)
     hwm=max([int(l.split("'VmHWM': ")[1].split(",")[0]) for l in log.splitlines() if "VmHWM" in l] or [0])
     ll=max([float(l.split("loop_lag=")[1].split()[0]) for l in log.splitlines() if "loop_lag=" in l] or [0]); tl=max([float(l.split("thread_lag=")[1].split()[0]) for l in log.splitlines() if "thread_lag=" in l] or [0])
-    fails=[r for r in rs if r[1]!=200]; 
+    fails=[r for r in rs if r[1]!=200]; print("LATENCY",name,"wall",round(time.time()-T1),"max",max(r[2] for r in rs),"sorted",sorted([r[2] for r in rs]),flush=True)
     print("RESULT",mode,name,f"fail={len(fails)}/{len(rs)}",f"running={ins['Running']} exit={ins['ExitCode']} oom={ins['OOMKilled']}",f"peakMB={hwm} loop_lag={ll} thread_lag={tl}",[(r[0][:14],str(r[1])[:150],r[2]) for r in (rs if len(rs)<6 else fails)],flush=True)
     st=log.split("Timeout (")[1:]; print("STALL DUMPS",len(st),flush=True)
     for x in st[:3] if len(groups)==1 and len(rs)<3 else []: print("  STALL "+x[:6000],flush=True)

@@ -6,7 +6,7 @@ def log(*a): print(f"[{time.time()-T0:7.1f}]",*a,file=sys.stderr,flush=True)
 log("stack limit",resource.getrlimit(resource.RLIMIT_STACK),"threading.stack_size",threading.stack_size(),"recursion",sys.getrecursionlimit(),"cpus",os.cpu_count())
 from policyengine_macro import core
 from policyengine_macro.mcp_server import mcp
-warm=[core.svar_summary]
+warm=[] if os.environ.get('PROC')=='1' else [core.svar_summary]
 if os.environ.get("THREADED")=="1": warm.append(core.frbus_summary)
 for w in warm:
     try: w()
@@ -15,8 +15,17 @@ log("mcp class",type(mcp).__name__)
 mcp.settings.stateless_http=True
 from mcp.server.transport_security import TransportSecuritySettings
 mcp.settings.transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False)
+if os.environ.get("PROC")=="1":
+    from policyengine_macro.model_process import run_models_in_own_process; run_models_in_own_process(mcp)
 inner=mcp.streamable_http_app()
 def rss():
+    if os.environ.get("PROC")=="1":
+        t=0
+        for q in os.listdir("/proc"):
+            if q.isdigit():
+                try: t+=sum(int(l.split()[1]) for l in open(f"/proc/{q}/status") if l.startswith("VmRSS"))//1024
+                except OSError: pass
+        return {"VmRSS":t,"VmHWM":t,"thr":0}
     d=dict(l.split(":",1) for l in open("/proc/self/status") if ":" in l)
     return {k:int(d[k].split()[0])//1024 for k in ("VmRSS","VmHWM") if k in d}|{"thr":int(d["Threads"])}
 lag={"max":0.0}

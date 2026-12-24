@@ -9,34 +9,41 @@ concurrency:
   cancel-in-progress: true
 jobs:
   run:
-    name: ${{ matrix.v }} ${{ matrix.set }}
+    name: ${{ matrix.v }} ${{ matrix.rt }} ${{ matrix.set }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         include:
-          - {v: inline-shared, set: "household_x2,hh+hank,hh+hank+obr"}
-          - {v: inline-shared, set: "heavy21x4"}
-          - {v: inline-one-each, set: "household,hank,obr"}
-          - {v: inline-one-each, set: "household_x2,hh+hank,hh+hank+obr"}
-          - {v: inline-one-each, set: "heavy21x4"}
-          - {v: threads-slowdisk, set: "hank,household", bps: 5mb}
-          - {v: threads-slowdisk-dump, set: "hank", bps: 5mb}
-          - {v: threads-slowdisk, set: "hh+hank,hh+hank+obr", bps: 5mb}
+          - {v: inline-shared, set: "household_x2,hh+hank,hh+hank+obr,heavy21x4"}
+          - {v: process, rt: runc, set: "household,hank,obr"}
+          - {v: process, rt: runc, set: "household_x2,hh+hank,hh+hank+obr,heavy21x4"}
+          - {v: process, rt: runsc, set: "household,hank,obr"}
+          - {v: process, rt: runsc, set: "household_x2,hh+hank,hh+hank+obr,heavy21x4"}
+          - {v: process-slowdisk, rt: runc, set: "hank,household", bps: 5mb}
+          - {v: process-slowdisk, rt: runc, set: "hh+hank,hh+hank+obr", bps: 5mb}
+          - {v: threads-slowdisk, rt: runc, set: "hh+hank,hh+hank+obr", bps: 5mb}
     steps:
       - uses: actions/checkout@v7
         with: {fetch-depth: 0, persist-credentials: false}
+      - name: gVisor
+        if: matrix.rt == 'runsc'
+        run: |
+          curl -fsSL https://gvisor.dev/archive.key | sudo gpg --dearmor -o /usr/share/keyrings/gvisor.gpg
+          echo "deb [arch=amd64 signed-by=/usr/share/keyrings/gvisor.gpg] https://storage.googleapis.com/gvisor/releases release main" | sudo tee /etc/apt/sources.list.d/gvisor.list
+          sudo apt-get update -qq && sudo apt-get install -y -qq runsc && sudo runsc install && sudo systemctl restart docker
       - name: Build
         run: |
           case ${{ matrix.v }} in threads*) git checkout -q 089ebd6d -- integration;; *) git checkout -q 9f376a20 -- integration;; esac
+          case ${{ matrix.v }} in process*) cp diag/model_process.py integration/src/policyengine_macro/;; esac
           docker build -q -f diag/Dockerfile -t srv .
       - name: Drive
         env: {SET: "${{ matrix.set }}", BPS: "${{ matrix.bps }}"}
         run: |
           mkdir out; T=0
-          case ${{ matrix.v }} in inline-one-each) export REPLICAS=3;; threads-slowdisk) T=1; export SLOW=1;; threads-slowdisk-dump) T=1; export SLOW=1 DUMP=1;; esac
-          python3 diag/drive.py srv runc $T out
+          case ${{ matrix.v }} in inline-one-each) export REPLICAS=3;; process) export PROC=1;; process-slowdisk) export PROC=1 SLOW=1;; threads-slowdisk) T=1; export SLOW=1;; threads-slowdisk-dump) T=1; export SLOW=1 DUMP=1;; esac
+          python3 diag/drive.py srv ${{ matrix.rt || 'runc' }} $T out
       - name: Logs
         if: always()
         run: for f in out/*.log; do echo "== $f"; grep -vE "Solving|^On it" "$f" | tail -45; done
