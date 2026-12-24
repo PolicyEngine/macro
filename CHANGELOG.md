@@ -13,6 +13,7 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 ### The OBR spending benchmark is the November 2023 figure
 
 - **Evaluation rules.** `gov_consumption_multiplier_y1` is measured against 0.45 (public services, year 0, "Dynamic scoring of policy measures in OBR forecasts", 9 November 2023), the figure the OBR says it currently uses, instead of 0.6 (July 2015). It was changed after our result, 1.018, was known. The row failed before and fails now, by more. The 10% tolerance and every other row stay the same.
+
 ### Hosted SVAR runs 10,000 draws, DEFINE multiplier range withdrawn, and why the OBR checks fail
 
 - **SVAR.** BoE SVAR `93d4a93f` → `03980564`: the same draws and weights, about 30 times faster. The default for `forecast_uk`, `latest_shocks` and `svar_inflation_incidence` goes from 2,000 to 10,000 posterior draws (702 accepted, ESS 270.5, against 147 and 54.1). Every path is now drawn for the longest horizon and then cut, so a quarter's figure no longer changes with the number of quarters requested. Together the two changes move the hosted medians by up to 0.15pp for GDP and 0.17pp for CPI; `/svar` shows before and after. The default is set once, in `core._SVAR_DEFAULT_DRAWS`. A cold hosted call has not been timed yet.
