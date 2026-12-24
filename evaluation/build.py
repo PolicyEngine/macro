@@ -658,6 +658,9 @@ def falls_short(data: dict) -> str:
                      f'<ul>{"".join(f"<li>{esc(missed_words(r))}</li>" for r in missed)}</ul>')
         if not body:
             body = "<p>Nothing to list from these checks. They do not cover everything the model does.</p>"
+        if model["id"] in WHY:
+            anchor, words = WHY[model["id"]]
+            body += f'<p>{link(f"{href}/validation#{anchor}", words)}.</p>'
         if open_rows:
             body += "<p>Other rows with no verdict:</p><ul>" + "".join(
                 f'<li>{esc(r["spec"]["label"])}: {esc(r["verdict"].reason[:1].upper() + r["verdict"].reason[1:])}.</li>'
@@ -668,6 +671,8 @@ def falls_short(data: dict) -> str:
 
 
 LIMITS = {"define-uk": "ceiling"}
+# A page section that explains the failures, where the model has one.
+WHY = {"obr-macro": ("why-checks-fail", "Why these checks fail, and what each option changes")}
 
 
 def section(sid: str, icon: str, title: str, intro: str, body: str) -> str:

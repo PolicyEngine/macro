@@ -39,6 +39,13 @@ jobs:
   validate:
     name: Live model correctness (remote)
     runs-on: ubuntu-latest
+    # Shared by the drift check and the deployment validation, so that they never
+    # call the hosted server at the same time. queue: max keeps every waiting
+    # run; the default would cancel one that is still waiting.
+    concurrency:
+      group: hosted-server-checks
+      cancel-in-progress: false
+      queue: max
     # Fast correctness (spending multiplier, forecast bands, household net
     # income, liveness) completes in a few minutes. The investment-closure
     # regression is a real closure solve (minutes on the server) and is the

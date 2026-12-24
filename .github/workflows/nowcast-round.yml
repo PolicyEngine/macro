@@ -32,9 +32,9 @@ on:
         type: string
         default: "3"
       draws:
-        description: "Posterior draws (below ~5900 the bands are noise)"
+        description: "Posterior draws (the hosted default)"
         type: string
-        default: "6000"
+        default: "10000"
 
 permissions:
   contents: write
@@ -122,14 +122,14 @@ jobs:
         if: steps.due.outputs.due == 'true' && steps.edge.outputs.ok == 'true'
         run: pip install --upgrade pip && pip install "mcp[cli]>=1.9,<2" anyio
 
-      # A cold Modal container plus 6000 draws runs several minutes (~5.5
-      # measured), past Modal's 150s HTTP ceiling, so nowcast.py runs it as a
+      # A cold Modal container can pass Modal's 150s HTTP ceiling (6000 draws
+      # took ~5.5 minutes before boe-var-model #50), so nowcast.py runs it as a
       # hosted job (start_job + get_job_result polls) and gives up after 17.
       - name: Generate and archive the round
         if: steps.due.outputs.due == 'true' && steps.edge.outputs.ok == 'true'
         timeout-minutes: 20
         run: |
-          python3 forecasts/nowcast.py --draws "${{ github.event.inputs.draws || 6000 }}"
+          python3 forecasts/nowcast.py --draws "${{ github.event.inputs.draws || 10000 }}"
 
       # Nothing was written when the data edge is unchanged, so there is no PR
       # to open. Detect that rather than opening an empty one.

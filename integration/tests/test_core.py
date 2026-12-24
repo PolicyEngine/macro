@@ -509,3 +509,16 @@ def test_shock_reading_softens_under_weak_identification():
     assert "clearly" not in weak
     assert "probably positive" in weak and "Indicative only" in weak
     assert "ambiguously" in _shock_reading("World supply", 0.6, "2026Q2", True)
+
+
+def test_svar_forecast_quarters_do_not_depend_on_the_horizon(monkeypatch):
+    """Until 24 Dec 2026 the simulated paths shared one random stream drawn for
+    the requested horizon only, so the first quarter differed between a 4-, 8-
+    and 12-quarter forecast. Common quarters must agree exactly."""
+    pytest.importorskip("boe_var")
+    monkeypatch.setattr(core, "_FORECAST_CACHE", {})
+    runs = {h: core.svar_forecast(horizons=h, draws=500) for h in (40, 12, 4, 8)}
+    for series in ("gdp_growth_yoy", "cpi_inflation_yoy"):
+        for h in (4, 8, 12):
+            assert len(runs[h][series]) == h
+            assert runs[h][series] == runs[40][series][:h]
