@@ -3,10 +3,20 @@ IMG,RT,TH,OUT=sys.argv[1:5]; EXTRA=sys.argv[5:]
 can={c["id"]:(c["tool"],c["args"]) for c in json.load(open("diag/can.json"))["canaries"]}
 H={"Content-Type":"application/json","Accept":"application/json, text/event-stream"}
 sh=lambda *a:subprocess.run(a,capture_output=True,text=True)
-def call(i,to=145):
+N=int(os.environ.get("REPLICAS","1")); SLOW=os.environ.get("SLOW")=="1"
+import queue; IDLE=queue.Queue()
+def call(i,to=None):
+    t=time.time(); port=8000
+    if N>1: port=IDLE.get()          # Modal's own queue: one input per container
+    q=time.time()-t
+    try: r=call1(i,port,max(1,150-q))
+    finally:
+        if N>1: IDLE.put(port)
+    return (r[0],r[1],round(time.time()-t,1),f"queued {q:.0f}")
+def call1(i,port,to):
     n,a=can[i]; t=time.time(); d=b""
     try:
-        r=urllib.request.urlopen(urllib.request.Request("http://localhost:8000/mcp",json.dumps({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":n,"arguments":a}}).encode(),H),timeout=to)
+        r=urllib.request.urlopen(urllib.request.Request("http://localhost:%d/mcp"%port,json.dumps({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":n,"arguments":a}}).encode(),H),timeout=to)
         d=r.read(); s=r.status
         if b'"isError":true' in d: s="toolerr "+d[-300:].decode()
         elif b'"result"' not in d: s="CUT(no result) "+d[-80:].decode()
@@ -19,17 +29,25 @@ SC={"household":[[h]],"hank":[[k]],"obr":[[o]],"singles_in_turn":[[h],[k],[o],[f
 SC={x:SC[x] for x in os.environ["SET"].split(",")}
 for mode in ("modalwrap",):
   for name,groups in SC.items():
-    sh("docker","rm","-f","srvc"); cap=["--cpus","4","--memory","14g"]
-    p=sh("docker","run","-d","--name","srvc","--runtime",RT,"-p","8000:8000",*cap,*EXTRA,"-e","PYTHONFAULTHANDLER=1","-e","PYTHONUNBUFFERED=1","-e",f"THREADED={TH}","-e",f"MODE={mode}",IMG,"python","/diag/srv.py")
-    if p.returncode: print("RUNFAIL",p.stderr); sys.exit(1)
-    for _ in range(240):
-        try: urllib.request.urlopen("http://localhost:8000/ok",timeout=2); break
-        except Exception: time.sleep(1)
+    names=[f"srvc{j}" for j in range(N)]; [sh("docker","rm","-f",n) for n in names]; cap=["--cpus","4","--memory","14g"]
+    if SLOW:
+        d=sh("findmnt","-no","SOURCE","-T","/var/lib/docker").stdout.strip(); d="/dev/"+(sh("lsblk","-no","PKNAME",d).stdout.split() or [d[5:]])[0]
+        cap+=["--device-read-bps",d+":"+os.environ.get("BPS","20mb")]; subprocess.run("sync; echo 3 | sudo tee /proc/sys/vm/drop_caches >/dev/null",shell=True); print("throttle",d,flush=True)
+    while not IDLE.empty(): IDLE.get()
+    for j,n in enumerate(names):
+        p=sh("docker","run","-d","--name",n,"--runtime",RT,"-p",f"{8000+j}:8000",*cap,*EXTRA,"-e","PYTHONFAULTHANDLER=1","-e","PYTHONUNBUFFERED=1","-e",f"THREADED={TH}","-e",f"MODE={mode}","-e",f"DUMP={os.environ.get('DUMP','0')}",IMG,"python","/diag/srv.py")
+        if p.returncode: print("RUNFAIL",p.stderr); sys.exit(1)
+    for j in range(N):
+        for _ in range(400):
+            try: urllib.request.urlopen(f"http://localhost:{8000+j}/ok",timeout=2); break
+            except Exception: time.sleep(1)
+        IDLE.put(8000+j)
     rs=[]
     for g in groups:
         with cf.ThreadPoolExecutor(min(4,len(g))) as ex: rs+=list(ex.map(call,g))
-    ins=json.loads(sh("docker","inspect","srvc").stdout)[0]["State"]
-    lg=sh("docker","logs","srvc"); log=lg.stdout+lg.stderr
+    time.sleep(3); inss=[json.loads(sh("docker","inspect",n).stdout)[0]["State"] for n in names]; ins=next((x for x in inss if not x["Running"]),inss[0])
+    log=""
+    for n in names: lg=sh("docker","logs",n); log+=lg.stdout+lg.stderr
     open(f"{OUT}/{mode}_{name}.log","w").write(log)
     hwm=max([int(l.split("'VmHWM': ")[1].split(",")[0]) for l in log.splitlines() if "VmHWM" in l] or [0])
     ll=max([float(l.split("loop_lag=")[1].split()[0]) for l in log.splitlines() if "loop_lag=" in l] or [0]); tl=max([float(l.split("thread_lag=")[1].split()[0]) for l in log.splitlines() if "thread_lag=" in l] or [0])

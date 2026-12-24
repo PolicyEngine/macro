@@ -23,7 +23,9 @@ lag={"max":0.0}
 gil={"max":0.0}
 async def lagger():
     while True:
-        faulthandler.dump_traceback_later(3,repeat=False); t=time.monotonic(); await asyncio.sleep(.05); lag["max"]=max(lag["max"],time.monotonic()-t-.05)
+        
+        if os.environ.get('DUMP')=='1': faulthandler.dump_traceback_later(3,repeat=False)
+        t=time.monotonic(); await asyncio.sleep(.05); lag["max"]=max(lag["max"],time.monotonic()-t-.05)
 def gilwatch():   # a second thread: how long can it be starved of the GIL (Modal's heartbeat lives in one)
     while True:
         t=time.monotonic(); time.sleep(.05); gil["max"]=max(gil["max"],time.monotonic()-t-.05)
@@ -48,7 +50,7 @@ if os.environ.get("MODE")=="modalwrap":
         class get_data_in:
             @staticmethod
             async def aio(fc,at):
-                r=REC.get()
+                r=REC.get(); await asyncio.sleep(.05)  # Modal fetches the first message over the network
                 while True:
                     m=await r(); yield m
                     if m["type"]=="http.disconnect": return

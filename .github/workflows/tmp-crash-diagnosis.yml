@@ -9,34 +9,31 @@ concurrency:
   cancel-in-progress: true
 jobs:
   run:
-    name: ${{ matrix.sha }} ${{ matrix.rt }} ${{ matrix.set }}
+    name: ${{ matrix.v }} ${{ matrix.set }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        sha: ["089ebd6d", "9f376a20"]
-        rt: [runc, runsc]
+        v: [inline-shared, inline-one-each, threads-slowdisk, threads-slowdisk-dump]
         set: ["household,hank,obr", "household_x2,hh+hank,hh+hank+obr", "heavy21x4"]
+        exclude:
+          - {v: threads-slowdisk-dump, set: "household_x2,hh+hank,hh+hank+obr"}
+          - {v: threads-slowdisk-dump, set: "heavy21x4"}
+          - {v: threads-slowdisk, set: "heavy21x4"}
     steps:
       - uses: actions/checkout@v7
         with: {fetch-depth: 0, persist-credentials: false}
-      - name: gVisor
-        if: matrix.rt == 'runsc'
-        run: |
-          curl -fsSL https://gvisor.dev/archive.key | sudo gpg --dearmor -o /usr/share/keyrings/gvisor.gpg
-          echo "deb [arch=amd64 signed-by=/usr/share/keyrings/gvisor.gpg] https://storage.googleapis.com/gvisor/releases release main" | sudo tee /etc/apt/sources.list.d/gvisor.list
-          sudo apt-get update -qq && sudo apt-get install -y -qq runsc && sudo runsc install && sudo systemctl restart docker
       - name: Build
         run: |
-          git checkout -q ${{ matrix.sha }} -- integration
+          case ${{ matrix.v }} in threads*) git checkout -q 089ebd6d -- integration;; *) git checkout -q 9f376a20 -- integration;; esac
           docker build -q -f diag/Dockerfile -t srv .
-          docker run --rm srv pip freeze | grep -iE "numba|llvmlite|modal|anyio|mcp|sequence" 
       - name: Drive
         env: {SET: "${{ matrix.set }}"}
         run: |
-          mkdir out; python3 diag/drive.py srv ${{ matrix.rt }} ${{ matrix.sha == '089ebd6d' && '1' || '0' }} out
-          sudo dmesg | grep -iE "segfault|oom|killed" | tail || true
+          mkdir out; T=0
+          case ${{ matrix.v }} in inline-one-each) export REPLICAS=3;; threads-slowdisk) T=1; export SLOW=1;; threads-slowdisk-dump) T=1; export SLOW=1 DUMP=1;; esac
+          python3 diag/drive.py srv runc $T out
       - name: Logs
         if: always()
         run: for f in out/*.log; do echo "== $f"; grep -vE "Solving|^On it" "$f" | tail -45; done
