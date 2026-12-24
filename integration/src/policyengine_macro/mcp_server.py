@@ -9,15 +9,16 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from mcp.server.fastmcp import FastMCP
 from pydantic import Field
 
 from policyengine_macro import core
 from policyengine_macro import capabilities
 from policyengine_macro import jobs
 from policyengine_macro import reporting
+from policyengine_macro.threaded_mcp import ThreadedFastMCP
 
-mcp = FastMCP("policyengine-macro")
+# Tools run in worker threads, models one at a time (see threaded_mcp).
+mcp = ThreadedFastMCP("policyengine-macro")
 
 
 @mcp.tool()
