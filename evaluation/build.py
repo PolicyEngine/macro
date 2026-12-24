@@ -351,6 +351,10 @@ def short_unit(unit: str) -> str:
 
 
 def with_unit(x: Decimal, unit: str) -> str:
+    # A growth factor says everything after its leading 1, so rounding it to
+    # four figures would print 1.00742 as the 1.007 it is contrasted with.
+    if "growth factor" in (unit or "").lower():
+        return format(x, "f")
     return num(x) + short_unit(unit)
 
 
