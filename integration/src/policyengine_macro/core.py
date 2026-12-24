@@ -295,8 +295,8 @@ _OBR_CGIPS_INVESTMENT_CLOSURE_CAVEAT = (
 )
 
 _OBR_NO_BORROWING_NOTE = (
-    "This tool returns GDP, consumption and investment only, not borrowing, "
-    "and does not offer the nominal_consistent option."
+    "Through this tool: the nominal_consistent option is not available, and "
+    "the result gives GDP, consumption and investment only, not borrowing."
 )
 
 # The model's opt-in indirect-tax price pass-through (obr #60/#70) is defined
