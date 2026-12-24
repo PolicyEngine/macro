@@ -38,6 +38,9 @@ ROOT = Path(__file__).resolve().parents[1]
 HISTORICAL_PINS = {
     # "the figures before that are at c827ab8": the pre-refresh run, named as such.
     ("svar/validation/index.html", "c827ab8"),
+    # "the figures before that are at bd77c88": the run before the importance
+    # weights were corrected, named as such.
+    ("svar/validation/index.html", "bd77c88"),
 }
 
 

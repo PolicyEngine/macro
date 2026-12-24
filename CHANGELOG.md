@@ -10,6 +10,16 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### Re-pin all five models to their 24 Dec commits, and fill the evaluation page
+
+- **Pins.** OBR `05f34fb2` → `8c1c149a`, BoE SVAR `bd77c881` → `93d4a93f`, FRB/US `9d9cb08f` → `fbc39f75`, US HANK `30db9a41` → `ad50d136`, in `integration/pyproject.toml` and `integration/modal_app.py`. DEFINE-UK, which has no package pin, is read at `0ae2cf06`. `evaluation/sources/` holds each model's evaluation file at that commit.
+- **BoE SVAR.** The importance weights are corrected upstream. Global shocks' share of UK GDP variance 37.6 → 36.8%, of UK CPI 52.0 → 49.9%, effective sample size 333.3 → 302.4. The `/models/compare` +100bp row now reads the 10,000-draw run, not the fast test fixture: GDP −1.6 → −1.8%, CPI level −2.5 → −2.2%.
+- **FRB/US.** The hosted default start is 2026Q3, the first quarter after LONGBASE history (it was 2026Q1). A 100bp rate rise lowers GDP by 0.55% at the trough. The effect of the oil lever depends on the baseline oil price, so on the start date; the tool and the page say so.
+- **US HANK.** The default persistence of a monetary shock is 0.61 a quarter, the source paper's value (it was 0.9). Productivity stays 0.9. The size of the monetary response is marked "no verdict". The spending multiplier is quoted for the linear solution (0.175) and the nonlinear one (0.251).
+- **OBR.** `obr_shock` passes on the model's `imports_note`.
+- **DEFINE-UK.** The rebuilt model's gaps to the published run are 1.232% on nominal GDP, 1.402% on real GDP and 9.23% on emissions (the site said 44%). No multiplier from the rebuilt model is shown. The working paper is rebuilt with the same figures.
+- Validation tabs that graded a row differently from the evaluation page now follow it or link to it.
+
 ### Chart sources and a stale-data notice
 
 - Every generated model chart, the homepage fan and the SVAR outlook now link their source file, and the model repository's file at the pinned commit where there is one (#291). `SOURCES` in `validation/figures/make_charts.py` writes the lines and the table in its README. `tests/test_chart_sources.py` checks that every file a chart reads is linked under it, and that the linked JSON and CSV files hold the numbers the chart prints.
