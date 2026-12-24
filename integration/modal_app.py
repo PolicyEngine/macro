@@ -223,8 +223,15 @@ image = (
         "openpyxl",
         "requests",
         "click",
-        # <2: mcp 2.0.0 removed mcp.server.fastmcp
-        "mcp[cli]>=1.9,<2",  # needs FastMCP.streamable_http_app()
+        # The versions the live image ran with from 14 to 24 December 2026.
+        # Unpinned, a rebuild moved three of them, and overlapping calls began
+        # to return 500s; the cause is not proven.
+        # mcp needs FastMCP.streamable_http_app(), and <2: mcp 2.0.0 removed
+        # mcp.server.fastmcp.
+        "mcp[cli]==1.30.0",
+        "starlette==1.10.0",
+        "sse-starlette==3.8.0",
+        "uvicorn==0.57.0",
         # PolicyEngine microsimulation (household calculator tools). Importing
         # it loads the full UK+US country models (~20s), so policyengine_macro.core
         # imports it lazily inside the pe_* adapters — module import at

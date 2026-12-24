@@ -59,6 +59,14 @@ def test_modal_image_pins_the_numerical_libraries():
         assert re.search(rf'"{package}==\d+\.\d+\.\d+"', text), package
 
 
+def test_modal_image_pins_the_web_server_packages():
+    """A rebuild on 24 Dec 2026 moved three of them on the live server."""
+    text = (INTEGRATION / "modal_app.py").read_text()
+    for package in ("mcp[cli]", "starlette", "sse-starlette", "uvicorn"):
+        assert re.search(rf'"{re.escape(package)}==\d+\.\d+\.\d+"', text), package
+
+
+
 @pytest.mark.parametrize("reason,fails", [
     ("Skipped: could not import 'us_hank': No module named 'us_hank'", True),
     ("Skipped: frbus with its packaged data is required", True),
