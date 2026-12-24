@@ -16,6 +16,10 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 - **`validate-deployment.yml`** fails when a commit differs from `integration/pyproject.toml` or cannot be read. A run between the merge of a new pin and the end of the redeploy fails, and says that a redeploy may still be running.
 - **Image build.** The deploy fails if a model checkout is not at its pinned commit.
 
+### BoE SVAR: how the prior differs from the framework it cites
+
+- **`/svar/methodology` and `/svar/validation`** now say that our prior's standard deviation falls with the square of the lag, while in Giannone, Lenza and Primiceri (2015) the variance does (ECB Working Paper 1494, p. 11). Ours tightens faster on older quarters. The Bank's paper says it follows theirs. A choice between the two is being evaluated in boe-var-model #55. No result changes.
+
 ### BoE SVAR: world CPI on full quarters, and the variance-share check on the paper's statistic
 
 - **Pin.** BoE SVAR `03980564` → `f7c43397`. World CPI now counts only quarters with all three months of data. US CPI for October 2025 was never published, so that month is interpolated. China leaves the series in 2025Q2, when only April is available.

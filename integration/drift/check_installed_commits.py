@@ -44,12 +44,17 @@ def pinned_commits(text: str | None = None) -> dict[str, str]:
     return pins
 
 
+def _dict(value) -> dict:
+    """The value if it is a dict, else {}, which reads as "no commit"."""
+    return value if isinstance(value, dict) else {}
+
+
 def problems(statuses: dict[str, dict], pins: dict[str, str]) -> list[str]:
     """One line for each model that is not shown to run its pinned commit."""
     out = []
     for model, pin in pins.items():
-        status = statuses.get(model) or {}
-        record = status.get("installed_commit") or {}
+        status = _dict(statuses.get(model))
+        record = _dict(status.get("installed_commit"))
         commit = record.get("commit")
         if "__error__" in status:
             out.append(f"{model}: get_model_status failed: {status['__error__']}")
@@ -74,7 +79,7 @@ def main(argv=None) -> int:
              for model in pins]
     statuses = anyio.run(drift_check._hosted_calls, url, calls, 120)
     for model in pins:
-        record = (statuses.get(model) or {}).get("installed_commit") or {}
+        record = _dict(_dict(statuses.get(model)).get("installed_commit"))
         print(f"{model}: {record.get('commit')} ({record.get('found_by')})")
     failed = problems(statuses, pins)
     if failed:

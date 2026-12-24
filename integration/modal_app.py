@@ -331,6 +331,8 @@ image = (
 if GITHUB_SOURCE:
     # get_model_status reads each checkout's .git/HEAD. Last step, so the build
     # fails if anything above removed it or left another commit.
+    # A deploy from local sources copies no .git, so it reports "unknown" for
+    # these three models and fails validate-deployment.yml.
     image = image.run_commands(*(
         f'test "$(cat {repo}/.git/HEAD)" = {revision}' for repo, revision in
         ((OBR_REPO, OBR_REVISION), (BOE_REPO, BOE_REVISION), (FRB_REPO, FRB_REVISION))

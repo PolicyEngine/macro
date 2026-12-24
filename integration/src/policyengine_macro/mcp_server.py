@@ -86,7 +86,8 @@ def get_model_status(model_id: str) -> dict:
     For obr-macro, boe-svar, frb-us and us-hank, ``installed_commit`` gives
     the commit of the model package on this server, how it was found, or
     "unknown". It is the commit that was checked out or downloaded at install;
-    it does not detect files edited afterwards.
+    it does not detect files edited afterwards. For US HANK it is the commit
+    named in the archive URL that pip was given.
     """
     return capabilities.get_status(model_id)
 

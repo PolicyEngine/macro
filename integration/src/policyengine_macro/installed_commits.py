@@ -26,6 +26,8 @@ NOTE = (
     "The commit that was checked out or downloaded when the package was "
     "installed. It does not detect files edited afterwards."
 )
+# pip records no commit for an archive, only the URL it was given.
+ARCHIVE_NOTE = " Here it is the commit named in the archive URL that pip was given."
 _COMMIT = re.compile(r"[0-9a-f]{40}")
 _ARCHIVE = re.compile(r"/archive/([0-9a-f]{40})\.(?:tar\.gz|zip)$")
 
@@ -62,4 +64,5 @@ def installed_commit(model_id: str) -> dict | None:
     if package is None:
         return None
     commit, how = _cached(package)
-    return {"package": package, "commit": commit, "found_by": how, "note": NOTE}
+    return {"package": package, "commit": commit, "found_by": how,
+            "note": NOTE + (ARCHIVE_NOTE if how.startswith("archive") else "")}

@@ -60,6 +60,7 @@ def test_a_github_archive_gives_the_commit_in_its_url(monkeypatch):
                           "archive_info": {"hash": "sha256=" + "c" * 64}})
     record = ic.installed_commit("us-hank")
     assert (record["commit"], record["found_by"]) == (A, "archive URL in direct_url.json")
+    assert "named in the archive URL that pip was given" in record["note"]
 
 
 def test_a_git_install_gives_its_commit_id(monkeypatch):
@@ -150,6 +151,30 @@ def test_a_different_commit_fails_and_names_both():
     assert "boe-svar" in line and A in line and PINS["boe-svar"] in line
 
 
+@pytest.mark.parametrize("change", [lambda c: c[:7], lambda c: c[:39], str.upper])
+def test_a_short_or_upper_case_commit_fails(change):
+    pin = PINS["boe-svar"]
+    assert change(pin) != pin
+    (line,) = check.problems(statuses(boe_svar={"installed_commit": {"commit": change(pin)}}), PINS)
+    assert change(pin) in line
+
+
+@pytest.mark.parametrize("status", [
+    ["not", "a", "dict"], "text", None,
+    {"installed_commit": "a string"}, {"installed_commit": [A]},
+])
+def test_a_reply_of_another_shape_is_no_commit(monkeypatch, capsys, status):
+    (line,) = check.problems(statuses(us_hank=status), PINS)
+    assert "reports no installed commit" in line
+
+    async def hosted(url, calls, timeout):
+        return statuses(us_hank=status)
+
+    monkeypatch.setattr(check.drift_check, "_hosted_calls", hosted)
+    assert check.main([]) == 1
+    assert "us-hank: None (None)" in capsys.readouterr().out
+
+
 @pytest.mark.parametrize("status", [
     {"installed_commit": {"commit": "unknown"}},
     {"installed_commit": {"commit": ""}},
@@ -187,6 +212,8 @@ def test_the_exit_code_and_the_redeploy_hint(monkeypatch, capsys, commit, code):
 def test_the_deployment_validation_runs_the_check():
     text = (INTEGRATION.parent / ".github" / "workflows" / "validate-deployment.yml").read_text()
     assert "run: python integration/drift/check_installed_commits.py" in text
+    assert "        id: deps\n" in text
+    assert "if: ${{ !cancelled() && steps.deps.outcome == 'success' }}" in text
 
 
 def test_the_image_build_fails_when_a_checkout_is_not_the_pin():
