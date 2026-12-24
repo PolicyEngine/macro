@@ -422,7 +422,7 @@ def test_obr_shock_carries_the_lever_caveat_in_the_payload():
     "~1 by construction" reading was documented on the website -- but the
     website is exactly what an MCP caller never sees, which is the reason
     the other two levers carry caveats at all. Measured at obr 0e44ec8
-    and unchanged at b21fb0f (October 2026 EFO): +1250/qtr gives GDP +1.266bn rising to +1.300bn, a multiplier of 1.01
+    and unchanged at 4fa047b (October 2026 EFO): +1250/qtr gives GDP +1.266bn rising to +1.300bn, a multiplier of 1.01
     rising to 1.04, against the OBR's published 0.45 (1.0000 and flat under
     the old published closure). That is the largest published-vs-modelled gap of any
     lever here, so it is the last one that should have shipped silent.
