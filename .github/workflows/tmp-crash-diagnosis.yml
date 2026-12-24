@@ -15,12 +15,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        v: [inline-shared, inline-one-each, threads-slowdisk, threads-slowdisk-dump]
-        set: ["household,hank,obr", "household_x2,hh+hank,hh+hank+obr", "heavy21x4"]
-        exclude:
-          - {v: threads-slowdisk-dump, set: "household_x2,hh+hank,hh+hank+obr"}
-          - {v: threads-slowdisk-dump, set: "heavy21x4"}
-          - {v: threads-slowdisk, set: "heavy21x4"}
+        include:
+          - {v: inline-shared, set: "household_x2,hh+hank,hh+hank+obr"}
+          - {v: inline-shared, set: "heavy21x4"}
+          - {v: inline-one-each, set: "household,hank,obr"}
+          - {v: inline-one-each, set: "household_x2,hh+hank,hh+hank+obr"}
+          - {v: inline-one-each, set: "heavy21x4"}
+          - {v: threads-slowdisk, set: "hank,household", bps: 5mb}
+          - {v: threads-slowdisk-dump, set: "hank", bps: 5mb}
+          - {v: threads-slowdisk, set: "hh+hank,hh+hank+obr", bps: 5mb}
     steps:
       - uses: actions/checkout@v7
         with: {fetch-depth: 0, persist-credentials: false}
@@ -29,7 +32,7 @@ jobs:
           case ${{ matrix.v }} in threads*) git checkout -q 089ebd6d -- integration;; *) git checkout -q 9f376a20 -- integration;; esac
           docker build -q -f diag/Dockerfile -t srv .
       - name: Drive
-        env: {SET: "${{ matrix.set }}"}
+        env: {SET: "${{ matrix.set }}", BPS: "${{ matrix.bps }}"}
         run: |
           mkdir out; T=0
           case ${{ matrix.v }} in inline-one-each) export REPLICAS=3;; threads-slowdisk) T=1; export SLOW=1;; threads-slowdisk-dump) T=1; export SLOW=1 DUMP=1;; esac

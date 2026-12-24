@@ -50,7 +50,7 @@ if os.environ.get("MODE")=="modalwrap":
         class get_data_in:
             @staticmethod
             async def aio(fc,at):
-                r=REC.get(); await asyncio.sleep(.05)  # Modal fetches the first message over the network
+                r=REC.get(); await asyncio.sleep(__import__('random').uniform(.02,.5))  # Modal fetches the first message over the network
                 while True:
                     m=await r(); yield m
                     if m["type"]=="http.disconnect": return

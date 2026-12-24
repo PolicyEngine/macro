@@ -38,7 +38,7 @@ for mode in ("modalwrap",):
         p=sh("docker","run","-d","--name",n,"--runtime",RT,"-p",f"{8000+j}:8000",*cap,*EXTRA,"-e","PYTHONFAULTHANDLER=1","-e","PYTHONUNBUFFERED=1","-e",f"THREADED={TH}","-e",f"MODE={mode}","-e",f"DUMP={os.environ.get('DUMP','0')}",IMG,"python","/diag/srv.py")
         if p.returncode: print("RUNFAIL",p.stderr); sys.exit(1)
     for j in range(N):
-        for _ in range(400):
+        for _ in range(900):
             try: urllib.request.urlopen(f"http://localhost:{8000+j}/ok",timeout=2); break
             except Exception: time.sleep(1)
         IDLE.put(8000+j)
@@ -54,6 +54,6 @@ for mode in ("modalwrap",):
     fails=[r for r in rs if r[1]!=200]; 
     print("RESULT",mode,name,f"fail={len(fails)}/{len(rs)}",f"running={ins['Running']} exit={ins['ExitCode']} oom={ins['OOMKilled']}",f"peakMB={hwm} loop_lag={ll} thread_lag={tl}",[(r[0][:14],str(r[1])[:150],r[2]) for r in (rs if len(rs)<6 else fails)],flush=True)
     st=log.split("Timeout (")[1:]; print("STALL DUMPS",len(st),flush=True)
-    for x in st[:3] if len(groups)==1 and len(rs)<3 else []: print("  STALL "+x[:2500],flush=True)
+    for x in st[:3] if len(groups)==1 and len(rs)<3 else []: print("  STALL "+x[:6000],flush=True)
     if not ins["Running"] or any(w in log for w in ("Fatal Python","Traceback")):
         i=max(log.find("Fatal Python"),0) or max(log.find("Traceback"),0); print("---- LOG\n"+log[i:i+5000],flush=True)
