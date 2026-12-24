@@ -1288,6 +1288,9 @@ HANK_HEADLINE = {
     # spending IRF read without it invites a deficit-financed reading.
     "tax": "Labour tax rate, pp deviation from steady state (the budget-"
            "balancing financing of the shock)",
+    "labour_income_post_tax": "Labour income after the labour tax, "
+                              "(1 - tax) * w * N, % deviation from steady "
+                              "state",
     # The Taylor-rule outcome. A monetary shock moves the rule's intercept
     # (rstar), not the rate; i = rstar + phi * pi, so the rate the rule sets
     # is a different number from the shock and has to be read, not assumed.
@@ -2894,12 +2897,12 @@ def _pe_pop_baseline(country: str, year: int, dataset: str | None):
     return ds, sim
 
 
-def _pe_pop_sum(sim, variable: str) -> float:
+def _pe_pop_sum(sim, variable: str, entity: str = "household") -> float:
     from policyengine.outputs.aggregate import Aggregate, AggregateType
 
     agg = Aggregate(
         simulation=sim, variable=variable,
-        aggregate_type=AggregateType.SUM, entity="household",
+        aggregate_type=AggregateType.SUM, entity=entity,
     )
     agg.run()
     return float(agg.result)
@@ -3068,12 +3071,28 @@ def pe_population_impact(
     return out
 
 
+# The parameter that carries a flat change in the tax on wages: the employee
+# Medicare rate is a single uncapped rate on all payroll-taxable wages, which
+# is the shape of HANK's labour tax. Only the CHANGE comes from the macro
+# model; the statutory rate stays underneath it.
+US_FLAT_WAGE_TAX_PARAMETER = "gov.irs.payroll.medicare.rate.employee"
+
+
+def _us_flat_wage_tax_policy(year: int, change_pp: float) -> dict:
+    """{parameter: rate} adding ``change_pp`` to the tax on all US wages."""
+    node = _household_system("us").parameters(f"{int(year)}-01-01")
+    for part in US_FLAT_WAGE_TAX_PARAMETER.split("."):
+        node = getattr(node, part)
+    return {US_FLAT_WAGE_TAX_PARAMETER: float(node) + float(change_pp) / 100.0}
+
+
 def _pe_population_incidence(
     country: str,
     year: int,
     dataset: str | None,
     modifier,
     label: str,
+    labour_tax_change_pp: float | None = None,
 ) -> dict:
     """Population-level incidence of a macro shock: NO reform involved.
 
@@ -3090,8 +3109,15 @@ def _pe_population_incidence(
     is then construction-identical to the baseline and every delta is zero
     by design — callers surface that as the honest null, not an error.
     Deliberately NOT routed through validate_reform: there is no reform.
+
+    ``labour_tax_change_pp`` (US only) adds a flat change to the tax rate on
+    all wages in the shocked run: the financing HANK's households pay
+    (macro #214). The result then also splits the budget change into that
+    tax's revenue and the rest.
     """
     country = _validate_country(country)
+    if labour_tax_change_pp and country != "us":
+        raise ValueError("labour_tax_change_pp is implemented for the US only")
     ds, base = _pe_pop_baseline(country, year, dataset)
     pe = _import_pe()
     from policyengine.core import Simulation
@@ -3106,10 +3132,15 @@ def _pe_population_incidence(
             # Exogenous macro input scaling, not a behavioural response.
             affects_labor_supply_response=False,
         )
+    extra_variables = _pe_pop_extra_variables(country)
+    if labour_tax_change_pp:
+        kwargs["policy"] = _us_flat_wage_tax_policy(year, labour_tax_change_pp)
+        extra_variables = {**extra_variables,
+                           "person": ["payroll_tax_gross_wages"]}
     shocked = Simulation(
         dataset=ds,
         tax_benefit_model_version=getattr(pe, country).model,
-        extra_variables=_pe_pop_extra_variables(country),
+        extra_variables=extra_variables,
         **kwargs,
     )
     shocked.run()
@@ -3117,6 +3148,24 @@ def _pe_population_incidence(
 
     outcomes = _pe_pop_outcomes(country, base, shocked)
     budget_bn = outcomes["budgetary_impact_bn"]
+    through = "Through the automatic stabilizers"
+    policy_note = "policy unchanged"
+    if labour_tax_change_pp:
+        tax_bn = round(
+            labour_tax_change_pp / 100.0
+            * _pe_pop_sum(shocked, "payroll_tax_gross_wages", "person") / 1e9,
+            3,
+        )
+        outcomes["budgetary_impact_split_bn"] = {
+            "labour_tax_financing": tax_bn,
+            "automatic_stabilizers": round(budget_bn - tax_bn, 3),
+        }
+        through += " and the model's labour-tax financing"
+        policy_note = (
+            f"labour tax {labour_tax_change_pp:+.2f}pp, worth "
+            f"{'-' if tax_bn < 0 else '+'}${abs(tax_bn):.1f}bn; "
+            "other policy unchanged"
+        )
     sym = "£" if country == "uk" else "$"
     return {
         "model": "PolicyEngine population microsimulation (macro-shock incidence)",
@@ -3134,10 +3183,10 @@ def _pe_population_incidence(
         "shock_label": label,
         **outcomes,
         "headline": (
-            f"Through the automatic stabilizers, the macro shock "
+            f"{through}, the macro shock "
             f"{'improves' if budget_bn >= 0 else 'worsens'} the government "
             f"balance by {sym}{abs(budget_bn):.1f}bn/year in {year} "
-            "(policy unchanged)."
+            f"({policy_note})."
         ),
     }
 
@@ -4248,19 +4297,6 @@ def frbus_shock_incidence(
     return out
 
 
-def _hank_tax_annual_mean(payload: dict, year: int, start_year: int):
-    """Annual mean of the HANK labour tax path (pp) over ``year``, or None.
-
-    The same four quarters from_hank_result averages for w and N. None when
-    the payload carries no ``tax`` series, never a zero.
-    """
-    offset = 4 * (int(year) - int(start_year))
-    window = payload["results"][offset:offset + 4]
-    if len(window) < 4 or any("tax" not in r for r in window):
-        return None
-    return round(sum(float(r["tax"]) for r in window) / 4.0, 6)
-
-
 def hank_shock_incidence(
     kind: str,
     size: float,
@@ -4288,11 +4324,13 @@ def hank_shock_incidence(
     -> EconomicAssumptions.from_hank_result (annual mean over ``year``'s
     quarters; HANK quarters are offsets from the shock start, which
     ``start_year`` maps to that calendar year's Q1) -> a pre-tax earnings
-    factor scaling the US microsim's employment-income inputs, reform-free.
+    factor scaling the US microsim's employment-income inputs, plus the
+    model's own financing: the change in its flat labour tax rate (``tax``,
+    pp), added to the tax rate on all wages (macro #214).
 
     The result is the shock's incidence through the automatic stabilizers
-    around the model's CALIBRATED steady state — HANK is a stylized model,
-    not a forecaster, and it still has no PolicyEngine-reform bridge
+    and that tax, around the model's CALIBRATED steady state — HANK is a
+    stylized model, not a forecaster, and it still has no PolicyEngine-reform bridge
     (score_reform keeps refusing model='hank'). US only.
     """
     from policyengine_macro.assumptions import (
@@ -4331,14 +4369,24 @@ def hank_shock_incidence(
     micro = _pe_population_incidence(
         country="us", year=year, dataset=dataset, modifier=modifier,
         label=f"HANK {kind} {size:+g} earnings incidence ({year})",
+        labour_tax_change_pp=ea.labour_tax_rate_change_pp,
     )
 
     assumptions = ea.assumption_strings()
     caveats = ea.caveat_strings() + [
-        "automatic-stabilizer incidence of a stylized macro shock, not a "
-        "reform score: HANK has no PolicyEngine-reform bridge, and policy "
-        "is identical on both sides of this comparison",
+        "incidence of a stylized macro shock, not a reform score: HANK has "
+        "no PolicyEngine-reform bridge"
+        + (". The two sides differ in earnings and in the model's labour-tax "
+           "change; all other policy is identical"
+           if ea.labour_tax_rate_change_pp else
+           ", and policy is identical on both sides of this comparison"),
     ]
+    if kind == "fiscal_spending":
+        caveats.append(
+            "the budget change covers taxes and benefits only: it includes "
+            "the labour tax that pays for the spending, but not the cost of "
+            "the spending itself"
+        )
     out = {
         "model": "US HANK shock + PolicyEngine population microsimulation",
         "country": "us",
@@ -4351,12 +4399,16 @@ def hank_shock_incidence(
             "method": "input-scaling",
             "variables_tried": list(SCALED_INPUT_VARIABLES),
             "earnings_factor": ea.earnings_factor,
-            "applied": modifier is not None,
-            # The model's financing of the shock, which the overlay does not
-            # apply (#214): annual mean of the labour tax rate's pp deviation
-            # over the incidence year. None when the payload has no tax path.
-            "labour_tax_rate_change_pp_not_applied": _hank_tax_annual_mean(
-                payload, year, start_year
+            "applied": modifier is not None or bool(
+                ea.labour_tax_rate_change_pp
+            ),
+            # The model's financing of the shock (#214): annual mean of the
+            # labour tax rate's pp deviation over the incidence year, applied
+            # to all wages. None (nothing applied) without a tax path.
+            "labour_tax_rate_change_pp": ea.labour_tax_rate_change_pp,
+            "labour_tax_parameter": (
+                US_FLAT_WAGE_TAX_PARAMETER if ea.labour_tax_rate_change_pp
+                else None
             ),
         },
         "microsim": micro,
@@ -4377,6 +4429,8 @@ def hank_shock_incidence(
             f"PolicyEngine baseline policy for {year}, with US HANK "
             f"{kind} {size:+g} wage/labor deviations applied as a "
             "pre-tax earnings overlay"
+            + (" and the model's labour-tax change added to the tax on wages"
+               if ea.labour_tax_rate_change_pp else "")
         ),
         data_vintage=(
             f"PolicyEngine dataset {micro.get('dataset', dataset or 'default')}; "
@@ -4384,8 +4438,10 @@ def hank_shock_incidence(
         ),
         horizon=f"annual {year}, transition-quarter average deviations",
         basis_suffix=(
-            "from the macro shock through the automatic stabilizers "
-            "(no reform)"
+            "from the macro shock through the automatic stabilizers"
+            + (" and the model's labour-tax financing"
+               if ea.labour_tax_rate_change_pp else "")
+            + " (no reform)"
         ),
     )
     return out

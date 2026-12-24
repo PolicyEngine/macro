@@ -10,6 +10,16 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### The SVAR fan chart is on the same basis as its outturns
+
+- **#208.** The live forecast, the scorecard and the incidence join were already converted from log differences to simple yearly rates. The frozen 2024Q2 fan on `/svar/validation` was not: it drew log differences beside ONS simple rates. It is now converted when drawn. CPI RMSE goes from 0.32pp to 0.31pp and GDP stays at 0.32pp; all 14 outturns stay inside the 68% band. No committed forecast file changes. The paper's own figure and table still use log differences.
+
+### US HANK incidence applies the labour tax that pays for the shock
+
+- **#214.** `hank_shock_incidence` scaled pre-tax earnings and left out the flat labour tax that balances the model's government budget. The model's annual-mean change in that tax is now added to the tax rate on all US wages in the shocked run (the employee Medicare rate, the one uncapped flat rate on wages). For a 1% spending rise (persistence 0.8) year-one pre-tax labour income rises 0.28%, but the tax rises 1.16pp and post-tax labour income falls about 1.5%, so the old overlay had the wrong sign for workers.
+- `application.labour_tax_rate_change_pp_not_applied` is replaced by `application.labour_tax_rate_change_pp`. `microsim.budgetary_impact_split_bn` separates the tax's revenue from the automatic stabilizers; the cost of the spending itself is in neither.
+- `hank_shock` returns `labour_income_post_tax`. The `one_asset` variant returns no tax path, so no tax is applied there and the caveats say so.
+
 ### Evaluation rules
 
 - `evaluation/registry.json` fixes the checks, roles and pass rules for the evaluation page, and `evaluation/README.md` the file each model repository commits. No page or number changes yet.

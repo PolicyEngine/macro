@@ -10,7 +10,7 @@
 <meta property="og:url" content="https://policyengine-macro.vercel.app/svar/validation" />
 <meta property="og:site_name" content="PolicyEngine Macro" />
 <meta property="og:title" content="BoE SVAR validation — PolicyEngine Macro" />
-<meta property="og:description" content="Figures 2–6 match qualitatively, 0.32pp out-of-sample RMSE from a frozen 2024Q2 edge, and every deviation from the Bank's model enumerated." />
+<meta property="og:description" content="Figures 2–6 match qualitatively, 0.32pp (GDP) and 0.31pp (CPI) out-of-sample RMSE from a frozen 2024Q2 edge, and every deviation from the Bank's model enumerated." />
 <meta property="og:image" content="https://policyengine-macro.vercel.app/assets/og-image.png" />
 <meta property="og:image:alt" content="PolicyEngine Macro — open economic models for the UK and US" />
 <meta name="twitter:card" content="summary_large_image" />
@@ -90,7 +90,7 @@
           <tr data-result="partial"><th scope="row"><a href="#paper">Global shocks&rsquo; share of UK CPI variance</a></th><td>Paper: ~50%, 4 quarters</td><td class="sc-num">52.0% (34.3&ndash;67.9), 2.0pp above: close on the mean, the band is wide</td><td><span class="chip">partial</span></td></tr>
           <tr data-result="partial"><th scope="row"><a href="#caveats">Domestic shares and their ranking</a></th><td>Paper: ~40% for both; monetary policy the largest</td><td class="sc-num">39.0% / 24.8%, CPI about 15pp short; monetary policy 11.2% of GDP variance, third of three</td><td><span class="chip">partial</span></td></tr>
           <tr data-result="construction"><th scope="row"><a href="#tests">Exact identities</a></th><td>Zero and sign restrictions, revision adding-up; gated in CI; software, not economics</td><td class="sc-num">max error 8.19e-12</td><td><span class="chip">by construction</span></td></tr>
-          <tr data-result="partial"><th scope="row"><a href="#frozen">One frozen forecast</a></th><td>ONS outturns 2024Q3&ndash;2026Q1, from the 2024Q2 edge; one origin</td><td class="sc-num">RMSE 0.32pp GDP and CPI; 14 of 14 in the 68% band (about 9.5 expected)</td><td><span class="chip">partial</span></td></tr>
+          <tr data-result="partial"><th scope="row"><a href="#frozen">One frozen forecast</a></th><td>ONS outturns 2024Q3&ndash;2026Q1, from the 2024Q2 edge; one origin</td><td class="sc-num">RMSE 0.32pp GDP, 0.31pp CPI; 14 of 14 in the 68% band (about 9.5 expected)</td><td><span class="chip">partial</span></td></tr>
           <tr data-result="fail"><th scope="row"><a href="#forecasters">Point-forecast accuracy</a></th><td>Random walk with drift; 50 origins, 8 variables &times; 8 horizons</td><td class="sc-num">0 of 64 survive adjustment (smallest q 0.36)</td><td><span class="chip">fail</span></td></tr>
           <tr data-result="weak"><th scope="row"><a href="#rolling">Band coverage</a></th><td>Nominal 68% and 90%; 50 origins; mean of 8 variables, CPI on the published year-on-year basis</td><td class="sc-num">68% band 72% &rarr; 57%; UK CPI 90% band 76% &rarr; 56%</td><td><span class="chip">weak</span></td></tr>
           <tr data-result="fail"><th scope="row"><a href="#rate-size">Monetary policy shock size</a></th><td>Bank of England (1999): 0.2&ndash;0.35% of GDP for a 1pp rise</td><td class="sc-num">about 1.6% of GDP per 100bp at h = 8 (pre-refresh run, not recounted)</td><td><span class="chip">fail</span></td></tr>
@@ -249,7 +249,7 @@
 
       <div class="meth-step meth-fold" data-step="1">
         <details class="expander step-fold" id="frozen">
-          <summary><span class="meth-step-num mono">2</span><span class="step-fold-text"><h3>One frozen origin, scored against outturns</h3><span class="step-fold-result">RMSE 0.32pp; 14 of 14 in band is over-dispersion</span></span></summary>
+          <summary><span class="meth-step-num mono">2</span><span class="step-fold-text"><h3>One frozen origin, scored against outturns</h3><span class="step-fold-result">RMSE 0.32pp GDP, 0.31pp CPI; 14 of 14 in band is over-dispersion</span></span></summary>
         <p class="mo-lead">Seven quarters from the 2024Q2 edge, against the ONS outturns since.</p>
         <figure class="vfig">
         <div class="vc-fig" data-chart="svar-fan">
@@ -257,7 +257,7 @@
 <div class="vc-plot">
 <svg class="vchart" viewBox="52 50 678 248.0" role="img" aria-labelledby="svar-fan-t svar-fan-d" preserveAspectRatio="none">
 <title id="svar-fan-t">BoE SVAR: out-of-sample forecast fan from the frozen 2024Q2 edge vs ONS outturns</title>
-<desc id="svar-fan-d">Two-panel fan chart. Left panel: year-on-year UK GDP growth; right panel: year-on-year UK CPI inflation. Each shows the posterior median forecast from the frozen 2024Q2 data edge as a line, the 68 per cent credible band as a shaded region over thirteen quarters 2024Q3 to 2027Q3, and ONS outturns for the seven evaluated quarters 2024Q3 to 2026Q1 as dots. All fourteen outturn dots fall inside the 68 per cent band; RMSE 0.32 percentage points on GDP and 0.32 on CPI. GDP medians run 1.3, 1.8, 1.3, 0.9, 0.8, 0.9, 0.9 per cent over the evaluated quarters against outturns of 1.0, 1.5, 1.3, 1.4, 1.3, 1.0, 0.9; CPI medians 2.3, 2.7, 2.8, 3.2, 3.2, 3.2, 3.2 against outturns of 2.0, 2.5, 2.8, 3.5, 3.8, 3.4, 3.1. A dashed rule in each panel marks 2026Q1, the last quarter scored (the test was not re-scored on the 2026Q2 refresh): the six quarters to its right are forecast with nothing yet to check them against, so the fit shown covers seven of the thirteen quarters plotted. This run is 3,000 posterior draws at seed 20250717, 217 of which were accepted by the sign restrictions; it is a different run from the FEVD comparison elsewhere on this page, which comes from the production artifact. Medians and 68 per cent bands from papers/boe-svar/figures/figure_numbers.json (forecast_table, entries [median, lo68, hi68]); ONS outturns from papers/boe-svar/figures/make_figures.py. Coordinates: GDP panel maps value v to y = 292 - (v + 1) * 59 for the -1 to 3 per cent axis; CPI panel y = 292 - (v - 1) * 59 for the 1 to 5 per cent axis; quarter i of 13 maps to x = 58 + i * 25.667 (GDP) or 416 + i * 25.667 (CPI).</desc>
+<desc id="svar-fan-d">Two-panel fan chart. Left panel: year-on-year UK GDP growth; right panel: year-on-year UK CPI inflation. Each shows the posterior median forecast from the frozen 2024Q2 data edge as a line, the 68 per cent credible band as a shaded region over thirteen quarters 2024Q3 to 2027Q3, and ONS outturns for the seven evaluated quarters 2024Q3 to 2026Q1 as dots. All fourteen outturn dots fall inside the 68 per cent band; RMSE 0.32 percentage points on GDP and 0.31 on CPI. GDP medians run 1.3, 1.9, 1.3, 0.9, 0.8, 0.9, 0.9 per cent over the evaluated quarters against outturns of 1.0, 1.5, 1.3, 1.4, 1.3, 1.0, 0.9; CPI medians 2.3, 2.7, 2.9, 3.2, 3.2, 3.3, 3.3 against outturns of 2.0, 2.5, 2.8, 3.5, 3.8, 3.4, 3.1. A dashed rule in each panel marks 2026Q1, the last quarter scored (the test was not re-scored on the 2026Q2 refresh): the six quarters to its right are forecast with nothing yet to check them against, so the fit shown covers seven of the thirteen quarters plotted. This run is 3,000 posterior draws at seed 20250717, 217 of which were accepted by the sign restrictions; it is a different run from the FEVD comparison elsewhere on this page, which comes from the production artifact. Medians and 68 per cent bands from papers/boe-svar/figures/figure_numbers.json (forecast_table, entries [median, lo68, hi68]), converted from log differences to the simple yearly rates ONS publishes; ONS outturns from papers/boe-svar/figures/make_figures.py. Coordinates: GDP panel maps value v to y = 292 - (v + 1) * 59 for the -1 to 3 per cent axis; CPI panel y = 292 - (v - 1) * 59 for the 1 to 5 per cent axis; quarter i of 13 maps to x = 58 + i * 25.667 (GDP) or 416 + i * 25.667 (CPI).</desc>
 <line class="vc-grid" x1="58" y1="292.0" x2="366" y2="292.0"/>
 <line class="vc-zero" x1="58" y1="233.0" x2="366" y2="233.0"/>
 <line class="vc-grid" x1="58" y1="174.0" x2="366" y2="174.0"/>
@@ -268,14 +268,14 @@
 <line class="vc-grid" x1="416" y1="174.0" x2="724" y2="174.0"/>
 <line class="vc-grid" x1="416" y1="115.0" x2="724" y2="115.0"/>
 <line class="vc-grid" x1="416" y1="56.0" x2="724" y2="56.0"/>
-<path class="vc-band" d="M58.0 125.3 L83.7 75.7 L109.3 91.4 L135.0 100.8 L160.7 122.5 L186.3 125.0 L212.0 124.1 L237.7 124.9 L263.3 125.9 L289.0 118.2 L314.7 122.3 L340.3 117.0 L366.0 112.5 L366.0 207.5 L340.3 202.0 L314.7 204.9 L289.0 214.3 L263.3 212.9 L237.7 226.8 L212.0 228.6 L186.3 233.3 L160.7 243.1 L135.0 256.3 L109.3 220.7 L83.7 173.4 L58.0 188.4 Z"/>
-<path class="vc-band" d="M416.0 185.2 L441.7 144.3 L467.3 119.7 L493.0 82.5 L518.7 98.8 L544.3 98.6 L570.0 100.2 L595.7 105.7 L621.3 103.8 L647.0 109.2 L672.7 106.6 L698.3 104.4 L724.0 111.2 L724.0 222.3 L698.3 222.9 L672.7 226.2 L647.0 227.7 L621.3 220.9 L595.7 216.3 L570.0 223.0 L544.3 224.9 L518.7 231.5 L493.0 253.3 L467.3 251.3 L441.7 239.2 L416.0 244.9 Z"/>
+<path class="vc-band" d="M58.0 124.3 L83.7 73.6 L109.3 89.7 L135.0 99.4 L160.7 121.4 L186.3 124.0 L212.0 123.1 L237.7 123.9 L263.3 124.9 L289.0 117.0 L314.7 121.2 L340.3 115.9 L366.0 111.3 L366.0 207.5 L340.3 201.9 L314.7 204.8 L289.0 214.2 L263.3 212.9 L237.7 226.8 L212.0 228.6 L186.3 233.3 L160.7 243.1 L135.0 256.2 L109.3 220.7 L83.7 173.1 L58.0 188.2 Z"/>
+<path class="vc-band" d="M416.0 182.8 L441.7 140.6 L467.3 115.1 L493.0 76.3 L518.7 93.3 L544.3 93.1 L570.0 94.8 L595.7 100.5 L621.3 98.6 L647.0 104.2 L672.7 101.5 L698.3 99.2 L724.0 106.2 L724.0 220.9 L698.3 221.5 L672.7 224.8 L647.0 226.4 L621.3 219.4 L595.7 214.7 L570.0 221.6 L544.3 223.5 L518.7 230.3 L493.0 252.4 L467.3 250.4 L441.7 238.1 L416.0 243.9 Z"/>
 <line class="vc-edge" x1="58" y1="56" x2="58" y2="292"/>
 <line class="vc-edge" x1="416" y1="56" x2="416" y2="292"/>
 <line class="vc-edge" x1="212.0" y1="56" x2="212.0" y2="292"/>
 <line class="vc-edge" x1="570.0" y1="56" x2="570.0" y2="292"/>
-<path class="vc-s1" d="M58.0 155.7 L83.7 124.1 L109.3 157.2 L135.0 179.7 L160.7 184.3 L186.3 181.4 L212.0 180.7 L237.7 176.0 L263.3 172.2 L289.0 169.4 L314.7 162.7 L340.3 163.5 L366.0 164.4"/>
-<path class="vc-s1" d="M416.0 214.2 L441.7 192.2 L467.3 184.6 L493.0 163.8 L518.7 165.1 L544.3 162.0 L570.0 161.6 L595.7 167.2 L621.3 160.9 L647.0 155.5 L672.7 156.6 L698.3 153.1 L724.0 161.9"/>
+<path class="vc-s1" d="M58.0 155.2 L83.7 123.1 L109.3 156.7 L135.0 179.5 L160.7 184.1 L186.3 181.1 L212.0 180.4 L237.7 175.8 L263.3 171.9 L289.0 169.1 L314.7 162.3 L340.3 163.1 L366.0 164.0"/>
+<path class="vc-s1" d="M416.0 212.6 L441.7 190.0 L467.3 182.2 L493.0 160.8 L518.7 162.1 L544.3 158.9 L570.0 158.5 L595.7 164.3 L621.3 157.8 L647.0 152.2 L672.7 153.3 L698.3 149.8 L724.0 158.8"/>
 <path class="vc-out-dot vc-dotp" d="M58 174h0" stroke-width="7"/>
 <path class="vc-out-dot vc-dotp" d="M83.7 144.5h0" stroke-width="7"/>
 <path class="vc-out-dot vc-dotp" d="M109.3 156.3h0" stroke-width="7"/>
@@ -318,7 +318,7 @@
 </ul>
 <p class="vc-notes">Each panel starts at the frozen 2024Q2 edge; scored through 2026Q1 and not re-scored on the 2026Q2 refresh; the 6 quarters right of the dashed rule are not evaluated.</p>
 </div><!-- /vc-fig -->
-                <figcaption>Every outturn sits inside the 68% band, which is over-dispersion, not a pass. Frozen 2024Q2 data edge; source: <code>papers/boe-svar/figures/figure_numbers.json</code>. The outturns are the one-decimal values transcribed in <code>papers/boe-svar/figures/make_figures.py</code>, with no recorded vintage. On the ONS release of 12 Nov 2026 (<code>data/latest/uk_gdp_cvm.json</code>) GDP growth for the same seven quarters is 1.3, 1.9, 1.8, 1.1, 1.2, 0.8 and 0.8%, which gives a GDP RMSE of 0.24pp against the same medians; all seven stay inside the 68% band.</figcaption>
+                <figcaption>Every outturn sits inside the 68% band, which is over-dispersion, not a pass. Frozen 2024Q2 data edge; source: <code>papers/boe-svar/figures/figure_numbers.json</code>, converted here from log differences to the simple yearly rates ONS publishes. The paper still prints the log differences, which gives 0.32pp for CPI. The outturns are the one-decimal values transcribed in <code>papers/boe-svar/figures/make_figures.py</code>, with no recorded vintage. On the ONS release of 12 Nov 2026 (<code>data/latest/uk_gdp_cvm.json</code>) GDP growth for the same seven quarters is 1.3, 1.9, 1.8, 1.1, 1.2, 0.8 and 0.8%, which gives a GDP RMSE of 0.24pp against the same medians; all seven stay inside the 68% band.</figcaption>
               </figure>
         <p class="chart-note">
               The model put inflation at about 3.2% from mid-2025 and held it there.

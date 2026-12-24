@@ -326,6 +326,36 @@ def test_incidence_seam_none_modifier_attaches_no_dynamic(fake_engine):
     assert res["budgetary_impact_bn"] == 0.0
 
 
+def test_incidence_seam_applies_the_labour_tax_and_splits_the_budget(
+    fake_engine, monkeypatch,
+):
+    monkeypatch.setattr(
+        core, "_us_flat_wage_tax_policy", lambda y, pp: {"p": (y, pp)}
+    )
+    sums = {"payroll_tax_gross_wages": 10e12}
+    monkeypatch.setattr(
+        core, "_pe_pop_sum",
+        lambda sim, v, entity="household": sums.get(v, 0.0),
+    )
+    monkeypatch.setattr(
+        core, "_pe_pop_outcomes",
+        lambda c, base, ref: {"budgetary_impact_bn": 90.0},
+    )
+    # No earnings change: the tax alone still makes a shocked simulation.
+    res = core._pe_population_incidence(
+        country="us", year=2027, dataset=None, modifier=None, label="tax",
+        labour_tax_change_pp=1.0,
+    )
+    (sim_kwargs,) = fake_engine.captured
+    assert sim_kwargs["policy"] == {"p": (2027, 1.0)}
+    assert "dynamic" not in sim_kwargs
+    assert res["budgetary_impact_split_bn"] == {
+        "labour_tax_financing": 100.0, "automatic_stabilizers": -10.0,
+    }
+    assert "policy unchanged" in res["headline"]
+    assert "+1.00pp" in res["headline"]
+
+
 # ---------------------------------------------------------------------------
 # Wiring: the public incidence functions with stubbed models + microsim
 # ---------------------------------------------------------------------------
@@ -406,7 +436,8 @@ def test_hank_shock_incidence_wiring(monkeypatch):
         calls["hank"] = kwargs
         return _synthetic_hank(w=1.0, n=0.5, quarters=8)
 
-    def fake_incidence(country, year, dataset, modifier, label):
+    def fake_incidence(country, year, dataset, modifier, label,
+                       labour_tax_change_pp=None):
         calls["micro"] = {"country": country, "year": year,
                           "modifier": modifier}
         return dict(_FAKE_MICRO)
@@ -430,56 +461,128 @@ def _hank_with_tax(tax_by_quarter):
     return payload
 
 
-def test_from_hank_states_the_unapplied_labour_tax_financing():
-    """The overlay scales pre-tax earnings; the model also moves the labour
-    tax rate to balance the budget (macro #214). For a spending rise that tax
-    rise can outweigh the pre-tax gain, so the caveat and the size must be in
-    the payload, not left to the model's README."""
+def test_from_hank_carries_the_labour_tax_financing():
+    """The model moves a flat labour tax to balance its budget (macro #214).
+    The change is carried beside the pre-tax factor, never folded into it:
+    the microsim would tax a post-tax factor twice and book a tax rise as
+    lost revenue."""
     ea = EconomicAssumptions.from_hank_result(
         _hank_with_tax([0.5, 1.5, 1.0, 1.0]), year=2026
     )
-    financing = [c for c in ea.caveat_strings() if "labour-tax financing" in c]
-    assert len(financing) == 1
-    assert "not applied" in financing[0]
-    assert "+1.000pp" in financing[0]
-    assert any("+1.000pp" in n and "not applied" in n for n in ea.notes)
-    # Reported only: the applied factor is still the pre-tax wage bill.
+    assert ea.labour_tax_rate_change_pp == pytest.approx(1.0)
     assert ea.earnings_factor == pytest.approx(1.0031)
+    assert any("financing applied" in n and "+1.000pp" in n for n in ea.notes)
+    assert not any("not applied" in c for c in ea.caveat_strings())
 
 
-def test_from_hank_financing_caveat_without_a_tax_series():
-    """An older payload has no tax path: keep the caveat, invent no number."""
-    ea = EconomicAssumptions.from_hank_result(_synthetic_hank(), year=2026)
-    financing = [c for c in ea.caveat_strings() if "labour-tax financing" in c]
-    assert len(financing) == 1
-    assert "pp from steady state" not in financing[0]
-    assert not any("labour tax rate" in n for n in ea.notes)
+def test_from_hank_without_a_complete_tax_series_applies_none():
+    """one_asset returns no tax path: apply nothing, say so, invent nothing."""
+    partial = _hank_with_tax([0.5, 1.5, 1.0, 1.0])
+    del partial["results"][2]["tax"]
+    for payload in (_synthetic_hank(), partial):
+        ea = EconomicAssumptions.from_hank_result(payload, year=2026)
+        assert ea.labour_tax_rate_change_pp is None
+        financing = [c for c in ea.caveat_strings()
+                     if "labour-tax financing" in c]
+        assert len(financing) == 1 and "not applied" in financing[0]
 
 
-def test_hank_shock_incidence_reports_the_tax_path_it_does_not_apply(
-    monkeypatch,
-):
+def test_from_hank_refuses_an_implausible_tax_change():
+    for bad in (45.0, float("nan")):
+        with pytest.raises(ValueError, match="implausible labour tax"):
+            EconomicAssumptions.from_hank_result(
+                _hank_with_tax([bad] * 4), year=2026
+            )
+
+
+def test_hank_shock_incidence_applies_the_labour_tax(monkeypatch):
+    """Fails on the old behaviour, where the tax was only reported."""
+    seen = {}
     payload = _hank_with_tax([0.0, 0.0, 0.0, 0.0, -0.4, -0.2, -0.2, -0.4])
     monkeypatch.setattr(core, "hank_shock", lambda **kw: payload)
-    monkeypatch.setattr(
-        core, "_pe_population_incidence",
-        lambda country, year, dataset, modifier, label: dict(_FAKE_MICRO),
-    )
+
+    def fake_incidence(**kwargs):
+        seen.update(kwargs)
+        return dict(_FAKE_MICRO)
+
+    monkeypatch.setattr(core, "_pe_population_incidence", fake_incidence)
     res = core.hank_shock_incidence(
         kind="monetary", size=-0.0025, year=2027, start_year=2026,
     )
+    # The incidence year's quarters (4-7), not the first four.
+    assert seen["labour_tax_change_pp"] == pytest.approx(-0.3)
     app = res["application"]
-    assert app["labour_tax_rate_change_pp_not_applied"] == pytest.approx(-0.3)
-    for caveats in (res["caveats"], res["score"]["caveats"]):
-        assert any("labour-tax financing" in c for c in caveats)
+    assert app["labour_tax_rate_change_pp"] == pytest.approx(-0.3)
+    assert app["labour_tax_parameter"] == core.US_FLAT_WAGE_TAX_PARAMETER
+    assert app["applied"] is True
 
     for row in payload["results"]:
         del row["tax"]
     res = core.hank_shock_incidence(
         kind="monetary", size=-0.0025, year=2027, start_year=2026,
     )
-    assert res["application"]["labour_tax_rate_change_pp_not_applied"] is None
+    assert seen["labour_tax_change_pp"] is None
+    assert res["application"]["labour_tax_rate_change_pp"] is None
+    assert any("not applied" in c for c in res["score"]["caveats"])
     json.dumps(res, allow_nan=False)
+
+
+def test_spending_incidence_says_the_spending_is_not_in_the_budget(
+    monkeypatch,
+):
+    monkeypatch.setattr(
+        core, "hank_shock", lambda **kw: _hank_with_tax([1.0] * 4)
+    )
+    monkeypatch.setattr(
+        core, "_pe_population_incidence", lambda **kw: dict(_FAKE_MICRO)
+    )
+    res = core.hank_shock_incidence(
+        kind="fiscal_spending", size=0.01, persistence=0.8, horizon=4,
+    )
+    assert any("not the cost of the spending" in c for c in res["caveats"])
+
+
+def test_labour_tax_is_us_only():
+    with pytest.raises(ValueError, match="US only"):
+        core._pe_population_incidence(
+            country="uk", year=2026, dataset=None, modifier=None, label="x",
+            labour_tax_change_pp=1.0,
+        )
+
+
+def test_us_flat_wage_tax_policy_adds_to_the_statutory_rate():
+    pytest.importorskip("policyengine_us")
+    policy = core._us_flat_wage_tax_policy(2026, 1.0)
+    assert policy == {core.US_FLAT_WAGE_TAX_PARAMETER: pytest.approx(0.0245)}
+
+
+def test_hank_labour_tax_reaches_households_in_the_real_microsim():
+    """A worker on $200,000 (above the Social Security cap) pays a flat 1pp
+    on every wage dollar, and a cut below the statutory rate pays out."""
+    pytest.importorskip("policyengine_us")
+    from policyengine_us import Simulation
+
+    situation = {"people": {"a": {
+        "age": {"2026": 40}, "employment_income": {"2026": 200_000}}},
+        "households": {"h": {"members": ["a"],
+                             "state_code": {"2026": "TX"}}}}
+
+    def tax(change_pp):
+        from policyengine_core.reforms import Reform
+
+        reform = None
+        if change_pp:
+            policy = core._us_flat_wage_tax_policy(2026, change_pp)
+            reform = Reform.from_dict(
+                {k: {"2026-01-01.2026-12-31": v} for k, v in policy.items()},
+                country_id="us",
+            )
+        sim = Simulation(situation=situation, reform=reform)
+        return float(sim.calculate("household_tax", 2026).sum())
+
+    base = tax(0)
+    assert tax(1.0) - base == pytest.approx(2_000, abs=1)
+    assert tax(-3.0) - base == pytest.approx(-6_000, abs=1)
 
 
 # ---------------------------------------------------------------------------
