@@ -60,7 +60,7 @@ def test_modal_image_pins_the_numerical_libraries():
 
 
 def test_modal_image_pins_the_web_server_packages():
-    """A rebuild on 24 Dec 2026 moved three of them on the live server."""
+    """Unpinned, an image rebuild could change what serves the hosted tools."""
     text = (INTEGRATION / "modal_app.py").read_text()
     for package in ("mcp[cli]", "starlette", "sse-starlette", "uvicorn"):
         assert re.search(rf'"{re.escape(package)}==\d+\.\d+\.\d+"', text), package

@@ -223,9 +223,8 @@ image = (
         "openpyxl",
         "requests",
         "click",
-        # The versions the live image ran with from 14 to 24 December 2026.
-        # Unpinned, a rebuild moved three of them, and overlapping calls began
-        # to return 500s; the cause is not proven.
+        # The versions the live image ran with from 14 to 24 December 2026,
+        # pinned so that a rebuild cannot move them.
         # mcp needs FastMCP.streamable_http_app(), and <2: mcp 2.0.0 removed
         # mcp.server.fastmcp.
         "mcp[cli]==1.30.0",
