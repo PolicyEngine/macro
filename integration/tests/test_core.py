@@ -517,8 +517,8 @@ def test_svar_forecast_quarters_do_not_depend_on_the_horizon(monkeypatch):
     and 12-quarter forecast. Common quarters must agree exactly."""
     pytest.importorskip("boe_var")
     monkeypatch.setattr(core, "_FORECAST_CACHE", {})
-    runs = {h: core.svar_forecast(horizons=h, draws=500) for h in (12, 4, 8)}
+    runs = {h: core.svar_forecast(horizons=h, draws=500) for h in (40, 12, 4, 8)}
     for series in ("gdp_growth_yoy", "cpi_inflation_yoy"):
-        for h in (4, 8):
+        for h in (4, 8, 12):
             assert len(runs[h][series]) == h
-            assert runs[h][series] == runs[12][series][:h]
+            assert runs[h][series] == runs[40][series][:h]

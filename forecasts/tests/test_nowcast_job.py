@@ -242,5 +242,15 @@ class RealCallPathTests(unittest.TestCase):
             self.assertEqual(nowcast.fetch_forecast(6000, 13), {"ok": 1})
 
 
+class DrawCount(unittest.TestCase):
+    def test_new_rounds_use_the_hosted_default_everywhere(self):
+        """The workflow passes --draws itself, so its default must match."""
+        workflow = (ROOT / ".github/workflows/nowcast-round.yml").read_text()
+        core = (ROOT / "integration/src/policyengine_macro/core.py").read_text()
+        self.assertIn(f"_SVAR_DEFAULT_DRAWS = {nowcast.DEFAULT_DRAWS:_}\n", core)
+        self.assertIn(f'default: "{nowcast.DEFAULT_DRAWS}"', workflow)
+        self.assertIn(f"inputs.draws || {nowcast.DEFAULT_DRAWS} ", workflow)
+
+
 if __name__ == "__main__":
     unittest.main()

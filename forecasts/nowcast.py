@@ -73,9 +73,10 @@ SCHEMA_VERSION = 1
 # stake a new claim about GDP and CPI.
 SCORED_SERIES = ("uk_gdp_cvm", "uk_cpi_yoy", "uk_unemployment_rate")
 
-# forecast_uk's own guidance: below ~5900 draws the sign-identification step
-# accepts too few, and the bands are noise. Existing archived rounds used 5600.
-DEFAULT_DRAWS = 6000
+# The hosted default from 24 Dec 2026. The archived rounds used fewer (3,000,
+# 5,600 and 6,000); each records its own count in rounds/<date>/boe-svar.json.
+# The nowcast-round workflow passes its own default: keep the two equal.
+DEFAULT_DRAWS = 10_000
 HORIZONS = 13
 
 # A response carrying any of these is refused. They are the model telling us
@@ -215,13 +216,13 @@ def edge_gate(hosted_edge: str | None, archived: set[str]) -> tuple[bool, str]:
 # Why the forecast runs as a job
 # -----------------------------
 # Modal abandons any HTTP request to a web endpoint after 150 seconds and
-# answers HTTP 303. A 6000-draw forecast_uk takes ~5.5 minutes on a cold
-# container, so a direct call now fails: the MCP client refuses the 303
+# answers HTTP 303. A 6000-draw forecast_uk took ~5.5 minutes on a cold
+# container before boe-var-model #50, so a direct call failed: the MCP client refuses the 303
 # ("Redirect to .../mcp not followed", run 42963724470), and
 # following it would not help, because a 303 turns the POST into a GET and
 # Modal's result URL rejects that (integration/src/policyengine_macro/jobs.py).
 # So the round is generated the way score_reform is on the hosted server:
-# start_job hands the call to a worker with a 30-minute budget, and short
+# start_job hands the call to a worker with a 60-minute budget, and short
 # get_job_result polls collect it, each well inside the ceiling.
 JOB_ADAPTER = "svar_forecast"  # the core adapter behind the forecast_uk tool
 POLL_WAIT_SECONDS = 30  # jobs.DEFAULT_WAIT_SECONDS: short polls are the reliable ones
