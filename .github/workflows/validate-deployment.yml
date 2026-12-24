@@ -68,6 +68,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Install remote test deps
+        id: deps
         # The remote suite talks to the public MCP endpoint over HTTP; it needs
         # no Modal auth and does not import the policyengine-macro package.
         run: pip install --upgrade pip && pip install "mcp[cli]>=1.9,<2" pytest anyio
@@ -84,3 +85,9 @@ jobs:
           else
             pytest tests/test_remote_mcp.py -q -rA
           fi
+      - name: Installed model commits match the pins
+        # Fails between the merge of a new pin and the end of the redeploy,
+        # and says so. Runs even when the step above failed: a wrong commit
+        # would explain it. Needs the mcp package from the install step.
+        if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+        run: python integration/drift/check_installed_commits.py

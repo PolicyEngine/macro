@@ -81,7 +81,14 @@ def list_model_capabilities() -> list[dict]:
 
 @mcp.tool()
 def get_model_status(model_id: str) -> dict:
-    """Return the capability and operational status for one model id."""
+    """Return the capability and operational status for one model id.
+
+    For obr-macro, boe-svar, frb-us and us-hank, ``installed_commit`` gives
+    the commit of the model package on this server, how it was found, or
+    "unknown". It is the commit that was checked out or downloaded at install;
+    it does not detect files edited afterwards. For US HANK it is the commit
+    named in the archive URL that pip was given.
+    """
     return capabilities.get_status(model_id)
 
 

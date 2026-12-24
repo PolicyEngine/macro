@@ -757,7 +757,13 @@ def get_status(model_id: str) -> dict:
         known = sorted(set(MODELS) | set(SITE_ID_TO_KEY))
         raise ValueError(f"unknown model_id {model_id!r}; choose one of {known}")
     # Echo the key, so a caller who passed a site name learns the contract id.
-    return {"model_id": key, **deepcopy(MODELS[key])}
+    status = {"model_id": key, **deepcopy(MODELS[key])}
+    # Here and not at the top: the drift check loads this file on its own.
+    from policyengine_macro.installed_commits import installed_commit
+
+    if (record := installed_commit(key)) is not None:
+        status["installed_commit"] = record
+    return status
 
 
 def question_types() -> tuple[str, ...]:

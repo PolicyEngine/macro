@@ -133,7 +133,7 @@
 
       <div class="meth-step" id="meth-2" data-step="1">
         <div class="meth-step-head"><span class="meth-step-num mono">2</span><h3>Bayesian estimation</h3></div>
-        <p>Bayesian, with a <strong><a class="gloss-link" href="/glossary#minnesota-prior">Minnesota</a> prior</strong> in the framework of <a href="https://doi.org/10.1162/REST_a_00483">Giannone, Lenza &amp; Primiceri (2015)</a>.</p>
+        <p>Bayesian, with a <strong><a class="gloss-link" href="/glossary#minnesota-prior">Minnesota</a> prior</strong> in the framework of <a href="https://doi.org/10.1162/REST_a_00483">Giannone, Lenza &amp; Primiceri (2015)</a>, except that it tightens faster on older quarters.</p>
         <figure class="step-diagram" data-title="Bayesian estimation" tabindex="0" role="button" aria-label="Expand diagram: Bayesian estimation">
           <svg viewBox="0 0 580 200" width="580" style="max-width:100%;height:auto;">
                 <defs><marker id="arr-s2" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto"><polygon points="0 0, 7 2.5, 0 5" fill="var(--primary)"/></marker></defs>
@@ -173,6 +173,12 @@
           <h4>The posterior</h4>
           <p>The output is a <a class="gloss-link" href="/glossary#prior-posterior">posterior</a> over the reduced-form coefficients <mjx-container data-tex="\Pi" data-mjx="1b9569b092189076" class="MathJax" jax="CHTML" style="font-size: 123.6%; position: relative;"><mjx-math class=" MJX-TEX" aria-hidden="true"><mjx-mi class="mjx-n"><mjx-c class="mjx-c3A0"></mjx-c></mjx-mi></mjx-math><mjx-assistive-mml unselectable="on" display="inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi mathvariant="normal">Π</mi></math></mjx-assistive-mml></mjx-container> and error covariance <mjx-container data-tex="\Sigma" data-mjx="ec9c7630edef4411" class="MathJax" jax="CHTML" style="font-size: 123.6%; position: relative;"><mjx-math class=" MJX-TEX" aria-hidden="true"><mjx-mi class="mjx-n"><mjx-c class="mjx-c3A3"></mjx-c></mjx-mi></mjx-math><mjx-assistive-mml unselectable="on" display="inline"><math xmlns="http://www.w3.org/1998/Math/MathML"><mi mathvariant="normal">Σ</mi></math></mjx-assistive-mml></mjx-container>; every downstream object — <a class="gloss-link" href="/glossary#irf">impulse responses</a>, decompositions, fan charts — is a posterior distribution, not a point estimate, and every one is reported with credible bands.</p>
         
+  </div>
+</details>
+        <details class="xp">
+  <summary><span class="xp-ic"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/></svg></span><span class="xp-t"><strong>How this prior differs from the one it cites</strong><small>Faster tightening with the lag</small></span><span class="xp-chev" aria-hidden="true"></span></summary>
+  <div class="xp-body">
+<p>Our prior&rsquo;s standard deviation falls with the square of the lag; in Giannone, Lenza &amp; Primiceri it is the variance that does (<a href="https://www.ecb.europa.eu/pub/pdf/scpwps/ecbwp1494.pdf">ECB Working Paper 1494</a>, p. 11). Ours therefore tightens faster on older quarters. The Bank&rsquo;s paper says it follows theirs. A choice between the two is being evaluated in <a href="https://github.com/PolicyEngine/boe-var-model/pull/55">boe-var-model #55</a>.</p>
   </div>
 </details>
       </div>
