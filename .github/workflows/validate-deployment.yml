@@ -84,3 +84,9 @@ jobs:
           else
             pytest tests/test_remote_mcp.py -q -rA
           fi
+      - name: Installed model commits match the pins
+        # Fails between the merge of a new pin and the end of the redeploy,
+        # and says so. Runs even when the step above failed: a wrong commit
+        # would explain it.
+        if: ${{ !cancelled() }}
+        run: python integration/drift/check_installed_commits.py
