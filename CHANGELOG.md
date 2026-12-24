@@ -20,7 +20,7 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 ### The hosted server keeps answering while a model runs
 
 - The hosted server ran each tool on its event loop, so one model run stopped it from reading any other request, and Modal answered those with HTTP 408 after 5 seconds. Models now run in one separate process (`model_process.py`). A first attempt with worker threads was reverted the same day: loading a model's compiled libraries can hold Python's global lock, which stops every thread.
-- Models still run one at a time, and a waiting call still counts towards Modal's 150-second limit. If the model process stops, the call returns an error that says so, and the process is restarted.
+- Models still run one at a time, and a waiting call still counts towards Modal's 150-second limit. If the model process stops, or a call runs for more than 600 seconds, the call returns an error that says so and the process is restarted.
 - Tool names, schemas, descriptions and results are unchanged. The local server, the CLI and direct Python calls are unchanged.
 
 ### Hosted SVAR runs 10,000 draws, DEFINE multiplier range withdrawn, and why the OBR checks fail

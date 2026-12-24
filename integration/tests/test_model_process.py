@@ -4,12 +4,15 @@ Local: no Modal. ``time.sleep`` in the model process stands in for a long run;
 one slow test solves a real model.
 """
 
+import ast
 import asyncio
+import ctypes
 import logging
 import os
 import signal
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -17,7 +20,7 @@ import pytest
 
 from policyengine_macro import jobs, mcp_server, model_process
 from policyengine_macro.model_process import (
-    INSTANT_TOOLS, WAITING_TOOLS, run_models_in_own_process,
+    CALL_LIMIT_SECONDS, INSTANT_TOOLS, WAITING_TOOLS, run_models_in_own_process,
 )
 from tool_surface import GOLDEN_TOOLS
 
@@ -29,14 +32,52 @@ def anyio_backend():
     return "asyncio"
 
 
+def where() -> dict:
+    return {"pid": os.getpid(),
+            "main_thread": threading.current_thread() is threading.main_thread()}
+
+
+def sleeps() -> dict:
+    time.sleep(60)
+
+
+def ignores_exceptions() -> dict:
+    while True:
+        try:
+            time.sleep(60)
+        except BaseException:
+            pass
+
+
+def blocks_in_native_code() -> dict:
+    ctypes.PyDLL(None).sleep(60)  # PyDLL keeps Python's global lock
+
+
+STAND_INS = (where, sleeps, ignores_exceptions, blocks_in_native_code)
+
+
+def add_stand_ins():
+    """Register the tools above, in this process and in the model process."""
+    for fn in STAND_INS:
+        mcp_server.mcp.add_tool(fn)
+
+
 @pytest.fixture
-def models():
+def limit():
+    return CALL_LIMIT_SECONDS
+
+
+@pytest.fixture
+def models(limit):
     """The real server, changed as ``modal_app.serve`` does, then restored."""
     tools = mcp_server.mcp._tool_manager._tools
     before = {name: (tool.fn, tool.is_async) for name, tool in tools.items()}
-    models = run_models_in_own_process(mcp_server.mcp)
+    add_stand_ins()
+    models = run_models_in_own_process(mcp_server.mcp, limit)
     yield models
     models._pool.shutdown(cancel_futures=True)
+    for fn in STAND_INS:
+        del tools[fn.__name__]
     for name, (fn, is_async) in before.items():
         tools[name].fn, tools[name].is_async = fn, is_async
 
@@ -51,9 +92,12 @@ def test_every_tool_named_here_exists():
 
 
 async def test_model_tools_run_in_another_process_with_the_same_result(models):
-    here = mcp_server.frbus_list_variables()
-    assert await call("frbus_list_variables") == here
-    assert await asyncio.wrap_future(models._pool.submit(os.getpid)) != os.getpid()
+    assert await call("frbus_list_variables") == mcp_server.frbus_list_variables()
+    # The tool itself says where it runs.
+    await asyncio.wrap_future(models._pool.submit(add_stand_ins))
+    there = await call("where")
+    assert there == {"pid": models._process.pid, "main_thread": True}
+    assert there["pid"] != os.getpid()
 
 
 async def test_the_server_answers_while_a_model_runs(models, monkeypatch):
@@ -115,12 +159,48 @@ async def test_killed_mid_call_then_the_next_call_works(models, caplog):
     os.kill(first, signal.SIGKILL)
     assert await call("list_model_capabilities")
     for task in failing:
-        with pytest.raises(Exception, match="has been restarted, so please try again"):
+        with pytest.raises(Exception, match="run long calls with start_job"):
             await task
     assert await call("frbus_list_variables") == mcp_server.frbus_list_variables()
     assert models._process.pid != first
     assert f"model process {first} stopped, exit code -9" in caplog.text
     assert caplog.text.count("starting") == 1, "it was replaced more than once"
+
+
+@pytest.mark.parametrize("limit", [1])
+@pytest.mark.parametrize("stuck", ["sleeps", "ignores_exceptions", "blocks_in_native_code"])
+async def test_a_stuck_call_is_ended_and_the_next_one_works(models, stuck, caplog):
+    caplog.set_level(logging.INFO, model_process.__name__)
+    await asyncio.wrap_future(models._pool.submit(add_stand_ins))
+    process, began = models._process, time.monotonic()
+    with pytest.raises(Exception, match="ran past the 1-second limit.*start_job"):
+        await call(stuck)
+    assert time.monotonic() - began < 15
+    assert process.exitcode == -signal.SIGALRM
+    assert f"model process {process.pid} stopped, exit code -14" in caplog.text
+    assert await call("frbus_list_variables") == mcp_server.frbus_list_variables()
+
+
+@pytest.mark.parametrize("limit", [1])
+async def test_the_limit_counts_neither_idle_time_nor_waiting(models):
+    await call("frbus_list_variables")
+    process = models._process
+    await asyncio.sleep(1.5)
+    models._pool.submit(time.sleep, 1.5)  # not a tool call, so it has no limit
+    await call("frbus_list_variables")  # waits for longer than the limit
+    with pytest.raises(Exception):
+        await call("frbus_shock", var="NOT_A_VARIABLE", shock=1.0)
+    await asyncio.sleep(1.5)
+    assert await call("frbus_list_variables")
+    assert models._process is process and process.is_alive()
+
+
+def test_the_limit_is_the_serve_timeout():
+    tree = ast.parse((Path(__file__).parents[1] / "modal_app.py").read_text())
+    serve = next(n for n in tree.body if getattr(n, "name", None) == "serve")
+    timeouts = [k.value.value for d in serve.decorator_list if isinstance(d, ast.Call)
+                for k in d.keywords if k.arg == "timeout"]
+    assert timeouts == [CALL_LIMIT_SECONDS]
 
 
 async def test_a_process_that_stopped_while_idle_is_replaced_unnoticed(models):
