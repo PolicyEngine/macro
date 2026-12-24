@@ -180,7 +180,7 @@
                   </tr>
                   <tr>
                     <th scope="row">Forecast-revision adding-up identity</th>
-                    <td>exact per draw (max abs error 8.19e-12)</td>
+                    <td>exact per draw (max abs error 5.23e-12)</td>
                     <td>holds by construction &mdash; a regression check, not an agreement</td>
                   </tr>
                 </tbody>
@@ -234,9 +234,11 @@
               </p>
               <p>
                 The CI gate uses a cheap configuration (600 posterior draws, 45 accepted) whose global GDP share
-                moves about &plusmn;6.5pp across sampling seeds, checked against a wide
-                [30, 60]% band. It catches gross regressions; it is not a second
-                opinion on the production run.
+                moves about &plusmn;6.5pp across sampling seeds (a noted figure, not from committed runs),
+                checked against a wide [30, 60]% band. It catches gross regressions; it is not a second
+                opinion on the production run. The gate uses another statistic: renormalised per-shock medians,
+                unweighted, on data to 2023Q2. With enough draws its UK CPI share is 62.2%, above the band
+                (<a href="https://github.com/PolicyEngine/boe-var-model/pull/52">boe-var-model #52</a>).
               </p>
               </details>
         <details class="xp">

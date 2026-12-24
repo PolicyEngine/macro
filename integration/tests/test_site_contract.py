@@ -174,12 +174,12 @@ def test_paper_landings_publish_the_page_count_of_the_pdf_they_link():
     24 Dec 2026: define-uk 31 -> 32 (one more run-record row and the internal-check
     wording for the clean-room gaps).
 
-    24 Dec 2026 (numbers audit): boe-svar 33 -> 34 (rebuilt on the current run,
+    24 Dec 2026 (numbers audit): boe-svar 33 -> 35 (rebuilt on the current run,
     with a note on which runs the older charts come from).
     """
     expected = {
         "obr-macro": 42,
-        "boe-svar": 34,
+        "boe-svar": 35,
         "frb-us": 39,
         "psl-og": 34,
         "pe-microsim": 25,

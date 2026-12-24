@@ -68,12 +68,14 @@ With augmented data $(Y_*, X_*) = ([Y; Y_d], [X; X_d])$, the posterior is again 
 \end{equation}
 with $\hat{\mathcal{B}}_* = (X_*'X_*)^{-1}X_*'Y_*$, $S_* = (Y_* - X_*\hat{\mathcal{B}}_*)'(Y_* - X_*\hat{\mathcal{B}}_*)$ and $T_*$ the augmented sample size. Sampling is exact and direct (no MCMC): $\Sigma$ from the inverse Wishart, then $\mathcal{B} = \hat{\mathcal{B}}_* + C^{-\prime} Z\, \operatorname{chol}(\Sigma)'$ with $C$ the Cholesky factor of $X_*'X_*$ and $Z$ an $m \times k$ standard normal matrix, so posterior draws are i.i.d.\ and no convergence diagnostics beyond the sign-restriction acceptance statistics of Appendix~\ref{app:diagnostics} are required.
 
-The replication's defaults are $\lambda = 0.2$, $\mu = 1$, $\theta = 1$ (the source paper does not report its hyperparameters). Because the prior is conjugate, the marginal likelihood is available in closed form as a ratio of NIW normalising constants \citep[eq.~5]{giannone2015},
+The production run uses $\lambda = 0.2$, $\mu = 1$, $\theta = 1$ (the source paper does not report its hyperparameters). Because the prior is conjugate, the marginal likelihood is available in closed form as a ratio of NIW normalising constants \citep[eq.~5]{giannone2015},
 \begin{equation}
-\log p(Y) = -\tfrac{Tk}{2}\log\pi
+\begin{aligned}
+\log p(Y) = {}& -\tfrac{Tk}{2}\log\pi
 + \log\frac{\Gamma_k(\tfrac{d_1}{2})}{\Gamma_k(\tfrac{d_0}{2})}
-+ \tfrac{k}{2}\big(\log|X_d'X_d| - \log|X_*'X_*|\big)
-+ \tfrac{d_0}{2}\log|S_0| - \tfrac{d_1}{2}\log|S_1|,
++ \tfrac{k}{2}\big(\log|X_d'X_d| - \log|X_*'X_*|\big) \\
+& + \tfrac{d_0}{2}\log|S_0| - \tfrac{d_1}{2}\log|S_1|,
+\end{aligned}
 \label{eq:lml}
 \end{equation}
 with $d_0 = T_d - m$ and $d_1 = T + T_d - m$ the prior and posterior degrees of freedom and $S_0, S_1$ the corresponding scale matrices. The codebase exposes an optional empirical-Bayes step that maximises \eqref{eq:lml} over $(\lambda, \mu, \theta)$ by grid search refined with Nelder--Mead in log space, the \citet{giannone2015} procedure; Appendix~\ref{app:priors} reports the resulting values next to the defaults.

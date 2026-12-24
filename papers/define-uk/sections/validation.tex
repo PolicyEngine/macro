@@ -25,7 +25,7 @@ Reference artifact well-formed and self-consistent & holds & hermetic artifact c
 \multicolumn{3}{@{}l}{\emph{Can fail --- comparisons against a publication}} \\
 Manual Table~4 macro block, S1 baseline & \textbf{PASS} & \texttt{test\_replication\_baseline.py} \\
 \quad population 16+ and labour force, $\pm0.01$\,m & exact & \\
-\quad real GDP growth at 2030 and 2040 & match to 0.06\,pp & \\
+\quad real GDP growth at 2030 and 2040 & exact; 0.06\,pp off & \\
 \quad unemployment, $\pm0.2$\,pp & within tolerance & \\
 Manual Table~4 total emissions, S1 baseline & \textbf{DIVERGENCE} & \texttt{test\_replication\_baseline.py} \\
 Scenario policy-switch sets vs published descriptions & exact & \texttt{test\_scenario\_design.py} \\
@@ -44,7 +44,7 @@ Clean-room milestone 2 (baseline GDP path vs oracle) & \textbf{OPEN} & \texttt{t
 
 The manual's Table~4 publishes fifteen baseline quantities at 2025, 2030 and 2040. Four of them --- real GDP growth, unemployment, population aged 16 and over, and the labour force --- form the macro block, and it is the one published target this replication passes. Tolerances were population and labour force $\pm0.01$\,m, growth $\pm0.31$\,pp, and unemployment $\pm0.2$\,pp.
 
-Population and labour force reproduce exactly to 0.01\,m at all three dates. Unemployment is within 0.2\,pp at all three, but 2040 misses by $-0.19$\,pp (4.53 against 4.72) and so clears by only 0.01\,pp. Real GDP growth matches exactly at 2030 and to \textbf{0.06\,pp} at 2040. The 2025--40 mean and standard deviation of unemployment reproduce the table to within 0.01\,pp; those of growth do not (mean 2.40 against 2.35, standard deviation 0.62 against 0.71), though both are inside the growth gate. The run is calendar-anchored on the population path, 1987Q1--2040Q4, with 2025 at $t=153$.
+Population and labour force reproduce exactly to 0.01\,m at all three dates. Unemployment is within 0.2\,pp at all three, but 2040 misses by $-0.19$\,pp (4.53 against 4.72) and so clears by only 0.01\,pp. Real GDP growth matches exactly at 2030 and to \textbf{0.06\,pp} at 2040. The 2025--40 mean and standard deviation of unemployment reproduce the table to about 0.01\,pp; those of growth do not (mean 2.40 against 2.35, standard deviation 0.62 against 0.71), though both are inside the growth gate. The run is calendar-anchored on the population path, 1987Q1--2040Q4, with 2025 at $t=153$.
 
 \paragraph{The 2025 growth gate is not independent of the deviation it admits.} At 2025 the run gives 4.66 per cent against Table~4's 4.96 --- a miss of $-0.30$\,pp against a $\pm0.31$\,pp gate. The gate was set \emph{after} the run, and 2025, the only year that comes near its edge, clears by 0.01\,pp. As a test of agreement in 2025 it is doing no work: any tolerance chosen once the deviation is known will admit that deviation. What it is doing is stopping that year drifting further, which is worth having and is not the same claim. \textbf{The informative part of this gate is the pair of matches at 2030 (exact) and 2040 (0.06\,pp)}, which were not fitted to anything.
 
