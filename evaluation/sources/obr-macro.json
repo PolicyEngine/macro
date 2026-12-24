@@ -60,13 +60,13 @@
    "interval": null,
    "benchmark": {
     "kind": "point",
-    "value": 0.6,
+    "value": 0.45,
     "low": null,
     "high": null,
-    "source": "Office for Budget Responsibility, Economic and fiscal outlook, July 2015 (Cm 9088)",
-    "locator": "Box 3.2, p. 39",
-    "url": "https://assets.publishing.service.gov.uk/media/5a817be1ed915d74e6232833/July_2015_EFO.pdf",
-    "quote": "0.6 per cent in the case of cuts to day to day public services",
+    "source": "Office for Budget Responsibility, Dynamic scoring of policy measures in OBR forecasts, 9 November 2023",
+    "locator": "Table 'OBR fiscal multipliers', Public services, year 0",
+    "url": "https://articles.obr.uk/dynamic-scoring-of-policy-measures-in-obr-forecasts/",
+    "quote": "Public services 0.45 0.42 0.29 0.13 0.04",
     "opened": "2026-12-24",
     "approx": false
    },
@@ -74,7 +74,7 @@
     "path": "results/demo_shocks.json",
     "test": "tests/test_demo_shocks_fresh.py::test_run_reform_reproduces_the_committed_shock"
    },
-   "note": "The shock is a real one (+£1.25bn a quarter, chained volumes), so it is set against the 0.6 the OBR applies to real spending. The OBR's newer table gives 0.45 for public services in year 0 and 0.42 in year 1 (OBR, Dynamic scoring of policy measures in OBR forecasts, November 2023, table 'OBR fiscal multipliers', https://articles.obr.uk/dynamic-scoring-of-policy-measures-in-obr-forecasts/), further from this value. Spending enters the GDP identity directly and imports do not respond, so about 1 is accounting, not behaviour. The opt-in published_conventions run imposes 0.6 and is not used here."
+   "note": "The benchmark is year 0 of the OBR's table. The shock starts in the first of these four quarters, so year 0 is our match for them. The article does not define year 0, though its text calls public investment's year-0 value a first-year multiplier. Year 1 is 0.42. The table does not say if the spending is real or cash; the shock here is real (+£1.25bn a quarter, chained volumes). Until 24 December 2026 the benchmark was the July 2015 figure, 0.6, and was changed after this value was known; the row fails on both. Spending enters the GDP identity directly and imports do not respond, so about 1 is accounting, not behaviour. The opt-in published_conventions run imposes the OBR's 0.45 and is not used here."
   },
   {
    "id": "gov_consumption_multiplier_vs_ramey",
@@ -111,10 +111,10 @@
     "value": 0.3,
     "low": null,
     "high": null,
-    "source": "Office for Budget Responsibility, Economic and fiscal outlook, July 2015 (Cm 9088)",
-    "locator": "Box 3.2, p. 39",
-    "url": "https://assets.publishing.service.gov.uk/media/5a817be1ed915d74e6232833/July_2015_EFO.pdf",
-    "quote": "0.3 per cent for income tax and NICs increases",
+    "source": "Office for Budget Responsibility, Dynamic scoring of policy measures in OBR forecasts, 9 November 2023",
+    "locator": "Text above the table 'OBR fiscal multipliers'",
+    "url": "https://articles.obr.uk/dynamic-scoring-of-policy-measures-in-obr-forecasts/",
+    "quote": "income tax changes have a multiplier of 0.3 in the year they are announced",
     "opened": "2026-12-24",
     "approx": false
    },
@@ -122,7 +122,7 @@
     "path": "results/demo_shocks.json",
     "test": "tests/test_tax_scenarios.py::test_income_tax_gdp_per_pound_raised_is_pinned"
    },
-   "note": "1p on the basic rate (£1.725bn a quarter from 2025Q1). GDP and revenue are both in current prices and prices do not move, which equals the real GDP change in per cent for a tax rise of 1% of GDP, the OBR's basis. The OBR's newer table gives 0.33 for tax in year 0 and 0.30 in year 1 (OBR, Dynamic scoring of policy measures in OBR forecasts, November 2023, table 'OBR fiscal multipliers', https://articles.obr.uk/dynamic-scoring-of-policy-measures-in-obr-forecasts/). The profile also differs: the OBR's fades to zero over five years, and this one keeps rising through quarter 12."
+   "note": "1p on the basic rate (£1.725bn a quarter from 2025Q1). GDP and revenue are both in current prices and prices do not move, which equals the real GDP change in per cent for a tax rise of 1% of GDP, the OBR's basis. The 0.3 is the article's figure for income tax. Its table has a single row for all tax, 0.33 in year 0; against 0.33 the gap would be wider, and the row fails on both. The source moved from the OBR's July 2015 outlook to this article on 24 December 2026, with the value unchanged. The profile also differs: the OBR's fades to zero over five years, and this one keeps rising through quarter 12."
   },
   {
    "id": "basic_rate_1p_costing",
