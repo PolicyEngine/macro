@@ -369,11 +369,42 @@ def _two_worker_us_dataset():
     )
 
 
+def _require(module):
+    """The real model, or a skip; with POLICYENGINE_MACRO_REQUIRE_PE=1 (the
+    household-inputs CI job) a missing model fails the test instead."""
+    import importlib
+    import os
+
+    if os.environ.get("POLICYENGINE_MACRO_REQUIRE_PE") == "1":
+        return importlib.import_module(module)
+    return pytest.importorskip(module)
+
+
+def test_required_models_fail_instead_of_skipping(monkeypatch):
+    monkeypatch.setenv("POLICYENGINE_MACRO_REQUIRE_PE", "1")
+    with pytest.raises(ModuleNotFoundError):
+        _require("no_such_country_model")
+
+
+def test_population_impact_refuses_a_us_reform_modifier(monkeypatch):
+    """The US engine would drop it and score the reform without the overlay.
+    Refused before any baseline is built."""
+    monkeypatch.setattr(
+        core, "_pe_pop_baseline",
+        lambda *a: pytest.fail("the refusal must come before any run"),
+    )
+    with pytest.raises(ValueError, match="US engine ignores"):
+        core.pe_population_impact(
+            country="us", reform={"gov.irs.payroll.medicare.rate.employee": 0.02},
+            year=2026, reform_modifier=lambda sim: None,
+        )
+
+
 def test_us_overlay_moves_earnings_and_tax_in_the_real_engine(monkeypatch):
     """The US engine drops a Dynamic's simulation_modifier without an error,
     so this runs the real engine: a fake one cannot show that."""
-    pytest.importorskip("policyengine_us")
-    pe = pytest.importorskip("policyengine")
+    _require("policyengine_us")
+    pe = _require("policyengine")
     from policyengine.core import Simulation
 
     from policyengine_macro.assumptions import EconomicAssumptions
@@ -507,6 +538,8 @@ def test_frbus_shock_incidence_wiring(fake_frbus_incidence):
     assert res["score"]["reform"] == {}
     assert "automatic stabilizers" in res["score"]["quantities"]["revenue"]["basis"]
     assert any("not a reform score" in c for c in res["caveats"])
+    assert core.US_EARNINGS_OVERLAY_CAVEAT in res["caveats"]
+    assert core.US_LABOUR_TAX_CAVEAT not in res["caveats"]
     json.dumps(res)
 
 
@@ -638,6 +671,9 @@ def test_spending_incidence_says_the_spending_is_not_in_the_budget(
         kind="fiscal_spending", size=0.01, persistence=0.8, horizon=4,
     )
     assert any("not the cost of the spending" in c for c in res["caveats"])
+    assert core.US_EARNINGS_OVERLAY_CAVEAT in res["caveats"]
+    assert core.US_LABOUR_TAX_CAVEAT in res["caveats"]
+    assert core.US_LABOUR_TAX_CAVEAT in res["score"]["caveats"]
 
 
 def test_labour_tax_is_us_only():
@@ -649,7 +685,7 @@ def test_labour_tax_is_us_only():
 
 
 def test_us_flat_wage_tax_policy_adds_to_the_statutory_rate():
-    pytest.importorskip("policyengine_us")
+    _require("policyengine_us")
     policy = core._us_flat_wage_tax_policy(2026, 1.0)
     assert policy == {core.US_FLAT_WAGE_TAX_PARAMETER: pytest.approx(0.0245)}
 
@@ -657,7 +693,7 @@ def test_us_flat_wage_tax_policy_adds_to_the_statutory_rate():
 def test_hank_labour_tax_reaches_households_in_the_real_microsim():
     """A worker on $200,000 (above the Social Security cap) pays a flat 1pp
     on every wage dollar, and a cut below the statutory rate pays out."""
-    pytest.importorskip("policyengine_us")
+    _require("policyengine_us")
     from policyengine_us import Simulation
 
     situation = {"people": {"a": {

@@ -3079,6 +3079,17 @@ def pe_population_impact(
 # model; the statutory rate stays underneath it.
 US_FLAT_WAGE_TAX_PARAMETER = "gov.irs.payroll.medicare.rate.employee"
 
+# What the US overlay leaves out, for the caveats of both US incidence tools.
+US_EARNINGS_OVERLAY_CAVEAT = (
+    "only employment income is scaled: other inputs tied to earnings, such as "
+    "pension contributions, tips and overtime, stay at their baseline amounts"
+)
+US_LABOUR_TAX_CAVEAT = (
+    "the labour-tax change is applied through the employee Medicare rate, "
+    "which also feeds the refundable child tax credit for families with three "
+    "or more children, so part of the change can come back to them as credit"
+)
+
 
 def _us_flat_wage_tax_policy(year: int, change_pp: float) -> dict:
     """{parameter: rate} adding ``change_pp`` to the tax on all US wages."""
@@ -4305,6 +4316,8 @@ def frbus_shock_incidence(
         "score: FRB/US has no PolicyEngine-reform bridge, and policy is "
         "identical on both sides of this comparison",
     ]
+    if modifier is not None:
+        caveats.append(US_EARNINGS_OVERLAY_CAVEAT)
     out = {
         "model": "FRB/US shock + PolicyEngine population microsimulation",
         "country": "us",
@@ -4434,6 +4447,10 @@ def hank_shock_incidence(
            if ea.labour_tax_rate_change_pp else
            ", and policy is identical on both sides of this comparison"),
     ]
+    if modifier is not None:
+        caveats.append(US_EARNINGS_OVERLAY_CAVEAT)
+    if ea.labour_tax_rate_change_pp:
+        caveats.append(US_LABOUR_TAX_CAVEAT)
     if kind == "fiscal_spending":
         caveats.append(
             "the budget change covers taxes and benefits only: it includes "
