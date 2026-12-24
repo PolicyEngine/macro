@@ -141,10 +141,10 @@ OBR_URL = "https://github.com/PolicyEngine/obr-macroeconomic-model"
 BOE_URL = "https://github.com/PolicyEngine/boe-var-model"
 FRB_URL = "https://github.com/PolicyEngine/us-frb-model"
 HANK_URL = "https://github.com/PolicyEngine/us-hank-model"
-OBR_REVISION = "05f34fb217468f70a9bbff00fcea2c5495ed75a3"
-BOE_REVISION = "bd77c8814891d64ce948487df0da8e6b22dd2e23"
-FRB_REVISION = "9d9cb08f97e1ae3aa0033e6ac8a23ea14c275702"
-HANK_REVISION = "30db9a4153d111607b7fadffd7ee1fe8de54855e"
+OBR_REVISION = "8c1c149a22acf2d0f5c2f784931b80af06755526"
+BOE_REVISION = "93d4a93f55c0db31382832623feb8ab73fdbb484"
+FRB_REVISION = "fbc39f75c6ffaf53bb18b553b46e5079d9f6d4bd"
+HANK_REVISION = "ad50d1363ea071c4bfabc3c0a9d911fce88fdf7d"
 SOURCE_REVISION_ENV = {
     "POLICYENGINE_MACRO_SOURCE_REVISION_HANK": HANK_REVISION,
 }
@@ -214,9 +214,11 @@ _FRB_PRUNE = " && ".join([
 image = (
     modal.Image.debian_slim(python_version="3.12")
     .pip_install(
-        "numpy",
-        "scipy",
-        "pandas",
+        # The versions the live image was built with on 14 Dec 2026. Unpinned,
+        # a rebuild of this layer could move a model's results.
+        "numpy==2.5.5",
+        "scipy==1.18.1",
+        "pandas==3.1.2",
         "matplotlib",
         "openpyxl",
         "requests",

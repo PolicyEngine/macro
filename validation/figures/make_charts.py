@@ -35,6 +35,8 @@ ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 import chartkit  # noqa: E402  (stdlib-only, repo root)
+sys.path.insert(0, str(ROOT / "tools"))
+from model_hero import model_pins  # noqa: E402  the commits integration/pyproject.toml installs
 
 
 # ---------------------------------------------------------------- helpers
@@ -395,14 +397,14 @@ def chart_svar_fevd():
          "bars": [{"name": "ours", "value": ours["cpi"], "series": 1},
                   {"name": "paper", "value": paper["cpi"], "series": 2}]},
     ]
-    # The production run's draws (10,000 drawn, 731 accepted, ESS 333.3) are in
-    # boe-var-model results/summary.md at bd77c88, not in this artifact, so the
+    # The production run's draws (10,000 drawn, 731 accepted, ESS 302.4) are in
+    # boe-var-model results/summary.md at 93d4a93, not in this artifact, so the
     # chart does not restate them. The 68% bands are the 600-draw check
     # configuration's, and are labelled as such rather than attached to the
     # production bars as if they had been measured on them.
     # The sign of the gap is data, not a constant: the CPI share was 8.5 points
-    # short until boe-var-model #34 and is 2.0 above since, and a description
-    # that hard-codes "short" would have gone on saying so.
+    # short until boe-var-model #34, then 2.0 above, and is 0.1 short with the
+    # corrected weights. A description that hard-codes "short" would have gone on saying so.
     def _gap(o, p):
         return f"{abs(o - p):.1f} points {'short' if o < p else 'above'}"
 
@@ -1365,6 +1367,80 @@ BUILDERS = [
 ]
 
 
+SVAR = "papers/boe-svar/figures/"
+OBR = "papers/obr-macro/figures/"
+TRANSCRIBED = "validation/figures/chart_data.json"
+
+# chart id -> (files here, (model, file in its repository) or None, note).
+# The source line under each chart and the table in README.md are written from
+# this. A model file is linked at the pinned commit, so a re-pin moves the link:
+# check then that the file still holds the plotted numbers.
+SOURCES = {
+    "pe-costing": (("papers/pe-microsim/figures/basic_rate_costing.json", TRANSCRIBED), None, ""),
+    "obr-reform": (("papers/pe-microsim/figures/basic_rate_costing.json", TRANSCRIBED), None,
+                   "The working paper&rsquo;s panel B used the earlier 4.x figures (6.46 and an interpolated 6.92)."),
+    "obr-anchored": ((OBR + "fig_anchored_data.csv",), ("obr", "results/site_figures.json"),
+                     "The CSV holds the quarterly paths. The model repository&rsquo;s file holds the average gaps."),
+    "obr-freerun": ((OBR + "fig_free_running_data.csv", OBR + "fig_anchored_data.csv"),
+                    ("obr", "docs/calibration_scorecard.md"),
+                    "The CSVs hold the quarterly paths. The scorecard holds the free-running average gap."),
+    "obr-computed-share": ((TRANSCRIBED,), ("obr", "docs/calibration_scorecard.md"), ""),
+    "obr-outturn": ((OBR + "fig_outturn_data.csv", "{ons_vintage}", TRANSCRIBED), None,
+                    "Emulator and EFO: the first file. ONS outturns: the pinned vintage file, which "
+                    "<code>chart_data.json</code> names. The paper scored "
+                    "against the 14 May 2026 first estimate (0.1, 0.2, 0.2 and 0.6)."),
+    "svar-fevd": ((SVAR + "comparison_numbers.json", SVAR + "figure_numbers.json"), ("svar", "results/summary.md"),
+                  "The bars come from <code>comparison_numbers.json</code>. The chart&rsquo;s text description also "
+                  "quotes the smaller run in <code>figure_numbers.json</code>."),
+    "svar-fan": ((SVAR + "figure_numbers.json", SVAR + "make_figures.py"), None,
+                 "Medians and bands: <code>figure_numbers.json</code>. ONS outturns: the <code>outturn_gdp</code> and "
+                 "<code>outturn_cpi</code> lists in <code>make_figures.py</code>."),
+    "svar-coverage": ((SVAR + "coverage_evaluation.json",), ("svar", "results/coverage_evaluation.json"), ""),
+    "svar-skill-all": ((SVAR + "rolling_evaluation.json",), ("svar", "results/rolling_evaluation.json"),
+                       "Shares of squared error by origin: <code>worst_origin_mse_share.drift</code>."),
+    "svar-winrate": ((SVAR + "rolling_evaluation.json",), ("svar", "results/rolling_evaluation.json"), ""),
+    "frbus-residuals": ((TRANSCRIBED,), ("frb-us", "VALIDATION.md"), ""),
+    "hank-targets": (("papers/us-hank/figures/replication.json",), ("us-hank", "docs/VALIDATION.md"), ""),
+    "define-emissions": (("validation/figures/data/define_emissions_divergence.csv", TRANSCRIBED), None,
+                         "The CSV holds the levels, rounded to whole MtCO<sub>2</sub>e. The percentages are the gated "
+                         "ratios in <code>chart_data.json</code>. Worked out from the rounded levels they are "
+                         "&minus;3.4%, &minus;10.2% and &minus;23.1%."),
+}
+README = HERE / "README.md"
+README_RE = re.compile(r"(<!-- chart-sources:begin -->\n).*?(<!-- chart-sources:end -->)", re.S)
+
+
+def source_of(chart_id: str):
+    """(local paths, (repository, commit, path) or None, note) for one chart."""
+    local, upstream, note = SOURCES[chart_id]
+    ons = load_transcribed()["obr_outturn"]["ons_vintage_file"]
+    local = tuple(path.format(ons_vintage=ons) for path in local)
+    for path in local:
+        if not (ROOT / path).is_file():
+            raise FileNotFoundError(f"{chart_id}: {path}")
+    if upstream:
+        model, path = upstream
+        upstream = (*model_pins()[model], path)
+    return local, upstream, note
+
+
+def readme_table() -> str:
+    """The chart-to-file table. It names no commit, so a re-pin leaves it alone."""
+    lines = ["| Chart | Files here | File in the model repository, at the pin |", "| --- | --- | --- |"]
+    for chart_id, _, _ in BUILDERS:
+        local, upstream, _ = source_of(chart_id)
+        there = f"`{upstream[0].split('/')[1]}`: `{upstream[2]}`" if upstream else "none"
+        lines.append(f"| `{chart_id}` | {', '.join(f'`{path}`' for path in local)} | {there} |")
+    return "\n".join(lines) + "\n"
+
+
+def render_readme(text: str) -> str:
+    new, count = README_RE.subn(lambda m: m.group(1) + readme_table() + m.group(2), text)
+    if count != 1:
+        sys.exit("expected one chart-sources block in validation/figures/README.md")
+    return new
+
+
 def chart_re(chart_id: str) -> re.Pattern:
     return chartkit.block_re(chart_id)
 
@@ -1387,7 +1463,7 @@ def render_page(page: str, html: str) -> str:
                 f'expected exactly one data-chart="{chart_id}" SVG in {page}, '
                 f"found {len(matches)}"
             )
-        svg = as_block(build())
+        svg = chartkit.add_source(as_block(build()), chartkit.file_source(*source_of(chart_id)))
         html = pattern.sub(lambda _m: svg, html)
     return html
 
@@ -1401,13 +1477,14 @@ def main():
     for _, _, target in BUILDERS:
         if target not in pages:
             pages.append(target)
+    pages.append(str(README.relative_to(ROOT)))
 
     stale = []
     written = 0
     for page in pages:
         path = ROOT / page
         html = path.read_text()
-        new = render_page(page, html)
+        new = render_readme(html) if path == README else render_page(page, html)
         if new == html:
             continue
         if args.check:
@@ -1415,7 +1492,7 @@ def main():
         else:
             path.write_text(new)
             written += 1
-            print(f"rewrote charts in {page}")
+            print(f"rewrote {page}")
 
     if args.check:
         if stale:
@@ -1423,7 +1500,7 @@ def main():
             for page in stale:
                 print(f"  {page}")
             return 1
-        print("validation charts are up to date on all model pages.")
+        print("validation charts and their source table are up to date.")
         return 0
     if not written:
         print("no change.")

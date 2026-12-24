@@ -22,7 +22,7 @@ STYLESHEET = re.compile(r'href="/style\.css(?:\?v=[0-9]+)?"')
 # changes in a way a cached copy would render wrongly; ``render`` writes it
 # into every page and the generators read it from here (economy/topics.py,
 # notes/generate_release_notes.py), so no page can be left on an old copy.
-STYLE_VERSION = 51
+STYLE_VERSION = 53
 STYLE_HREF = f"/style.css?v={STYLE_VERSION}"
 
 # Inter (latin) is the body face on every page, but the browser only finds the
@@ -40,12 +40,13 @@ FONT_PRELOAD = (
 
 DESTINATIONS = (
     # Shell v3 (redesign r12): a product header. The brand is the way home,
-    # so there is no Home tab; the three sections follow in reading order:
-    # the scored record, the models, then how to run them.
+    # so there is no Home tab; the sections follow in reading order: the
+    # scored record, the models, how they check out, then how to run them.
     # Home leads the tab bar (Vahid, 16 Nov), as well as the brand linking home.
     ("home", "/", "Home", "nav-tab"),
     ("forecasts", "/forecasts", "Forecasts", "nav-tab"),
     ("models", "/models", "Models", "nav-tab"),
+    ("evaluation", "/evaluation", "Evaluation", "nav-tab"),
     ("use", "/connect", "Use", "nav-tab"),
 )
 
@@ -59,6 +60,7 @@ ICONS = {
     "home": '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
     "forecasts": '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/>',
     "models": '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
+    "evaluation": '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
     "use": '<path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/>',
     "github": '<path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/>',
     "arrow-right": '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
@@ -97,7 +99,7 @@ ICONS = {
     "scale": '<path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>',
 }
 # Legacy name: generators written before r12 import VIEW_ICONS.
-VIEW_ICONS = {key: ICONS[key] for key in ("home", "models", "forecasts", "use")}
+VIEW_ICONS = {key: ICONS[key] for key in ("home", "models", "evaluation", "forecasts", "use")}
 
 # Model id -> icon, so every surface shows the same mark for a model.
 MODEL_ICONS = {
@@ -180,6 +182,7 @@ PAGE_NAMES = {
     "/economy/us/topics/reform": "Tax and benefit reform",
     "/models": "Models",
     "/models/compare": "Same question",
+    "/evaluation": "Evaluation",
     "/obr": "OBR emulator",
     "/svar": "BoE SVAR",
     "/frb-us": "FRB/US",
@@ -487,6 +490,8 @@ def section(path: Path) -> str | None:
     # view tab agrees with the crumb instead of leaving no tab chosen.
     if root == "notes":
         return "forecasts"
+    if root == "evaluation":
+        return "evaluation"
     if root == "connect":
         return "use"
     return None

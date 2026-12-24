@@ -65,9 +65,9 @@ def obr_chart() -> str:
         '<figure class="vfig current-outlook">',
         chartkit.figure("\n".join(out), unit="October 2026 EFO outlook, index, 2026Q1 = 100",
                         legend=[("ln-s2s", "Real GDP"), ("ln-s3", "Household consumption")],
-                        source_short="OBR October 2026 EFO",
-                        source='<a class="mono" href="https://github.com/PolicyEngine/macro/blob/main/'
-                               'papers/obr-macro/figures/current_outlook.csv">'
+                        source_short='OBR October 2026 EFO, <a href="/papers/obr-macro/figures/current_outlook.csv">'
+                                     'current_outlook.csv</a>',
+                        source='<a class="mono" href="/papers/obr-macro/figures/current_outlook.csv">'
                                'papers/obr-macro/figures/current_outlook.csv</a>'),
         "</figure>",
     ])
@@ -125,10 +125,11 @@ def boe_chart() -> str:
     out.append("</svg>")
     return "\n".join([
         '<figure class="vfig current-outlook">',
-        chartkit.figure("\n".join(out), legend=[
+        chartkit.add_source(chartkit.figure("\n".join(out), legend=[
             ("ln-s1", "median"), ("sw-band68", "68% band"), ("sw-band90", "90% band"),
         ], unit="UK real GDP, % change on a year earlier",
             notes=[f"Forecast made {data['generated']} from data through {data['data_edge']}."]),
+            chartkit.file_source((f"forecasts/rounds/{data['source_round']}/boe-svar.json",))),
         f"<figcaption>Bands are raw posterior quantiles, not rescaled to measured coverage; the calibrated version, with the CPI fan, is on the <a href='/forecasts#open'>forecast record</a>."
         f"<details class=\"expander\"><summary>Run details</summary><p>Live-facing forecast, distinct from the frozen 2024Q2 validation experiment. Data through {data['data_edge']}; forecast begins {data['forecast_start']}. Estimated on {data['estimation_sample'].replace('-', '&ndash;')}; a separate forecast run, {data['accepted']} of {data['draws']:,} posterior draws accepted, not the production estimation run behind the <a href='/svar/methodology'>methodology</a> and validation figures. {_shock_run_note(data)} Source: the archived round <a href='/forecasts/rounds/{data['source_round']}/boe-svar.json'><code>forecasts/rounds/{data['source_round']}/boe-svar.json</code></a>, shown through <code>papers/boe-svar/figures/current_forecast.json</code>.</p></details></figcaption>",
         "</figure>",

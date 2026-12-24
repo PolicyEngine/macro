@@ -290,11 +290,10 @@ MODEL_QUALITY = {
             "real data to numerical precision.",
             "Keep all exact invariants hard-gated for every specification.",
         ),
-        # Figures in this entry and the next are read at boe-var-model bd77c88
-        # (the result files are unchanged since 17f5d82; data through 2026Q2,
-        # world CPI seasonally adjusted in #34), the run
-        # vintage cited on /svar/validation; the values before #34 are at
-        # c827ab8 (UK CPI global share 41.5%, smallest q 0.39, Bank Rate 0.79).
+        # Figures in this entry and the next are read at boe-var-model 93d4a93
+        # (importance weights corrected 24 Dec 2026; data through 2026Q2), the
+        # run vintage cited on /svar/validation; the values before the
+        # correction are at bd77c88 (global shares 37.6% and 52.0%).
         "predictive_validation": _quality(
             "weak",
             "No demonstrated skill against a random walk with drift on any "
@@ -315,11 +314,11 @@ MODEL_QUALITY = {
             "moderate",
             "On the paper's own definition -- the posterior mean of the "
             "per-draw group share of TOTAL four-quarter-ahead variance -- UK "
-            "GDP replicates (37.6% against ~40%) and UK CPI is close on the "
-            "mean (52.0% against ~50%); the 68% bands are roughly +/-14pp and "
+            "GDP replicates (36.8% against ~40%) and UK CPI is close on the "
+            "mean (49.9% against ~50%); the 68% bands are roughly +/-14pp and "
             "+/-17pp, wider than either gap. The domestic share of UK CPI is "
-            "about 15pp short (24.8% against ~40%), and monetary policy "
-            "explains 11.2% of UK GDP variance against about 20% read off the "
+            "about 15pp short (25.3% against ~40%), and monetary policy "
+            "explains 11.5% of UK GDP variance against about 20% read off the "
             "paper's figure. Proxy world aggregates remain a candidate "
             "explanation.",
             "Show conclusions across lag, prior, proxy-data and weighting grids "
@@ -398,11 +397,13 @@ MODEL_QUALITY = {
             "paper's production grids. The model repo's replication suite gates "
             "the seven Table B.III parameters (vphi after the wage-markup "
             "convention conversion), market clearing and shock-response signs "
-            "against Econometrica 2021, and the one impulse-response magnitude "
-            "the paper states: impact consumption after a -5pp Taylor-rule "
-            "shock (Fig. 7a), 1.485% against 1.46%, reading the shock in "
-            "annualised points, which the paper does not state. Every other "
-            "IRF magnitude is a regression pin on this implementation.",
+            "against Econometrica 2021. Response magnitudes are not "
+            "established: the paper states one, impact consumption after a "
+            "-5pp Taylor-rule shock, as 1.46% in the working paper and 0.86% "
+            "in Econometrica, and neither states its units. The model gives "
+            "1.485% of consumption and 0.864% of output; each reading was "
+            "picked because it matches. Every other IRF magnitude is a "
+            "regression pin on this implementation.",
             "Keep the replication gates hard-failing and extend them across "
             "all three shock kinds and both variants.",
         ),
@@ -615,15 +616,17 @@ MODEL_QUALITY = {
             "tolerances. The clean-room Python reimplementation registers "
             "every printed equation (§3.1-§3.4.7) and solves the whole model "
             "quarter by quarter, but does not reproduce the upstream run: "
-            "baseline GDP falls up to 44% below it by 2040, mostly through "
-            "undiagnosed equity-revaluation equations, and its own green "
-            "public investment multiplier is about 1.52 against 2.25 "
-            "upstream from the 2027 policy start. Every served number comes from the cached upstream "
-            "run. Where the outputs follow a different form from the manual "
+            "baseline nominal GDP is up to 1.232% from it, real GDP up to "
+            "1.402% and emissions up to 9.23%, against a 0.2% gate on GDP. It "
+            "does not reproduce the published run's response to green "
+            "investment, so it is not used for any served number: those come "
+            "from the cached upstream run "
+            "(https://github.com/PolicyEngine/define-uk-model/blob/"
+            "0ae2cf061e0a71c5ba9fb602b116b13302c04ca7/VALIDATION.md). Where the outputs follow a different form from the manual "
             "as printed, the form is recovered from the outputs alone "
             "(empirical.py) rather than absorbed into a tolerance.",
-            "Diagnose the equity-revaluation gap and reproduce the upstream "
-            "run, closing milestone 2.",
+            "Reproduce the upstream baseline within 0.2% on GDP, closing "
+            "milestone 2, and its response to green investment.",
         ),
         "predictive_validation": _quality(
             "not_applicable",

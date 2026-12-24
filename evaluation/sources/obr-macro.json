@@ -1,0 +1,224 @@
+{
+ "schema": 1,
+ "model_id": "obr-macro",
+ "generator": "scripts/build_evaluation.py",
+ "data_vintage": "OBR Economic and fiscal outlook, October 2026; OBR model listing, October 2025",
+ "checks": [
+  {
+   "id": "bank_rate_100bp_gdp_peak",
+   "role": "held_out",
+   "value": -0.0575,
+   "unit": "% of baseline real GDP",
+   "interval": null,
+   "benchmark": {
+    "kind": "range",
+    "value": null,
+    "low": -0.35,
+    "high": -0.2,
+    "source": "Bank of England, The transmission mechanism of monetary policy, Quarterly Bulletin, May 1999",
+    "locator": "p. 170 and Chart 1",
+    "url": "https://www.bankofengland.co.uk/-/media/boe/files/quarterly-bulletin/1999/the-transmission-mechanism-of-monetary-policy.pdf",
+    "quote": "maximum fall of between 0.2% and 0.35% of GDP after around five quarters",
+    "opened": "2026-12-24",
+    "approx": false
+   },
+   "evidence": {
+    "path": "results/demo_shocks.json",
+    "test": "tests/test_demo_shocks_fresh.py::test_run_reform_reproduces_the_committed_shock"
+   },
+   "note": "Same shock as the Bank's: +1pp held for one year, then back to base. The peak here is in quarter 4. Bank Rate reaches GDP only through household interest flows and consumption; investment, sterling, house prices and gilt yields do not respond. The Bank's simulation assumes a monetary policy rule (p. 170) and this one has none. The opt-in monetary_conditioning overlay is not used."
+  },
+  {
+   "id": "bank_rate_100bp_inflation_peak",
+   "role": "held_out",
+   "value": 0.0,
+   "unit": "percentage points, annual CPI inflation",
+   "interval": null,
+   "benchmark": {
+    "kind": "range",
+    "value": null,
+    "low": -0.4,
+    "high": -0.2,
+    "source": "Bank of England, The transmission mechanism of monetary policy, Quarterly Bulletin, May 1999",
+    "locator": "p. 162; path in Chart 2, p. 170",
+    "url": "https://www.bankofengland.co.uk/-/media/boe/files/quarterly-bulletin/1999/the-transmission-mechanism-of-monetary-policy.pdf",
+    "quote": "reduce inflation by around 0.2 percentage points to 0.4 percentage points",
+    "opened": "2026-12-24",
+    "approx": false
+   },
+   "evidence": {
+    "path": "results/demo_shocks.json",
+    "test": "tests/test_demo_shocks_fresh.py::test_run_reform_reproduces_the_committed_shock"
+   },
+   "note": "Same run as the GDP row, over 12 quarters, so it covers the second and third years where the Bank finds the peak. CPI is an input in the published listing, so it cannot respond: the zero is a missing channel, not an estimate of no effect."
+  },
+  {
+   "id": "gov_consumption_multiplier_y1",
+   "role": "held_out",
+   "value": 1.0184,
+   "unit": "real GDP per real pound, first-year total",
+   "interval": null,
+   "benchmark": {
+    "kind": "point",
+    "value": 0.6,
+    "low": null,
+    "high": null,
+    "source": "Office for Budget Responsibility, Economic and fiscal outlook, July 2015 (Cm 9088)",
+    "locator": "Box 3.2, p. 39",
+    "url": "https://assets.publishing.service.gov.uk/media/5a817be1ed915d74e6232833/July_2015_EFO.pdf",
+    "quote": "0.6 per cent in the case of cuts to day to day public services",
+    "opened": "2026-12-24",
+    "approx": false
+   },
+   "evidence": {
+    "path": "results/demo_shocks.json",
+    "test": "tests/test_demo_shocks_fresh.py::test_run_reform_reproduces_the_committed_shock"
+   },
+   "note": "The shock is a real one (+£1.25bn a quarter, chained volumes), so it is set against the 0.6 the OBR applies to real spending. The OBR's newer table gives 0.45 for public services in year 0 and 0.42 in year 1 (OBR, Dynamic scoring of policy measures in OBR forecasts, November 2023, table 'OBR fiscal multipliers', https://articles.obr.uk/dynamic-scoring-of-policy-measures-in-obr-forecasts/), further from this value. Spending enters the GDP identity directly and imports do not respond, so about 1 is accounting, not behaviour. The opt-in published_conventions run imposes 0.6 and is not used here."
+  },
+  {
+   "id": "gov_consumption_multiplier_vs_ramey",
+   "role": "held_out",
+   "value": 1.029,
+   "unit": "real GDP per real pound, cumulative over 12 quarters",
+   "interval": null,
+   "benchmark": {
+    "kind": "range",
+    "value": null,
+    "low": 0.6,
+    "high": 1.0,
+    "source": "Ramey, V. A. (2019), Ten Years after the Financial Crisis: What Have We Learned from the Renaissance in Fiscal Research?, Journal of Economic Perspectives 33(2), 89-114",
+    "locator": "Abstract, p. 89",
+    "url": "https://www.aeaweb.org/articles?id=10.1257/jep.33.2.89",
+    "quote": "0.6 to 1 for spending multipliers",
+    "opened": "2026-12-24",
+    "approx": false
+   },
+   "evidence": {
+    "path": "results/demo_shocks.json",
+    "test": "tests/test_demo_shocks_fresh.py::test_run_reform_reproduces_the_committed_shock"
+   },
+   "note": "Cumulative over the full 12-quarter run, the nearest match to the average multipliers the paper surveys; the first-year figure is above 1 too. Only the abstract was read. It prints this range for average spending multipliers, but the match on country, financing and monetary response was not checked. In this run Bank Rate and taxes do not respond, and the spending is borrowed."
+  },
+  {
+   "id": "income_tax_multiplier_y1",
+   "role": "held_out",
+   "value": 0.1575,
+   "unit": "current-price GDP lost per pound raised, first-year total",
+   "interval": null,
+   "benchmark": {
+    "kind": "point",
+    "value": 0.3,
+    "low": null,
+    "high": null,
+    "source": "Office for Budget Responsibility, Economic and fiscal outlook, July 2015 (Cm 9088)",
+    "locator": "Box 3.2, p. 39",
+    "url": "https://assets.publishing.service.gov.uk/media/5a817be1ed915d74e6232833/July_2015_EFO.pdf",
+    "quote": "0.3 per cent for income tax and NICs increases",
+    "opened": "2026-12-24",
+    "approx": false
+   },
+   "evidence": {
+    "path": "results/demo_shocks.json",
+    "test": "tests/test_tax_scenarios.py::test_income_tax_gdp_per_pound_raised_is_pinned"
+   },
+   "note": "1p on the basic rate (£1.725bn a quarter from 2025Q1). GDP and revenue are both in current prices and prices do not move, which equals the real GDP change in per cent for a tax rise of 1% of GDP, the OBR's basis. The OBR's newer table gives 0.33 for tax in year 0 and 0.30 in year 1 (OBR, Dynamic scoring of policy measures in OBR forecasts, November 2023, table 'OBR fiscal multipliers', https://articles.obr.uk/dynamic-scoring-of-policy-measures-in-obr-forecasts/). The profile also differs: the OBR's fades to zero over five years, and this one keeps rising through quarter 12."
+  },
+  {
+   "id": "basic_rate_1p_costing",
+   "role": "by_construction",
+   "value": 6.464,
+   "unit": "£bn a year, 2026-27",
+   "interval": null,
+   "benchmark": {
+    "kind": "none",
+    "value": null,
+    "low": null,
+    "high": null,
+    "source": null,
+    "locator": null,
+    "url": null,
+    "quote": null,
+    "opened": null,
+    "approx": false
+   },
+   "evidence": {
+    "path": "results/demo_shocks.json",
+    "test": "tests/test_model_invariants.py::test_basic_rate_costing_is_within_15pct_of_hmrc_reckoner"
+   },
+   "note": "Not an output of this model. The figure is the PolicyEngine UK microsimulation's static costing, which the emulator takes as given as the size of a household-income shock. For comparison, HMRC gives £6.9bn for the same year (HM Revenue & Customs, Direct effects of illustrative tax changes, June 2025, section 5, Income Tax rates, basic rate row, 2026 to 2027 column, https://www.gov.uk/government/statistics/direct-effects-of-illustrative-tax-changes/direct-effects-of-illustrative-tax-changes-bulletin-january-2025); this costing is 6.3% lower. HMRC's figure includes behavioural responses and this one does not. Only 2026-27 is matched. In 2028-29 HMRC gives £8.2bn and the costing, interpolated between its 2026 and 2030 values, is about £6.9bn, so the gap is wider."
+  },
+  {
+   "id": "anchored_baseline_gap_gdp",
+   "role": "by_construction",
+   "value": 0.242,
+   "unit": "% mean absolute gap, 2025Q1 to 2027Q4",
+   "interval": null,
+   "benchmark": {
+    "kind": "none",
+    "value": null,
+    "low": null,
+    "high": null,
+    "source": null,
+    "locator": null,
+    "url": null,
+    "quote": null,
+    "opened": null,
+    "approx": false
+   },
+   "evidence": {
+    "path": "results/site_figures.json",
+    "test": "tests/test_model_invariants.py::test_anchored_reproduces_efo_published_aggregates"
+   },
+   "note": "Against the October 2026 EFO. Add-factors hold the baseline on the EFO path, so a small gap says nothing about accuracy."
+  },
+  {
+   "id": "free_running_gap_gdp",
+   "role": "regression_pin",
+   "value": 4.2404,
+   "unit": "% mean absolute gap, 2025Q1 to 2027Q4",
+   "interval": null,
+   "benchmark": {
+    "kind": "none",
+    "value": null,
+    "low": null,
+    "high": null,
+    "source": null,
+    "locator": null,
+    "url": null,
+    "quote": null,
+    "opened": null,
+    "approx": false
+   },
+   "evidence": {
+    "path": "results/calibration_scorecard.json",
+    "test": "tests/test_model_invariants.py::test_raw_calibration_scorecard_does_not_regress"
+   },
+   "note": "The emulator with add-factors off, against the October 2026 EFO. It measures this emulator's closure and its unpublished inputs. It is not an error in the OBR's forecast, and nothing here is compared with outturn."
+  },
+  {
+   "id": "free_running_gap_consumption",
+   "role": "regression_pin",
+   "value": 7.2332,
+   "unit": "% mean absolute gap, 2025Q1 to 2027Q4",
+   "interval": null,
+   "benchmark": {
+    "kind": "none",
+    "value": null,
+    "low": null,
+    "high": null,
+    "source": null,
+    "locator": null,
+    "url": null,
+    "quote": null,
+    "opened": null,
+    "approx": false
+   },
+   "evidence": {
+    "path": "results/calibration_scorecard.json",
+    "test": "tests/test_model_invariants.py::test_raw_calibration_scorecard_does_not_regress"
+   },
+   "note": "As for GDP. Consumption is the demand component the emulator solves itself; exports, imports and total investment are held at the EFO's values, so they show no gap."
+  }
+ ]
+}

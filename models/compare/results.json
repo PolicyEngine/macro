@@ -1,38 +1,38 @@
 {
   "schema": 1,
-  "version": "2026-12-14.1",
-  "date": "2026-12-14",
+  "version": "2026-12-24.1",
+  "date": "2026-12-24",
   "title": "Same question, every model: cross-model scenario battery",
   "issue": "https://github.com/PolicyEngine/macro/issues/213",
-  "about": "Battery run on 6 Nov 2026 on the hosted PolicyEngine Macro MCP (adapter 0.2.0). Cells with a stored path were fetched for this file; cells marked 'battery' are the values from the same day's battery (macro#213), stored with their exact call. Committed cells are read from a model repository's own outputs, with no solve. Regenerate the FRB/US cells with models/compare/run_battery.py --refresh frb-us.",
+  "about": "Battery run on 6 Nov 2026 on the hosted PolicyEngine Macro MCP (adapter 0.2.0). Cells with a stored path were fetched for this file; cells marked 'battery' are the values from the same day's battery (macro#213), stored with their exact call. Committed cells are read from a model repository's own outputs, with no solve. The FRB/US, US HANK and SVAR rows were refreshed on 24 Dec 2026. Regenerate the FRB/US and US HANK cells with models/compare/run_battery.py --refresh.",
   "models": {
     "obr": {
       "name": "OBR emulator",
       "country": "UK",
       "href": "/obr",
       "repo": "https://github.com/PolicyEngine/obr-macroeconomic-model",
-      "revision": "05f34fb (October 2026 EFO, anchored, nominal-GDP pin; forecast population on the EFO path, #74; nominal-consistent spending shock, #75; rate, spending and tax rows re-run 2026-12-14, unchanged from the 0e44ec8 runs of 2026-11-19)"
+      "revision": "8c1c149 (October 2026 EFO, anchored, nominal-GDP pin; forecast population on the EFO path, #74; nominal-consistent spending shock, #75; rate, spending and tax rows run 2026-12-14 at 05f34fb; the committed results at 8c1c149 hold the same numbers)"
     },
     "svar": {
       "name": "BoE SVAR",
       "country": "UK",
       "href": "/svar",
       "repo": "https://github.com/PolicyEngine/boe-var-model",
-      "revision": "review branch 69f645e + PR #17"
+      "revision": "93d4a93 (corrected importance weights; +100bp row from results/irf_reference.json: 10,000 draws, seed 20260812, 731 accepted, effective sample size 302.4)"
     },
     "frb-us": {
       "name": "FRB/US",
       "country": "US",
       "href": "/frb-us",
       "repo": "https://github.com/PolicyEngine/us-frb-model",
-      "revision": "9d9cb08f97e1ae3aa0033e6ac8a23ea14c275702 (rows with stored paths re-run 2026-12-14; identical to the 162cfe6 runs of 2026-11-18 and the 846eeb5c runs of 2026-11-16)"
+      "revision": "fbc39f75c6ffaf53bb18b553b46e5079d9f6d4bd (rows with stored paths re-run 2026-12-24 from 2026Q3; identical to the 9d9cb08 runs of 2026-12-14)"
     },
     "us-hank": {
       "name": "US HANK",
       "country": "US",
       "href": "/us-hank",
       "repo": "https://github.com/PolicyEngine/us-hank-model",
-      "revision": "30db9a4153d111607b7fadffd7ee1fe8de54855e (rows with stored paths re-run 2026-12-14; identical to the 58353e5 runs of 2026-11-18)"
+      "revision": "ad50d1363ea071c4bfabc3c0a9d911fce88fdf7d (rows with stored paths re-run 2026-12-24; the monetary rows moved from persistence 0.9 to 0.61)"
     },
     "define": {
       "name": "DEFINE-UK",
@@ -136,7 +136,7 @@
         }
       ],
       "notes": [
-        "GDP per pp-quarter divides the peak GDP effect by the rate path's size to the peak. HANK's GDP peaks on impact, so its figure divides by the realised real-rate path over all 12 quarters instead; the other rows use the nominal policy rate, which is close to the real rate in FRB/US because its inflation barely moves. On HANK's rstar path (10 pp-quarters at ρ = 0.9) the figure would be about 0.04%, so HANK's 0.16 and FRB/US's 0.15 are not like-for-like.",
+        "GDP per pp-quarter divides the peak GDP effect by the rate path's size to the peak. HANK's GDP peaks on impact, so its figure divides by the realised real-rate path over all 12 quarters instead; the other rows use the nominal policy rate, which is close to the real rate in FRB/US because its inflation barely moves. On HANK's rstar path (2.6 pp-quarters at ρ = 0.61) the figure would be about 0.19%, so HANK's 0.23 and FRB/US's 0.15 are not like-for-like.",
         "HANK reports inflation as a quarterly rate; this page multiplies it by 4 to give an annual rate."
       ],
       "gaps": {
@@ -161,11 +161,11 @@
           },
           {
             "label": "Horizon",
-            "text": "The benchmark and the OBR row are read at about a year (the OBR row peaks at q4). The SVAR row is read at h = 8; its response is there on impact, roughly flat to h = 8, and does not fade: its rate path has a unit root (a shock never fully dies out), so neither Bank Rate nor GDP returns within five years."
+            "text": "The benchmark and the OBR row are read at about a year (the OBR row peaks at q4). The SVAR row is read at h = 8; its response is there on impact, grows a little to h = 8, and does not fade: its rate path has a unit root (a shock never fully dies out), so neither Bank Rate nor GDP returns within five years."
           },
           {
             "label": "Monetary response",
-            "text": "In the benchmark the rate returns after a year by assumption. The OBR emulator has no policy rule and no price response, so nothing feeds back to the rate. In the SVAR the Bank's usual reaction is part of the estimated dynamics and the rate stays high, so more tightening accumulates: per pp-quarter the gap narrows from 4.6–8× to 2–4×."
+            "text": "In the benchmark the rate returns after a year by assumption. The OBR emulator has no policy rule and no price response, so nothing feeds back to the rate. In the SVAR the Bank's usual reaction is part of the estimated dynamics and the rate stays high, so more tightening accumulates: per pp-quarter the gap narrows from 5–9× to 2–4×."
           },
           {
             "label": "What narrows the gap, OBR emulator",
@@ -177,10 +177,10 @@
           },
           {
             "label": "What narrows the gap, BoE SVAR",
-            "text": "Part of it is the replication, not the method. For a one-standard-deviation surprise (8bp on Bank Rate on impact in the Bank's paper, 9bp in the replication), the paper's GDP response is −0.12% on impact and fades to −0.07% by five years, while the replication's persists: −0.14% on impact, −0.16% at two years and −0.17% at five. The figures are from the benchmark in boe-var-model #37, not yet merged; the paper's medians are read from its figures. The row above uses the fast test fixture and normalises the surprise to 25bp on impact; the effect per basis point is about the same. Scaled to 100bp the same way, the paper's own figure is also above the 1999 range. Open.",
+            "text": "Part of it is the replication, not the method. For a one-standard-deviation surprise (8bp on Bank Rate on impact in the Bank's paper, 9bp in the replication), the paper's GDP response is −0.12% on impact and fades to −0.07% by five years, while the replication's persists: −0.14% on impact, −0.16% at two years and −0.17% at five. The paper's medians are read from its figures. The row above is the same run, with the surprise normalised to 25bp on impact. Scaled to 100bp the same way, the paper's own figure is also above the 1999 range. Open.",
             "source": {
-              "label": "boe-var-model #37, results/irf_vs_paper.md (open pull request)",
-              "url": "https://github.com/PolicyEngine/boe-var-model/pull/37"
+              "label": "boe-var-model results/irf_vs_paper.md at 93d4a93",
+              "url": "https://github.com/PolicyEngine/boe-var-model/blob/93d4a93f55c0db31382832623feb8ab73fdbb484/results/irf_vs_paper.md"
             }
           }
         ]
@@ -232,39 +232,39 @@
           "status": "answered",
           "short": {
             "tag": "Off, sign right",
-            "why": "4.6–8× the BoE peak; 2–4× per pp-quarter",
+            "why": "5–9× the BoE peak; 2–4× per pp-quarter",
             "timing": "On impact, no reversion",
             "gdp": "h = 8",
             "inflation": "CPI level, h = 20"
           },
           "run": {
             "kind": "committed",
-            "tool": "committed fig3 fixture + PR #17",
+            "tool": "results/irf_reference.json (10,000 draws, seed 20260812)",
             "args": {
-              "shock": "UK monetary-policy shock normalised to +25bp on Bank Rate on impact (one s.d. is about 10bp), scaled ×4"
+              "shock": "UK monetary-policy shock normalised to +25bp on Bank Rate on impact (one s.d. is about 9bp), scaled ×4"
             },
-            "date": "2026-11-06",
-            "source": "https://github.com/PolicyEngine/boe-var-model/pull/17",
-            "label": "committed output"
+            "date": "2026-12-24",
+            "source": "https://github.com/PolicyEngine/boe-var-model/blob/93d4a93f55c0db31382832623feb8ab73fdbb484/results/irf_reference.json",
+            "label": "committed output at boe-var-model 93d4a93"
           },
-          "rate_path": "+25bp on impact, still +0.17pp at h = 12 (a unit root: the rate does not revert); about 1.9 pp-quarters to h = 8 per 25bp",
+          "rate_path": "+25bp on impact, still +0.18pp at h = 12 (a unit root: the rate does not revert); about 2.2 pp-quarters over h = 0–8 per 25bp",
           "pp_quarters": null,
           "gdp": {
-            "value": -1.6,
-            "units": "% of GDP, at h = 8, scaled from −0.39% per 25bp",
+            "value": -1.8,
+            "units": "% of GDP, at h = 8, scaled from −0.45% per 25bp",
             "when": "h = 8"
           },
           "inflation": {
-            "value": -2.5,
-            "units": "% on the CPI level at h = 20, scaled from −0.63% per 25bp",
+            "value": -2.2,
+            "units": "% on the CPI level at h = 20, scaled from −0.55% per 25bp",
             "measure": "CPI level, still falling"
           },
-          "timing": "On impact and roughly flat to h = 8 (−0.39% per 25bp at h = 8); no reversion within 5 years",
-          "gdp_per_ppq": 0.2,
+          "timing": "On impact (−0.40% per 25bp), −0.45% at h = 8; no reversion within 5 years",
+          "gdp_per_ppq": 0.21,
           "verdict": "off",
           "verdict_label": "Off, sign right",
-          "reason": "At h = 8 GDP is −1.6% (scaled to 100bp) against the BoE's −0.2% to −0.35% after about a year: 4.6–8× the peak, or 2–4× per pp-quarter once the SVAR's longer rate path is allowed for. The effect is there on impact, is roughly flat to h = 8 and does not revert within 5 years (the rate path has a unit root), against the BoE's fullest effect after about a year. A 6,000-draw run at 17f5d82, whose model code and data the current pin leaves unchanged, gives −0.39% per 25bp on impact and −0.42% at h = 8 (macro #293).",
-          "draws": "The medians are from the repository's fast test fixture (600 posterior draws, about 50 accepted, unweighted; tests/conftest.py), not the published replication run (10,000 draws, 731 accepted, effective sample size 333.3; results/summary.md at bd77c88). On that run a one-standard-deviation surprise (Bank Rate +9bp on impact) lowers GDP by 0.14% on impact and about 0.16% at h = 8, about the same effect per basis point; the paper's own median, read from its Figure 3, is −0.12% on impact, fading to −0.07% by h = 20 (results/irf_vs_paper.md and results/sense_check.md at bd77c88).",
+          "reason": "At h = 8 GDP is −1.8% (scaled to 100bp) against the BoE's −0.2% to −0.35% after about a year: 5–9× the peak, or 2–4× per pp-quarter once the SVAR's longer rate path is allowed for. The effect is there on impact, grows a little to h = 8 and does not revert within 5 years (the rate path has a unit root), against the BoE's fullest effect after about a year.",
+          "draws": "The medians are from the published replication run: 10,000 posterior draws, seed 20260812, 731 accepted, importance-weighted, effective sample size 302.4 (results/irf_reference.json at 93d4a93). A one-standard-deviation surprise raises Bank Rate 9bp on impact and lowers GDP by 0.14% on impact and 0.16% at h = 8; the row divides the median responses by the median Bank Rate response. The paper's own median, read from its Figure 3, is −0.12% on impact, fading to −0.07% by h = 20 (results/irf_vs_paper.md). Until 24 Dec 2026 this row used the fast test fixture (600 draws, unweighted) and read −1.6%.",
           "issue": "boe-11"
         },
         {
@@ -272,7 +272,7 @@
           "status": "answered",
           "short": {
             "tag": "Plausible",
-            "why": "Core PCE matches; unemployment 1.04× on the Board's design",
+            "why": "Near the Board's figures, but the start dates differ",
             "timing": "Hump, peak q8"
           },
           "run": {
@@ -286,10 +286,10 @@
               "start": "2026Q3",
               "policy_rule": "inertial_taylor"
             },
-            "date": "2026-12-14",
-            "run_at": "2026-12-14T13:07:25.198418+00:00",
+            "date": "2026-12-24",
+            "run_at": "2026-12-24T12:19:10.088817+00:00",
             "adapter": "0.2.0",
-            "label": "local run at frbus 9d9cb08 (October 2026 LONGBASE), 2026-12-14, shocks from 2026Q3 (the first quarter after LONGBASE history)"
+            "label": "local run at frbus fbc39f7 (October 2026 LONGBASE), 2026-12-24, shocks from 2026Q3 (the first quarter after LONGBASE history)"
           },
           "rate_path": "+1.00pp on impact, decays under the inertial rule, crosses zero at q8, undershoots",
           "pp_quarters": 3.6,
@@ -309,7 +309,7 @@
           "gdp_per_ppq": 0.15,
           "verdict": "plausible",
           "verdict_label": "Plausible; within 10% of the Board on its own design",
-          "reason": "The Board's simulation of the current model gives an output-gap trough of −0.486pp, core PCE −0.0345pp and an unemployment peak of +0.219pp at quarter 8 (Laforte 2018). This run gives core PCE −0.034pp at quarter 8 and an output-gap trough of −0.50pp, and an unemployment peak of +0.28pp, 1.28× the Board's. That ratio depends on the start date: on the Board's own 2020Q1 design the model gives +0.228pp, 1.04×, with core PCE 0.96× and the output gap 0.97× (us-frb-model results/inflation_transmission.md at 9d9cb08). The −0.08pp in earlier Fed notes describes the pre-2018 model.",
+          "reason": "The Board's simulation of the current model gives an output-gap trough of −0.486pp, core PCE −0.0345pp and an unemployment peak of +0.219pp at quarter 8 (Laforte 2018). This run gives core PCE −0.034pp at quarter 8 and an output-gap trough of −0.50pp, and an unemployment peak of +0.28pp, 1.28× the Board's. That ratio depends on the start date: on the Board's own 2020Q1 design the model gives +0.228pp, 1.04×, with core PCE 0.96× and the output gap 0.97× (us-frb-model results/inflation_transmission.md at fbc39f7). The evaluation page gives these comparisons no verdict, because the start dates differ. The −0.08pp in earlier Fed notes describes the pre-2018 model.",
           "issue": null,
           "benchmark": "fed-2018",
           "path": {
@@ -365,7 +365,7 @@
           "status": "answered",
           "short": {
             "tag": "Plausible in-model",
-            "why": "Inflation peaks on impact, not after two years",
+            "why": "Inflation inside the BoE range, but peaks on impact",
             "timing": "Peak on impact"
           },
           "run": {
@@ -374,33 +374,33 @@
             "args": {
               "kind": "monetary",
               "size": 0.0025,
-              "persistence": 0.9,
+              "persistence": 0.61,
               "horizon": 12,
               "variant": "two_asset"
             },
-            "date": "2026-12-14",
-            "run_at": "2026-12-14T13:07:33.246569+00:00",
+            "date": "2026-12-24",
+            "run_at": "2026-12-24T12:19:05.753100+00:00",
             "adapter": "0.2.0",
-            "label": "local run at us-hank-model 30db9a4, 2026-12-14"
+            "label": "local run at us-hank-model ad50d13, 2026-12-24"
           },
-          "rate_path": "Taylor-rule intercept shock (rstar) +0.25pp a quarter, AR(1) ρ = 0.9: not a policy-rate rise of that size. The nominal policy rate the rule sets falls 0.25pp a quarter on impact (about 1.0pp annualised), because inflation falls by more than the intercept rises (i = rstar + 1.5π), and is still 0.11pp below steady state at q12 (impact is q1). Realised real rate +1.36pp annualised on impact",
-          "pp_quarters": 2.3,
+          "rate_path": "Taylor-rule intercept shock (rstar) +0.25pp a quarter, AR(1) ρ = 0.61: not a policy-rate rise of that size. The nominal policy rate the rule sets rises 0.13pp a quarter on impact (about 0.53pp annualised), because inflation falls (i = rstar + 1.5π), and is back near steady state by q9 (impact is q1). Realised real rate +0.32pp annualised on impact and +0.72pp in q2. At ρ = 0.9, the default until 24 Dec 2026, inflation falls by more than the intercept rises, so the nominal policy rate falls 0.25pp a quarter, output falls 0.36% and annualised inflation falls 1.34pp",
+          "pp_quarters": 2.2,
           "pp_quarters_note": "real rate, 12 quarters",
           "gdp": {
-            "value": -0.361,
+            "value": -0.493,
             "units": "% of GDP, peak",
             "when": "impact"
           },
           "inflation": {
-            "value": -1.34,
-            "units": "pp, annual rate (−0.336pp a quarter × 4)",
+            "value": -0.32,
+            "units": "pp, annual rate (−0.079pp a quarter × 4)",
             "when": "impact"
           },
           "timing": "Both peak on impact; no hump",
-          "gdp_per_ppq": 0.16,
+          "gdp_per_ppq": 0.23,
           "verdict": "plausible-in-model",
           "verdict_label": "Plausible in-model, off on timing; an intercept shock, not a 100bp rate rise",
-          "reason": "Inflation is about 40× FRB/US and 3–7× the BoE range, and peaks on impact rather than after about two years, which is consistent with the model's forward-looking Phillips curve. The shock is to the rule's intercept: the nominal policy rate falls while the real rate rises.",
+          "reason": "Inflation is about 9× FRB/US and inside the BoE range, but it peaks on impact rather than after about two years, which is consistent with the model's forward-looking Phillips curve. The shock is to the rule's intercept: the policy rate rises about half as much as the intercept, so this is not a 100bp rate rise. The size depends on the persistence chosen.",
           "issue": "macro-211",
           "benchmark": null,
           "path": {
@@ -419,49 +419,49 @@
               11
             ],
             "gdp": [
-              -0.36117,
-              -0.273095,
-              -0.216021,
-              -0.174831,
-              -0.144155,
-              -0.120573,
-              -0.101893,
-              -0.086698,
-              -0.074058,
-              -0.063352,
-              -0.054154,
-              -0.046168
+              -0.49256,
+              -0.295865,
+              -0.173042,
+              -0.097053,
+              -0.050259,
+              -0.021639,
+              -0.00431,
+              0.006025,
+              0.012041,
+              0.015408,
+              0.017161,
+              0.017942
             ],
             "gdp_units": "% deviation from steady state (Y)",
             "inflation": [
-              -0.335622,
-              -0.320499,
-              -0.300203,
-              -0.277595,
-              -0.254534,
-              -0.232078,
-              -0.210799,
-              -0.190976,
-              -0.17271,
-              -0.156001,
-              -0.140791,
-              -0.126991
+              -0.078918,
+              -0.046642,
+              -0.027999,
+              -0.017237,
+              -0.011001,
+              -0.007359,
+              -0.005201,
+              -0.003891,
+              -0.003069,
+              -0.002529,
+              -0.002155,
+              -0.001881
             ],
             "inflation_units": "pp, quarterly rate (pi); × 4 for an annual rate",
             "inflation_scale": 4,
             "rate": [
-              -0.253433,
-              -0.255749,
-              -0.247804,
-              -0.234143,
-              -0.217776,
-              -0.200494,
-              -0.183338,
-              -0.166889,
-              -0.151448,
-              -0.137147,
-              -0.124017,
-              -0.112035
+              0.131623,
+              0.082537,
+              0.051027,
+              0.03089,
+              0.018113,
+              0.010076,
+              0.005079,
+              0.00202,
+              0.000189,
+              -0.00087,
+              -0.001449,
+              -0.001733
             ],
             "rate_units": "pp, quarterly rate (i, the nominal policy rate); × 4 for an annual rate"
           }
@@ -556,9 +556,9 @@
               "start": "2026Q3",
               "policy_rule": "inertial_taylor"
             },
-            "date": "2026-11-16",
+            "date": "2026-12-24",
             "adapter": "0.2.0",
-            "label": "local run at frbus 846eeb5c (October 2026 LONGBASE), 2026-11-16, shocks from 2026Q3 (the first quarter after LONGBASE history)"
+            "label": "local run at frbus fbc39f7 (October 2026 LONGBASE), 2026-12-24, shocks from 2026Q3 (the first quarter after LONGBASE history)"
           },
           "gdp": {
             "value": 0.568,
@@ -585,11 +585,11 @@
             "args": {
               "kind": "monetary",
               "size": -0.0025,
-              "persistence": 0.9
+              "persistence": 0.61
             },
-            "date": "2026-11-06",
+            "date": "2026-12-24",
             "adapter": "0.2.0",
-            "label": "hosted run, 2026-11-06"
+            "label": "local run at us-hank-model ad50d13, 2026-12-24"
           },
           "symmetry": "Exact mirror: responses are first-order around the steady state.",
           "verdict": "not-tested",
@@ -682,9 +682,9 @@
               "start": "2026Q3",
               "policy_rule": "inertial_taylor"
             },
-            "date": "2026-11-16",
+            "date": "2026-12-24",
             "adapter": "0.2.0",
-            "label": "local run at frbus 846eeb5c (October 2026 LONGBASE), 2026-11-16, shocks from 2026Q3 (the first quarter after LONGBASE history)"
+            "label": "local run at frbus fbc39f7 (October 2026 LONGBASE), 2026-12-24, shocks from 2026Q3 (the first quarter after LONGBASE history)"
           },
           "linearity": "25bp × 4 = −0.558% against −0.552% at 100bp: 1.1% apart.",
           "verdict": "plausible",
@@ -706,11 +706,11 @@
             "args": {
               "kind": "monetary",
               "size": 0.000625,
-              "persistence": 0.9
+              "persistence": 0.61
             },
-            "date": "2026-11-06",
+            "date": "2026-12-24",
             "adapter": "0.2.0",
-            "label": "hosted run, 2026-11-06"
+            "label": "local run at us-hank-model ad50d13, 2026-12-24"
           },
           "linearity": "Exact: responses scale with the shock size.",
           "verdict": "not-tested",
@@ -797,8 +797,8 @@
           "status": "answered",
           "short": {
             "tag": "Plausible",
-            "why": "0.747 yr 1: inside both ranges",
-            "multiplier": "0.83 on impact; 0.75 year 1",
+            "why": "0.74 yr 1: inside both ranges",
+            "multiplier": "0.83 on impact; 0.74 year 1",
             "gdp": "per 0.045% of GDP"
           },
           "run": {
@@ -812,10 +812,10 @@
               "start": "2026Q3",
               "policy_rule": "inertial_taylor"
             },
-            "date": "2026-12-14",
-            "run_at": "2026-12-14T13:07:25.230663+00:00",
+            "date": "2026-12-24",
+            "run_at": "2026-12-24T12:19:10.151644+00:00",
             "adapter": "0.2.0",
-            "label": "local run at frbus 9d9cb08 (October 2026 LONGBASE), 2026-12-14, shocks from 2026Q3 (the first quarter after LONGBASE history)"
+            "label": "local run at frbus fbc39f7 (October 2026 LONGBASE), 2026-12-24, shocks from 2026Q3 (the first quarter after LONGBASE history)"
           },
           "experiment": "Federal purchases +1% (about 0.045% of GDP), one quarter",
           "gdp": {
@@ -823,7 +823,7 @@
             "units": "% of GDP, peak, per 0.045% of GDP spent",
             "when": "impact"
           },
-          "multiplier": "about 0.83 on impact; 0.747 in year 1 for a committed sustained run from 2026Q1 (inertial rule; us-frb-model results/benchmark_multipliers.md)",
+          "multiplier": "about 0.83 on impact; 0.737 in year 1 for a committed sustained run from 2026Q3 (inertial rule; us-frb-model results/benchmark_multipliers.md)",
           "inflation": {
             "value": 0.0008,
             "units": "pp, annual rate",
@@ -832,7 +832,7 @@
           },
           "verdict": "plausible",
           "verdict_label": "Inside CBO and Ramey ranges",
-          "reason": "Year-1 0.747 sits inside CBO's 0.45–1.82 (CBO's quarterly path converted to a calendar-year ratio) and Ramey's 0.6–1; the impact ratio is 0.83. It is about 0.2 below the 2010 FRB-US line in Coenen et al. (≈0.95, a chart reading for the same no-accommodation regime). The fiscal closure and the expectations mode do not explain that gap (us-frb-model docs/benchmarks.md).",
+          "reason": "Year-1 0.737 sits inside CBO's 0.45–1.82 (CBO's quarterly path converted to a year-1 ratio, the first four quarters) and Ramey's 0.6–1; the impact ratio is 0.83. It is about 0.2 below the 2010 FRB-US line in Coenen et al. (≈0.95, a chart reading for the same no-accommodation regime). The fiscal closure and the expectations mode do not explain that gap (us-frb-model docs/benchmarks.md).",
           "issue": "macro-212",
           "benchmark": null,
           "path": {
@@ -889,7 +889,7 @@
           "short": {
             "tag": "Questionable",
             "why": "Sign flips while spending is still high",
-            "multiplier": "0.175 (ρ = 0.8)"
+            "multiplier": "0.175 linear, 0.251 nonlinear (ρ = 0.8)"
           },
           "run": {
             "kind": "hosted",
@@ -901,10 +901,10 @@
               "horizon": 12,
               "variant": "two_asset"
             },
-            "date": "2026-12-14",
-            "run_at": "2026-12-14T13:07:33.247062+00:00",
+            "date": "2026-12-24",
+            "run_at": "2026-12-24T12:19:05.754299+00:00",
             "adapter": "0.2.0",
-            "label": "local run at us-hank-model 30db9a4, 2026-12-14"
+            "label": "local run at us-hank-model ad50d13, 2026-12-24"
           },
           "experiment": "G +1% of GDP on impact, AR(1) ρ = 0.8, financed by the labour tax",
           "gdp": {
@@ -912,7 +912,7 @@
             "units": "% of GDP, peak",
             "when": "impact"
           },
-          "multiplier": "0.175 (ρ = 0.8); 0.075 at ρ = 0.9. Output turns negative from q4 (impact is q1; the model page counts impact as quarter 0 and says quarter 3) while spending is still 51–73% of impact",
+          "multiplier": "0.175 (ρ = 0.8) in this linear solution, against 0.251 in the model's nonlinear one; one doubling of the household grids moves it 5.9%; 0.075 at ρ = 0.9. Output turns negative from q4 (impact is q1; the model page counts impact as quarter 0 and says quarter 3) while spending is still 51–73% of impact",
           "inflation": {
             "value": 0.84,
             "units": "pp, annual rate (+0.21pp a quarter × 4)",
@@ -920,7 +920,7 @@
           },
           "verdict": "questionable",
           "verdict_label": "Questionable",
-          "reason": "Impact 0.175 at ρ 0.8 is below the CBO floor of 0.45 and Ramey's floor of 0.6. Labour-tax financing differs from the benchmark setups, so it cannot be ruled off.",
+          "reason": "Impact 0.175 at ρ 0.8 (0.251 nonlinear) is below the CBO floor of 0.45 and Ramey's floor of 0.6. Labour-tax financing differs from the benchmark setups, so it cannot be ruled off.",
           "issue": "hank-5",
           "benchmark": null,
           "path": {
@@ -1077,8 +1077,8 @@
           "status": "answered",
           "short": {
             "tag": "Unresolved",
-            "why": "Yr 1 0.23 unmatched; yr 2 0.32 between rows",
-            "multiplier": "0.23 year 1; 0.32 year 2"
+            "why": "Yr 1 0.22 unmatched; yr 2 0.32 between rows",
+            "multiplier": "0.22 year 1; 0.32 year 2"
           },
           "run": {
             "kind": "hosted",
@@ -1091,10 +1091,10 @@
               "start": "2026Q3",
               "policy_rule": "inertial_taylor"
             },
-            "date": "2026-12-14",
-            "run_at": "2026-12-14T13:07:25.261367+00:00",
+            "date": "2026-12-24",
+            "run_at": "2026-12-24T12:19:10.213583+00:00",
             "adapter": "0.2.0",
-            "label": "local run at frbus 9d9cb08 (October 2026 LONGBASE), 2026-12-14, shocks from 2026Q3 (the first quarter after LONGBASE history)"
+            "label": "local run at frbus fbc39f7 (October 2026 LONGBASE), 2026-12-24, shocks from 2026Q3 (the first quarter after LONGBASE history)"
           },
           "experiment": "+1pp on the effective personal rate on impact, decaying to +0.05pp by q8",
           "gdp": {
@@ -1102,7 +1102,7 @@
             "units": "% of GDP, peak",
             "when": "impact"
           },
-          "multiplier": "0.23 in year 1, 0.32 in year 2 (committed tax-cut run from 2026Q1; us-frb-model results/benchmark_multipliers.md)",
+          "multiplier": "0.22 in year 1, 0.32 in year 2 (committed tax-cut run from 2026Q3; us-frb-model results/benchmark_multipliers.md)",
           "inflation": {
             "value": -0.003,
             "units": "pp, annual rate",
@@ -1111,7 +1111,7 @@
           },
           "verdict": "unresolved",
           "verdict_label": "No matched CBO cell",
-          "reason": "CBO publishes no central value and no cell matching a 1pp rise in the effective rate. Year 1 (0.23) has no matched cell. Year 2 (0.32) falls between the two CBO rows, whose regimes differ. The earlier 'about 0.3, band 0.15–0.45' was not sourced.",
+          "reason": "CBO publishes no central value and no cell matching a 1pp rise in the effective rate. Year 1 (0.22) has no matched cell. Year 2 (0.32) falls between the two CBO rows, whose regimes differ. The earlier 'about 0.3, band 0.15–0.45' was not sourced.",
           "issue": "macro-212",
           "benchmark": null,
           "path": {
@@ -1181,7 +1181,7 @@
       "experiment": "A rise in the oil price of about $10 a barrel. No sourced magnitude benchmark exists for any model, so only the sign and the transmission are judged.",
       "benchmarks": [],
       "notes": [
-        "FRB/US's oil lever is in US dollars a barrel, so +10 is about +15% at the tool's default 2026Q1 start and +9.9% at this run's 2026Q3 start (macro #212)."
+        "FRB/US's oil lever is in US dollars a barrel, so its effect depends on the baseline oil price: +10 is +9.9% at the tool's default 2026Q3 start ($101) and was +15% at the earlier 2026Q1 default ($66) (macro #212)."
       ],
       "cells": [
         {
@@ -1199,8 +1199,8 @@
               "shock": "oil +$10/bbl"
             },
             "date": "2026-12-14",
-            "source": "https://github.com/PolicyEngine/obr-macroeconomic-model/blob/05f34fb217468f70a9bbff00fcea2c5495ed75a3/docs/transmission_audit.md",
-            "label": "committed output, docs/transmission_audit.md at obr-macroeconomic-model 05f34fb (regenerated under the default closure, obr-macroeconomic-model #91)"
+            "source": "https://github.com/PolicyEngine/obr-macroeconomic-model/blob/8c1c149a22acf2d0f5c2f784931b80af06755526/docs/transmission_audit.md",
+            "label": "committed output, docs/transmission_audit.md at obr-macroeconomic-model 8c1c149 (regenerated under the default closure, obr-macroeconomic-model #91)"
           },
           "gdp": {
             "value": 0.0,
@@ -1267,10 +1267,10 @@
               "start": "2026Q3",
               "policy_rule": "inertial_taylor"
             },
-            "date": "2026-12-14",
-            "run_at": "2026-12-14T13:07:25.290678+00:00",
+            "date": "2026-12-24",
+            "run_at": "2026-12-24T12:19:10.268809+00:00",
             "adapter": "0.2.0",
-            "label": "local run at frbus 9d9cb08 (October 2026 LONGBASE), 2026-12-14, shocks from 2026Q3 (the first quarter after LONGBASE history)"
+            "label": "local run at frbus fbc39f7 (October 2026 LONGBASE), 2026-12-24, shocks from 2026Q3 (the first quarter after LONGBASE history)"
           },
           "experiment": "Oil +$10 a barrel (+9.9% at the 2026Q3 LONGBASE price) for 4 quarters",
           "gdp": {

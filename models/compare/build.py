@@ -411,7 +411,7 @@ def multiples(data: dict, q: dict) -> str:
         f'<figcaption><strong>How the response unfolds, quarter by quarter.</strong> '
         "The paths behind the peaks and timing in the table; each panel has its own scale."
         # One visible line, no disclosure: this section's caveats stay unfolded.
-        + f'<p class="vc-src-line">{chartkit._INFO_ICON}<span>Source: each row&rsquo;s stored path (FRB/US and US HANK local runs of 14 Dec 2026 at 9d9cb08 and 30db9a4) · '
+        + f'<p class="vc-src-line">{chartkit._INFO_ICON}<span>Source: each row&rsquo;s stored path (FRB/US and US HANK local runs of 24 Dec 2026 at fbc39f7 and ad50d13) · '
         f'<a href="{REPO_BLOB}/results.json">results.json</a></span></p>'
         + "</figcaption>"
         f'<div class="cmp-sm-grid">{"".join(figs)}</div>{note}</figure>'
@@ -517,10 +517,10 @@ def body(data: dict) -> str:
     <details class="about cmp-howto"><summary>Where and when each row was run</summary>
       <div class="cmp-pins"><p>The battery was first put on 6 Nov 2026; each row&rsquo;s Details give its exact call and commit.</p>
       <ul>
-        <li><strong>OBR emulator:</strong> rate, spending and tax rows re-run locally on 14 Dec 2026 at the current pin <code>05f34fb</code> (October 2026 EFO); every quarter converges and every figure is unchanged from the <code>0e44ec8</code> runs of 19 Nov. The energy row is the model repository&rsquo;s transmission audit at the same pin, regenerated under the default closure: oil moves GDP by 0.00% (it read &minus;0.02 from an October 2026 audit under the published closure, whose solves did not converge).</li>
-        <li><strong>FRB/US:</strong> the +100bp, spending, tax and energy rows re-run on 14 Dec 2026 at the current pin <code>9d9cb08</code> (October 2026 LONGBASE), with shocks from 2026Q3, the first quarter after LONGBASE history; identical to the <code>162cfe6</code> runs of 18 Nov and the <code>846eeb5c</code> runs of 16 Nov, which the &minus;100bp and +25bp rows still are. The model code and data are the same at all three commits.</li>
-        <li><strong>US HANK:</strong> the +100bp and spending rows re-run on 14 Dec 2026 at the current pin <code>30db9a4</code>; output, inflation and the policy-rate path are identical to the <code>58353e5</code> runs of 18 Nov. The &minus;100bp and +25bp rows are still the hosted runs of 6 Nov.</li>
-        <li><strong>BoE SVAR and DEFINE-UK:</strong> committed model-repo outputs, with no solve; the SVAR +100bp medians come from its fast test fixture (see that row&rsquo;s Details).</li>
+        <li><strong>OBR emulator:</strong> rate, spending and tax rows run locally on 14 Dec 2026 at <code>05f34fb</code> (October 2026 EFO), and the current pin <code>8c1c149</code> commits the same numbers; every quarter converges and every figure is unchanged from the <code>0e44ec8</code> runs of 19 Nov. The energy row is the model repository&rsquo;s transmission audit at the current pin, regenerated under the default closure: oil moves GDP by 0.00% (it read &minus;0.02 from an October 2026 audit under the published closure, whose solves did not converge).</li>
+        <li><strong>FRB/US:</strong> every row re-run on 24 Dec 2026 at <code>fbc39f7</code> (October 2026 LONGBASE), with shocks from 2026Q3, the tool&rsquo;s default start and the first quarter after LONGBASE history. The stored paths are identical to the <code>9d9cb08</code> runs of 14 Dec.</li>
+        <li><strong>US HANK:</strong> every row re-run on 24 Dec 2026 at <code>ad50d13</code>. The interest-rate rows now use the tool&rsquo;s new default persistence, 0.61 a quarter; until then they used 0.9. The spending row is unchanged.</li>
+        <li><strong>BoE SVAR and DEFINE-UK:</strong> committed model-repo outputs, with no solve; the SVAR +100bp medians come from its published 10,000-draw run (see that row&rsquo;s Details).</li>
       </ul></div></details>
   </section>
 {sections}

@@ -10,6 +10,26 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### Re-pin all five models to their 24 Dec commits, and fill the evaluation page
+
+- **Pins.** OBR `05f34fb2` → `8c1c149a`, BoE SVAR `bd77c881` → `93d4a93f`, FRB/US `9d9cb08f` → `fbc39f75`, US HANK `30db9a41` → `ad50d136`, in `integration/pyproject.toml` and `integration/modal_app.py`. DEFINE-UK, which has no package pin, is read at `0ae2cf06`. `evaluation/sources/` holds each model's evaluation file at that commit.
+- **BoE SVAR.** The importance weights are corrected upstream. Global shocks' share of UK GDP variance 37.6 → 36.8%, of UK CPI 52.0 → 49.9%, effective sample size 333.3 → 302.4. The `/models/compare` +100bp row now reads the 10,000-draw run, not the fast test fixture: GDP −1.6 → −1.8%, CPI level −2.5 → −2.2%. The overview's 2026Q2 shock probabilities are re-run (world demand 95 → 90%, the rest unchanged after rounding). The default 2,000 draws give an effective sample size of 54; the advice for reaching 100 is now 4,000 draws, because 3,500 gives 97.
+- **FRB/US.** The hosted default start is 2026Q3, the first quarter after LONGBASE history (it was 2026Q1). A 100bp rate rise lowers GDP by 0.55% at the trough. The effect of the oil lever depends on the baseline oil price, so on the start date; the tool and the page say so.
+- **US HANK.** The default persistence of a monetary shock is 0.61 a quarter, the source paper's value (it was 0.9). Productivity stays 0.9. The size of the monetary response is marked "no verdict". The spending multiplier is quoted for the linear solution (0.175) and the nonlinear one (0.251).
+- **OBR.** `obr_shock` passes on the model's `imports_note`.
+- **DEFINE-UK.** The rebuilt model's gaps to the published run are 1.232% on nominal GDP, 1.402% on real GDP and 9.23% on emissions (the site said 44%). No multiplier from the rebuilt model is shown. The working paper is rebuilt with the same figures.
+- Validation tabs that graded a row differently from the evaluation page now follow it or link to it.
+
+### Chart sources and a stale-data notice
+
+- Every generated model chart, the homepage fan and the SVAR outlook now link their source file, and the model repository's file at the pinned commit where there is one (#291). `SOURCES` in `validation/figures/make_charts.py` writes the lines and the table in its README. `tests/test_chart_sources.py` checks that every file a chart reads is linked under it, and that the linked JSON and CSV files hold the numbers the chart prints.
+- `/economy` and the UK topic pages show a notice when an announced ONS release date has passed and the store has no newer snapshot (#292, item 3). It does not cover Bank of England or US series, which have no announced date in the store.
+
+### Evaluation page
+
+- New page at `/evaluation`, in the header between Models and Use. `evaluation/build.py` works out each verdict from `evaluation/registry.json` and the copied files in `evaluation/sources/`, and stops if a file is missing or breaks the contract. `/models` and each validation tab link to it.
+- The page says where a model's passes come from, names rows that are off their benchmark even when they have no verdict, and says that the model pages grade more rows on an older scale. The two OBR multiplier labels in `registry.json` say "model's own dynamics"; no rule, role or benchmark changes.
+- On a phone the header tabs are words only, so all five fit at 375px.
 ### The SVAR fan chart is on the same basis as its outturns
 
 - **#208.** The live forecast, the scorecard and the incidence join were already converted from log differences to simple yearly rates. The frozen 2024Q2 fan on `/svar/validation` was not: it drew log differences beside ONS simple rates. It is now converted when drawn. CPI RMSE goes from 0.32pp to 0.31pp and GDP stays at 0.32pp; all 14 outturns stay inside the 68% band. No committed forecast file changes. The paper's own figure and table still use log differences.

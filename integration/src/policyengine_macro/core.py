@@ -141,7 +141,7 @@ OBR_VARIABLES = [
         "description": "Real government consumption",
         "units": "£m per quarter (e.g. 1250 = £5bn/year increase)",
         "investment_closure": False,
-        # Measured at obr 0e44ec8 and unchanged at 05f34fb (October 2026 EFO,
+        # Measured at obr 0e44ec8 and unchanged at 8c1c149 (October 2026 EFO,
         # nominal-GDP pin, every quarter converged; results/demo_shocks.json
         # row cgg): +1250/qtr
         # moves GDP +1.266bn in the first quarter, rising to +1.300bn by the
@@ -195,7 +195,7 @@ OBR_VARIABLES = [
         "description": "Bank Rate",
         "units": "percentage points, held each shocked quarter (e.g. 1.0 = +1pp)",
         "investment_closure": False,
-        # Measured at obr 0e44ec8 and unchanged at 05f34fb (October 2026 EFO):
+        # Measured at obr 0e44ec8 and unchanged at 8c1c149 (October 2026 EFO):
         # +1pp held 12 quarters
         # lowers GDP by £128m, £406m, £472m and £500m at q1/q4/q8/q12; +1pp
         # for four quarters peaks at about -0.06% of GDP, against the Bank of
@@ -214,7 +214,7 @@ OBR_VARIABLES = [
         "units": "£m per quarter of revenue raised (positive = household income falls; e.g. 1637.5 = £6.55bn/year)",
         "investment_closure": False,
         # The channel score_reform feeds with the microsimulation's costing.
-        # Measured at obr 0e44ec8 and unchanged at 05f34fb: +1,637.5/qtr lowers
+        # Measured at obr 0e44ec8 and unchanged at 8c1c149: +1,637.5/qtr lowers
         # real GDP by £536m at
         # q12; GDP per pound raised is 0.211 after a year and 0.374 after three
         # in current prices (0.33 at q12 in real GDP).
@@ -231,7 +231,7 @@ OBR_VARIABLES = [
         "description": "VAT receipts (the indirect-tax lever)",
         "units": "£m per quarter of receipts (e.g. 2200 = a 1pp rise in the standard rate)",
         "investment_closure": False,
-        # obr results/demo_shocks.json at 05f34fb (run at 4f03403, 14 Dec
+        # obr results/demo_shocks.json at 8c1c149 (run at bab425a, 24 Dec
         # 2026, identical to the 18 Nov run at a822045; October 2026 EFO,
         # every quarter converged): +2,200/qtr for 12
         # quarters gives current-price GDP per pound of 0.013 / 0.026 / 0.043
@@ -255,15 +255,15 @@ OBR_VARIABLES = [
         "units": "£m nominal per quarter (e.g. 3000 ≈ £2.5bn real per quarter)",
         "investment_closure": False,
         # Default (demand closure). Measured at obr 0e44ec8 and unchanged at
-        # 05f34fb (October 2026 EFO, nominal-GDP pin, every quarter
-        # converged; obr results/site_figures.json at 05f34fb, run at
+        # 8c1c149 (October 2026 EFO, nominal-GDP pin, every quarter
+        # converged; obr results/site_figures.json at 8c1c149, run at
         # 4f03403): delta_IF is
         # exactly 0.0 because IF has no live equation; business investment
         # (IBUSX) is the residual of IBUS = IF - GGI - ... (l.84) and falls by
         # exactly -delta GGI (+1500/qtr over 8 quarters from 2026Q1: -1,408 at
         # q4); GDP falls only by the induced consumption (-3.8 at q4).
         # Opt-in (investment_closure=True; obr results/demo_shocks.json at
-        # 05f34fb, run at 4f03403, every quarter converged): the listing's
+        # 8c1c149, run at bab425a, every quarter converged): the listing's
         # commented-out IF identity (l.86) is live, and +3,000/qtr for 12
         # quarters from 2025Q1 moves GDP +3,075 / +2,901 / +2,903 at
         # q1/q4/q12. The OBR's published capital multiplier is 1.0, tapering.
@@ -514,6 +514,11 @@ def obr_shock(
     for key in ("subsidy_residual_warning", "procurement_residual_warning"):
         if attrs.get(key):
             result[key] = str(attrs[key])
+    # obr #97: imports are held on their baseline path unless the import
+    # overlay is on, so a demand shock's GDP effect has no import leakage.
+    # Absent on older pins, hence .get.
+    if attrs.get("imports_note"):
+        result["imports_note"] = str(attrs["imports_note"])
     if attrs.get("nominal_consistent_legs"):
         result["nominal_consistent_legs"] = [
             str(v) for v in attrs["nominal_consistent_legs"]
@@ -560,9 +565,11 @@ def obr_shock(
 # ship their runtime files under frbus/_data and need no repository path.
 FRB_REPO_ENV = "POLICYENGINE_MACRO_FRB_REPO"
 
-# The model is only defined out to the LONGBASE horizon and the demo/validation
-# window is 2026Q1-2030Q4; these are the defaults every published number uses.
-FRBUS_DEFAULT_START = "2026Q1"
+# The model is only defined out to the LONGBASE horizon. The validation window
+# is 2026Q3-2031Q2 (us-frb-model scripts/scenarios.py), 2026Q3 being the first
+# projected quarter of the October 2026 LONGBASE; these are the defaults every
+# published number uses unless it names another start.
+FRBUS_DEFAULT_START = "2026Q3"
 FRBUS_DEFAULT_HORIZON = 20  # quarters
 
 # Monetary policy rule selectors. FRB/US picks the rule feeding `rffrule` from a
@@ -636,7 +643,7 @@ FRBUS_VARIABLES = [
                  "(1.0 = 100bp). This rule has no lag of the funds rate, so "
                  "the add-factor does not stack: shock=1.0, periods=4 puts "
                  "the funds rate +1.00pp above baseline in the first "
-                 "quarter and then lower as the rule responds (+0.82, "
+                 "quarter and then lower as the rule responds (+0.81, "
                  "+0.71, +0.55pp), never above +1pp. The inertial rule's "
                  "lever (rffintay_aerr) does stack.",
         "typical_shock": 1.0,
@@ -688,7 +695,7 @@ FRBUS_VARIABLES = [
         "units": "log points of quarterly consumption growth (0.01 ~ 1% higher "
                  "consumption after one period; large, since consumption is "
                  "~68% of GDP)."
-                 " PER SHOCKED PERIOD: with periods>1 the add-errors accumulate through the equation's own lags, so the realised move exceeds one period's shock: 0.01 held for periods=4 lifts consumption 4.2% by the fourth quarter, and a one-period shock barely decays (1.06% on impact, 1.01% in the fourth quarter). The realised lever path is returned in the results.",
+                 " PER SHOCKED PERIOD: with periods>1 the add-errors accumulate through the equation's own lags, so the realised move exceeds one period's shock: 0.01 held for periods=4 lifts consumption 4.2% by the fourth quarter, and a one-period shock barely decays (1.06% on impact, 1.00% in the fourth quarter). The realised lever path is returned in the results.",
         "typical_shock": 0.01,
         "requires_policy_rule": None,
     },
@@ -697,7 +704,7 @@ FRBUS_VARIABLES = [
         "description": "Add-error on business fixed investment",
         "units": "log points of quarterly BFI growth (0.01 ~ 1.0% higher BFI "
                  "in the shocked quarter only: the response keeps building "
-                 "after a one-period shock, to 1.79% in the fourth quarter)."
+                 "after a one-period shock, to 1.80% in the fourth quarter)."
                  " PER SHOCKED PERIOD: with periods>1 the add-errors accumulate through the equation's own lags, so the realised move exceeds one period's shock: 0.01 held for periods=4 lifts BFI 5.95% by the fourth quarter. The realised lever path is returned in the results.",
         "typical_shock": 0.01,
         "requires_policy_rule": None,
@@ -707,8 +714,10 @@ FRBUS_VARIABLES = [
         "description": "Add-error on the price of imported oil (an identity, "
                        "poil = poilr*pxb + poil_aerr) — an oil-price shock",
         "units": "US dollars per barrel added to the oil price LEVEL (+10 is "
-                 "about +15% of the baseline price in 2026Q1 and about +10% "
-                 "in the next three quarters). An identity, so it "
+                 "about +10% of the baseline price in 2026Q3, $101, and was "
+                 "about +15% in 2026Q1, at $66). The effect on prices depends "
+                 "on that baseline price: the same +$10 is a smaller "
+                 "percentage rise when oil is dearer. An identity, so it "
                  "does not stack over periods: periods=4 holds the price "
                  "+$10 for four quarters.",
         "typical_shock": 10.0,
@@ -1152,12 +1161,12 @@ def frbus_summary() -> dict:
                         "not semantics",
             },
             "monetary_tightening_properties": {
-                "shock": "100bp rffintay_aerr, 2026Q1, inertial Taylor rule",
+                "shock": "100bp rffintay_aerr, 2026Q3, inertial Taylor rule",
                 "rff_impact_pp": 1.0,
                 # us-frb-model results/site_numbers.json at the pin (October
-                # 2026 LONGBASE): -0.5554, +0.2758, -0.0336. The April
-                # vintage gave -0.55 and +0.26.
-                "xgdp_trough_pct": -0.56,
+                # 2026 LONGBASE, shock in 2026Q3): -0.5522, +0.2811,
+                # -0.0340. From 2026Q1 they are -0.5554, +0.2758, -0.0336.
+                "xgdp_trough_pct": -0.55,
                 "lur_peak_pp": 0.28,
                 "picxfe_trough_pp": -0.034,
                 "note": "consistent with the published FRB/US VAR simulation "
@@ -1225,13 +1234,13 @@ HANK_SHOCK_KINDS = [
                  "series i and does not move one for one: about -13bp on "
                  "impact for -0.0025 at persistence 0.61 (pinned in "
                  "us-hank-model #18), and it depends on the persistence. At the "
-                 "default persistence of 0.9, above the two_asset sign "
-                 "change at about 0.75, a negative size (an easing) RAISES "
-                 "the policy rate on impact (about +25bp a quarter for "
-                 "-0.0025) while the ex-ante real rate falls and output "
-                 "rises; pass persistence of about 0.61 for a falling "
-                 "policy rate in two_asset (us-hank-model #22; one_asset "
-                 "changes sign lower, between 0.55 and 0.6). -0.0025 is a "
+                 "default persistence of 0.61 an easing lowers the policy "
+                 "rate in two_asset. Above about 0.75 a negative size (an "
+                 "easing) RAISES the policy rate on impact (about +25bp a "
+                 "quarter for -0.0025 at 0.9) while the ex-ante real rate "
+                 "falls and output rises (us-hank-model #22; one_asset "
+                 "changes sign lower, between 0.55 and 0.6, so there it "
+                 "rises at the default too). -0.0025 is a "
                  "25bp-per-quarter intercept shift, about 100bp annualised; "
                  "for a 25bp annualised intercept shift use -0.000625. "
                  "The r and pi responses are quarterly rates too: multiply "
@@ -1367,15 +1376,20 @@ def hank_list_shocks() -> list[dict]:
     return [dict(k) for k in HANK_SHOCK_KINDS]
 
 
-HANK_DEFAULT_PERSISTENCE = 0.9
+# Monetary: us_hank.REFERENCE_MONETARY_PERSISTENCE, the value in the authors'
+# one-asset notebook; an easing then lowers the policy rate in two_asset. It
+# was 0.9 until 24 Dec 2026, where an easing raises it. fiscal_spending is
+# absent on purpose: see _hank_persistence.
+HANK_DEFAULT_PERSISTENCE = {"monetary": 0.61, "productivity": 0.9}
 
 
 def _hank_persistence(kind: str, persistence: float | None) -> float:
     """Resolve the AR(1) persistence of a HANK shock.
 
     ``fiscal_spending`` has no default (decision on us-hank-model #5): the
-    impact multiplier is 0.175 at persistence 0.8 and 0.075 at 0.9, and the
-    20-quarter cumulative multiplier is negative at both, so a silent default
+    impact multiplier is 0.175 at persistence 0.8 and 0.075 at 0.9 (linear;
+    the nonlinear model gives 0.251 at 0.8, and one doubling of the household
+    grids moves the 0.175 by 5.9%), and the 20-quarter cumulative multiplier is negative at both, so a silent default
     would pick the answer to "what is the multiplier". The other kinds keep
     ``HANK_DEFAULT_PERSISTENCE``.
     """
@@ -1384,11 +1398,12 @@ def _hank_persistence(kind: str, persistence: float | None) -> float:
             raise ValueError(
                 "persistence is required for kind='fiscal_spending': the "
                 "spending multiplier depends on it (impact multiplier 0.175 "
-                "at persistence=0.8, 0.075 at persistence=0.9), so there is "
+                "at persistence=0.8, 0.075 at persistence=0.9; the nonlinear "
+                "model gives 0.251 at 0.8), so there is "
                 "no default. Pass persistence in [0, 1) and quote it with "
                 "any multiplier."
             )
-        return HANK_DEFAULT_PERSISTENCE
+        return HANK_DEFAULT_PERSISTENCE[kind]
     return float(persistence)
 
 
@@ -1768,11 +1783,12 @@ _SVAR_EST_END = "2025Q1"
 # 2000. Re-measured again at boe_var 17f5d82 (world CPI seasonally adjusted,
 # boe-var-model #34; 21 Nov 2026): 500 -> 31, ESS 14.6; 1000 -> 67, ESS 21.7;
 # 2000 -> 147, ESS 55.3; 3500 -> 260, ESS 106.1; 6000 -> 430, ESS 185.6.
-# The same at bd77c88 (14 Dec 2026: 2000 -> 147, ESS 55.3), whose package
-# source and data are those of 17f5d82 plus two opt-in samplers.
+# With the importance weights corrected (boe_var 93d4a93, 24 Dec 2026) the
+# same draws are accepted and ESS falls a little: 500 -> 11.7; 1000 -> 23.6;
+# 2000 -> 54.1; 3500 -> 97.4; 4000 -> 300 accepted, ESS 117.2; 6000 -> 166.8.
 # 2000 remains the smallest default that clears the 100-accepted-draws
 # threshold -- 1000 would not (67). ESS is not proportional to draws: ESS
-# >= 100 is reached at 3500 on this dataset and was not on the previous one;
+# >= 100 needs 4000 draws, not 3500, with the corrected weights;
 # a `warnings` entry flags the shortfall honestly instead of hiding it. First-call runtime is
 # a couple of minutes end to end and results are cached in-process.
 _SVAR_DEFAULT_DRAWS = 2000

@@ -675,3 +675,31 @@ def test_new_tab_links_do_not_expose_the_opener(page):
         and "noopener" not in node.attrs.get("rel", "")
     ]
     assert not problems, f"{page.rel}:\n  " + "\n  ".join(problems)
+
+
+def test_every_generated_chart_links_its_source(pages):
+    """From any chart a reader reaches the numbers in one click (#291).
+
+    The line is a ``.vc-src-line`` or ``.vc-source`` in the chart's own block or
+    its <figure>. A link into a model repository names a commit, not a branch.
+    """
+    problems, seen = [], 0
+    for page in pages:
+        for node in page.nodes:
+            chart = node.attrs.get("data-chart")
+            if not chart or node.tag == "svg":
+                continue
+            seen += 1
+            scope = next((a for a in node.ancestors() if a.tag == "figure"), node)
+            links = [
+                link.attrs.get("href", "")
+                for line in scope.descendants()
+                if {"vc-src-line", "vc-source"} & set((line.attrs.get("class") or "").split())
+                for link in line.descendants() if link.tag == "a"
+            ]
+            if not links:
+                problems.append(f"{page.rel}: {chart} links no source")
+            problems += [f"{page.rel}: {chart} links a branch: {url}" for url in links
+                         if re.search(r"github\.com/PolicyEngine/(?!macro/)[\w.-]+/blob/(?![0-9a-f]{7,40}/)", url)]
+    assert seen > 30, "the chart blocks were not found"
+    assert not problems, "\n  ".join(problems)

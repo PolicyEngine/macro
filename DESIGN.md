@@ -6,7 +6,7 @@ against §10. Where something here conflicts with a hard content rule (§1), the
 flag it on the PR rather than improvising.
 
 Direction in one line: **a calm, evidence-first research site that reads like a dashboard**: a
-dark teal header band with the four views, a teal title band per page, a white sticky sub-tab
+dark teal header band with the five views, a teal title band per page, a white sticky sub-tab
 row, then white cards on a grey canvas, each with a short title, one-line lede, the figure or
 table, and the long explanation one click away. The look borrows from two dashboards, the
 tourism demand dashboard (band, underline tab rows, KPI tiles, chips, callouts, expanders,
@@ -168,8 +168,8 @@ Order on every page:
 
 - One dark row (`--band-bg`, `--nav-h` high), sticky. Left: the PolicyEngine mark on a white
   chip + "PolicyEngine Macro" in Inter 600 (the word mark hides below 640 px; the link keeps
-  `aria-label="PolicyEngine Macro home"`). Right: the four views from `site_nav.DESTINATIONS`
-  (Home, Forecasts, Models, Use, in that order — Forecasts moved ahead of Models in r2 because the
+  `aria-label="PolicyEngine Macro home"`). Right: the five views from `site_nav.DESTINATIONS`
+  (Home, Forecasts, Models, Evaluation, Use, in that order — Forecasts moved ahead of Models in r2 because the
   scored, vintage-controlled record is the product's differentiator; `site_contract` enforces Home first and the
   `>Forecasts</a>` label) and the GitHub icon (hidden below 420 px; GitHub is in the footer).
 - Each view tab: 16 px stroke icon (`site_nav.VIEW_ICONS`, `aria-hidden`, shown from 880 px) +
@@ -177,7 +177,7 @@ Order on every page:
   band's bottom edge, weight 600. `aria-current="page"` on the section's own index page,
   `aria-current="true"` on every other page in the section (`site_nav.section()` decides:
   model, paper and report pages → Models; `/forecasts`, `/economy/**`, `/notes/**` → Forecasts;
-  `/connect` → Use; `/contact` → none).
+  `/evaluation` → Evaluation; `/connect` → Use; `/contact` → none).
 - The tab row scrolls sideways inside itself if it ever runs out of room; the page never does.
 - Never put `/economy`, `/contact`, `/notes` or `/validation` in the header
   (`site_contract.check_economy_navigation`).

@@ -20,7 +20,7 @@
 <link rel="preload" href="/vendor/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="/vendor/fonts/fonts.css" />
 <link rel="stylesheet" href="/vendor/ui-kit-tokens.css" />
-<link rel="stylesheet" href="/style.css?v=51" />
+<link rel="stylesheet" href="/style.css?v=53" />
 <link rel="stylesheet" href="/models/model-pages.css?v=24" />
 </head>
 <body class="doc">
@@ -34,6 +34,7 @@
     <a class="nav-tab" href="/"><svg class="i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Home</a>
     <a class="nav-tab" href="/forecasts"><svg class="i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/></svg>Forecasts</a>
     <a class="nav-tab" href="/models" aria-current="true"><svg class="i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>Models</a>
+    <a class="nav-tab" href="/evaluation"><svg class="i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>Evaluation</a>
     <a class="nav-tab" href="/connect"><svg class="i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>Use</a>
   </nav>
   <div class="nav-end"></div>
@@ -121,7 +122,8 @@ pytest                    <span class="cm"># hermetic gate everywhere; oracle te
           <ul>
             <li>A Python reimplementation of the published Model Manual v1.1 is the route to a hostable model. The upstream code is used only as a numerical oracle (<a href="https://github.com/PolicyEngine/define-uk-model/blob/main/REIMPLEMENTATION.md">REIMPLEMENTATION.md</a>).</li>
             <li>Every printed equation of the manual (§3.1&ndash;§3.4.7) is registered and the whole model solves quarter by quarter.</li>
-            <li>It does not reproduce the upstream run: baseline GDP falls up to 44% below it by 2040, and its green-investment multiplier is 1.52 against the upstream&rsquo;s 2.25.</li>
+            <li>It does not reproduce the upstream run. In the baseline, 2023&ndash;2040, nominal GDP is up to 1.232% from the upstream run, real GDP up to 1.402%, and emissions up to 9.23%. The milestone 2 gate is 0.2% on GDP.</li>
+            <li>It does not reproduce the published run&rsquo;s response to green investment, so it is not used for any served number (<a href="https://github.com/PolicyEngine/define-uk-model/blob/0ae2cf061e0a71c5ba9fb602b116b13302c04ca7/VALIDATION.md">validation record</a>).</li>
             <li>So milestone 2 is not passed and <strong>nothing here is hostable yet</strong>; the hosted tools continue to return run instructions.</li>
             <li><strong>Thirteen</strong> gaps in the manual are pinned by tests as machine-readable records, not absorbed into a tolerance: a net-lending residual the manual itself says &ldquo;should equal 0&rdquo;, identities that fail at the manual&rsquo;s own initial values, and symbols the parameter tables never list.</li>
             <li>The largest is a blocker: <strong>§3.3.2 as published cannot be simulated forward.</strong> Six parameters it uses are absent from Table 5 and two variables are never defined, so credit rationing collapses to a constant and desired power-sector investment turns negative.</li>
