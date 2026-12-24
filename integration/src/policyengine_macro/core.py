@@ -152,15 +152,16 @@ OBR_VARIABLES = [
         # amount, so borrowing (CGNB) rises by the cash cost, +1.336bn to
         # +1.419bn a quarter; this adapter does not return borrowing. Under the published closure (pin e4d7faa) it was
         # exactly 1.0000 and flat. Either way it is far above the OBR's
-        # published 0.6 for day-to-day spending, tapering over five years,
+        # published 0.45 for public services in year 0 (November 2023),
+        # falling to zero by year 5,
         # and the reading must reach MCP callers, not only the website.
         "caveat": (
             "mostly an accounting identity, not a behavioural response: the "
             "shock enters the GDP identity and little else moves, so the "
             "multiplier is about 1.01 on impact, rising to about 1.04 by the "
-            "twelfth quarter. The OBR's published impact multiplier for "
-            "day-to-day spending and welfare is 0.6, tapering over five "
-            "years, so read this as an upper bound. In the model the shock is "
+            "twelfth quarter. The OBR's published multiplier for "
+            "public services is 0.45 in the first year, falling to zero by "
+            "year 5 (November 2023), so read this as an upper bound. In the model the shock is "
             "nominal-consistent by default, so borrowing rises by the cash "
             "cost (receipts do not respond); this tool returns GDP, "
             "consumption and investment only, not borrowing"
@@ -443,7 +444,7 @@ def obr_shock(
     # payload, not only in a docstring nobody reads over MCP. Of the fiscal
     # instruments here exactly one contains behaviour: CGG is mostly an
     # accounting identity (multiplier 1.01 rising to 1.04, against the OBR's
-    # published 0.6), CGIPS does not transmit under the default closure and
+    # published 0.45), CGIPS does not transmit under the default closure and
     # is identity passthrough under the opt-in investment closure, TCPRO
     # converges only slowly, VAT barely reaches GDP without the opt-in price
     # overlay, and the household-income lever is the only one with a
