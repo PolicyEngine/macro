@@ -141,7 +141,7 @@ OBR_VARIABLES = [
         "description": "Real government consumption",
         "units": "£m per quarter (e.g. 1250 = £5bn/year increase)",
         "investment_closure": False,
-        # Measured at obr 0e44ec8 and unchanged at c1841ef (October 2026 EFO,
+        # Measured at obr 0e44ec8 and unchanged at d3deaec (October 2026 EFO,
         # nominal-GDP pin, every quarter converged; results/demo_shocks.json
         # row cgg): +1250/qtr
         # moves GDP +1.266bn in the first quarter, rising to +1.300bn by the
@@ -196,7 +196,7 @@ OBR_VARIABLES = [
         "description": "Bank Rate",
         "units": "percentage points, held each shocked quarter (e.g. 1.0 = +1pp)",
         "investment_closure": False,
-        # Measured at obr 0e44ec8 and unchanged at c1841ef (October 2026 EFO):
+        # Measured at obr 0e44ec8 and unchanged at d3deaec (October 2026 EFO):
         # +1pp held 12 quarters
         # lowers GDP by £128m, £406m, £472m and £500m at q1/q4/q8/q12; +1pp
         # for four quarters peaks at about -0.06% of GDP, against the Bank of
@@ -215,7 +215,7 @@ OBR_VARIABLES = [
         "units": "£m per quarter of revenue raised (positive = household income falls; e.g. 1637.5 = £6.55bn/year)",
         "investment_closure": False,
         # The channel score_reform feeds with the microsimulation's costing.
-        # Measured at obr 0e44ec8 and unchanged at c1841ef: +1,637.5/qtr lowers
+        # Measured at obr 0e44ec8 and unchanged at d3deaec: +1,637.5/qtr lowers
         # real GDP by £536m at
         # q12; GDP per pound raised is 0.211 after a year and 0.374 after three
         # in current prices (0.33 at q12 in real GDP).
@@ -232,7 +232,7 @@ OBR_VARIABLES = [
         "description": "VAT receipts (the indirect-tax lever)",
         "units": "£m per quarter of receipts (e.g. 2200 = a 1pp rise in the standard rate)",
         "investment_closure": False,
-        # obr results/demo_shocks.json at c1841ef (run at e2886ef, 24 Dec
+        # obr results/demo_shocks.json at d3deaec (run at e2886ef, 24 Dec
         # 2026, identical to the 18 Nov run at a822045; October 2026 EFO,
         # every quarter converged): +2,200/qtr for 12
         # quarters gives current-price GDP per pound of 0.013 / 0.026 / 0.043
@@ -256,15 +256,15 @@ OBR_VARIABLES = [
         "units": "£m nominal per quarter (e.g. 3000 ≈ £2.5bn real per quarter)",
         "investment_closure": False,
         # Default (demand closure). Measured at obr 0e44ec8 and unchanged at
-        # c1841ef (October 2026 EFO, nominal-GDP pin, every quarter
-        # converged; obr results/site_figures.json at c1841ef, run at
+        # d3deaec (October 2026 EFO, nominal-GDP pin, every quarter
+        # converged; obr results/site_figures.json at d3deaec, run at
         # 4f03403): delta_IF is
         # exactly 0.0 because IF has no live equation; business investment
         # (IBUSX) is the residual of IBUS = IF - GGI - ... (l.84) and falls by
         # exactly -delta GGI (+1500/qtr over 8 quarters from 2026Q1: -1,408 at
         # q4); GDP falls only by the induced consumption (-3.8 at q4).
         # Opt-in (investment_closure=True; obr results/demo_shocks.json at
-        # c1841ef, run at e2886ef, every quarter converged): the listing's
+        # d3deaec, run at e2886ef, every quarter converged): the listing's
         # commented-out IF identity (l.86) is live, and +3,000/qtr for 12
         # quarters from 2025Q1 moves GDP +3,075 / +2,901 / +2,903 at
         # q1/q4/q12. The OBR's published capital multiplier is 1.0, tapering.
@@ -292,6 +292,11 @@ _OBR_CGIPS_INVESTMENT_CLOSURE_CAVEAT = (
     "multiplier: no taper, no crowding-out, and the nominal-GDP pin is off "
     "under this closure. The OBR's published capital-spending multiplier is "
     "1.0 on impact, tapering to zero"
+)
+
+_OBR_NO_BORROWING_NOTE = (
+    "Through this tool: the nominal_consistent option is not available, and "
+    "the result gives GDP, consumption and investment only, not borrowing."
 )
 
 # The model's opt-in indirect-tax price pass-through (obr #60/#70) is defined
@@ -524,6 +529,14 @@ def obr_shock(
         result["nominal_consistent_legs"] = [
             str(v) for v in attrs["nominal_consistent_legs"]
         ]
+    # obr #88, #100: the model's note on such a run: borrowing rises by the
+    # shock, who pays, and what does not respond (companies do not see LATSUB;
+    # the EU payments ended, so shocking them is hypothetical). The figures it
+    # speaks of are not in this payload, so the last sentence says that.
+    if attrs.get("nominal_consistent_note"):
+        result["nominal_consistent_note"] = (
+            f"{attrs['nominal_consistent_note']} {_OBR_NO_BORROWING_NOTE}"
+        )
     # obr #95: which borrowing aggregate a shock moved. la_borrowing_identity
     # is a bool and False is the informative value (local authority net
     # borrowing was held on its data path, so LANB and GGNB did not respond),

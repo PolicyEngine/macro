@@ -3,7 +3,7 @@
 The class of regression this prevents
 -------------------------------------
 ``integration/pyproject.toml`` pins four model repositories by commit. The
-model pages quote figures "at c1841ef" and link source files at that commit.
+model pages quote figures "at d3deaec" and link source files at that commit.
 A re-pin edits one line of the pyproject and, until now, nothing connected it
 to the forty-odd links and the hero strips that name the old commit: the pages
 would go on citing artifacts from a commit the hosted tools no longer run.
