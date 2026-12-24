@@ -1,6 +1,6 @@
 # Evaluation contract
 
-`registry.json` fixes, for every check: its id, model, section, role, label and pass rule. Model repositories supply values and benchmarks only. `evaluation/build.py` works out the verdicts and fails on an unknown id or a role that differs from the registry.
+`registry.json` fixes, for every check: its id, model, section, role, label, pass rule and benchmark. Model repositories supply values, intervals, evidence and notes. They do not choose what they are measured against. `evaluation/build.py`, added with the page, works out the verdicts. It fails on an unknown id, a role that differs from the registry, or a benchmark number that differs from the registry.
 
 Each model repository commits `results/evaluation.json` (DEFINE-UK: `validation/evaluation.json`), written by `scripts/build_evaluation.py`, which has a `--check` mode run in CI:
 
@@ -16,10 +16,12 @@ Each model repository commits `results/evaluation.json` (DEFINE-UK: `validation/
 
 ## Rules
 
-- Only `held_out` rows get a verdict: pass, fail or no verdict.
-- `range`: pass when the value is inside the range. `point`: pass within the registry's tolerance. `printed_precision`: pass when the value rounds to the printed number.
-- `skill`: pass when the ratio to a random walk with drift is below 1 and the Benjamini-Hochberg q value is below 0.10. `coverage`: pass when the nominal level is inside the bootstrap 95% interval.
-- A benchmark whose source could not be opened, or whose table and page could not be found, has `approx: true` and gets no verdict.
-- Rows that cannot be computed stay in the file with `value: null` and the reason in `note`.
+- Only `held_out` rows can get a verdict: pass or fail.
+- No verdict, with the reason shown: the registry gives a `no_verdict_reason`; the value is null; or the model repository marks the benchmark `approx`, meaning that the source could not be opened, the table and page were not found, or the number is not like for like.
+- `range`: pass when low <= value <= high.
+- `point`: pass when |value - benchmark| <= tolerance x |benchmark| (`relative`) or <= tolerance (`absolute`). Signs must agree.
+- `printed_precision`: pass when the value, rounded half away from zero to the decimals of `benchmark.printed`, equals it.
+- `coverage`: pass when the nominal level is inside the bootstrap 95% interval, ends included. A wide interval passes easily, so the page shows the interval beside the verdict.
+- `at_least`: pass when the value is at or above `benchmark.value`. The registry describes what is counted.
 - There is no composite score and no ranking of models.
-- A rule changes only in its own pull request, with the reason. The rules were set on 24 December 2026, after most values were already known, so they are not pre-registered.
+- A rule or benchmark changes only in its own pull request, with the reason. The rules were set on 24 December 2026, after most values were already known, so they are not pre-registered.
