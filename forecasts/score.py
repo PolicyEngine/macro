@@ -657,10 +657,9 @@ def latest_edition(editions, fixed, variable, period):
 BAND_CALIBRATION = HERE / "band_calibration.json"
 
 
-def _calibration_k(variable: str) -> dict[str, dict[str, float]]:
-    """Per-horizon widening factors from forecasts/band_calibration.json."""
-    cal = json.loads(BAND_CALIBRATION.read_text())
-    return cal["k"][variable]
+def _calibration_k(variable: str, round_id: str) -> dict[str, dict[str, float]]:
+    """Per-horizon widening factors for one archived round."""
+    return chartkit.band_factors(json.loads(BAND_CALIBRATION.read_text()), variable, round_id)
 
 
 def _quarter_index(period: str) -> int:
@@ -680,7 +679,7 @@ def build_vs_official(variable: str) -> list[dict]:
     rnd = on_simple_basis(rnd)
     fixed = _parse_utc(rnd.get("archived_utc") or "")
     edge = _quarter_index(rnd["information_set"]["data_edge"])
-    k = _calibration_k(variable)
+    k = _calibration_k(variable, SVAR_ROUND.parent.name)
     rows = []
     for period in sorted(rnd["forecast"]):
         efo = latest_edition(OBR_EDITIONS(), fixed, variable, period)
