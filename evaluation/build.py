@@ -143,7 +143,7 @@ def verdict(spec: dict, check: dict) -> Verdict:
         if None in ends:
             return Verdict("none", "the benchmark range has only one end")
         return Verdict("pass" if min(ends) <= value <= max(ends) else "fail")
-    target = bench.get("value")
+    target = limit(bench) if kind == "at_most" else bench.get("value")
     if target is None:
         return Verdict("none", "no benchmark value")
     if kind == "point":
@@ -164,6 +164,11 @@ def verdict(spec: dict, check: dict) -> Verdict:
     if kind == "at_most":
         return Verdict("pass" if value <= target else "fail")
     raise EvaluationError(f"{spec['id']}: unknown rule {kind}")
+
+
+def limit(bench: dict):
+    """The ceiling for an at_most rule: a single value, or the top of a range."""
+    return bench["value"] if bench.get("value") is not None else bench.get("high")
 
 
 def skill_numbers(check: dict):
@@ -326,11 +331,22 @@ def num(x: Decimal) -> str:
     return ("−" if x < 0 else "") + text
 
 
+def short_unit(unit: str) -> str:
+    """"%" or "pp", which a number carries with it. Model files spell units out
+    in full; the full text is printed once, under the model value."""
+    unit = (unit or "").strip().lower()
+    if unit.startswith("%"):
+        return "%"
+    return "pp" if re.match(r"pp\b|percentage points?\b", unit) else ""
+
+
 def with_unit(x: Decimal, unit: str) -> str:
-    unit = unit or ""
-    if unit in ("", "share", "ratio", "multiplier", "index", "none"):
-        return num(x)
-    return num(x) + (unit if unit == "pp" or unit.startswith("%") else f" {unit}")
+    return num(x) + short_unit(unit)
+
+
+def long_unit(unit: str) -> str:
+    """The unit when it says more than the number already shows."""
+    return "" if (unit or "").strip() in ("", "%", "pp", "none") else unit.strip()
 
 
 def value_words(value, unit: str) -> str:
@@ -368,6 +384,11 @@ def gap_words(spec: dict, check: dict) -> str:
     if not is_num(value) or kind == "skill":
         return ""
     low, high, target = bench.get("low"), bench.get("high"), bench.get("value")
+    if kind == "at_most":
+        top = limit(bench)
+        if top is None:
+            return ""
+        return "Within the limit" if value <= top else f"{with_unit(value - top, unit)} over"
     if low is not None and high is not None:
         low, high = sorted((low, high))
         if low <= value <= high:
@@ -375,8 +396,6 @@ def gap_words(spec: dict, check: dict) -> str:
         return f"{with_unit(low - value, unit)} below" if value < low else f"{with_unit(value - high, unit)} above"
     if target is None:
         return ""
-    if kind == "at_most":
-        return "Within the limit" if value <= target else f"{with_unit(value - target, unit)} over"
     text = signed(value - target, unit)
     if target != 0 and (spec["rule"] or {}).get("kind") == "relative":
         text += f" ({signed((100 * (value - target) / abs(target)).quantize(Decimal("0.1"), ROUND_HALF_UP), '%')})"
@@ -411,6 +430,10 @@ def shortfall(row: dict) -> str:
     spec, check = row["spec"], row["check"]
     label, kind = spec["label"], spec["rule"]["type"]
     value = value_words(check["value"], check.get("unit") or "")
+    if long_unit(check.get("unit")) and kind not in ("skill", "coverage"):
+        unit = long_unit(check["unit"])
+        # "0.06% of GDP" and "0.2 pp, annual rate", but "1.03 (GDP per pound spent)".
+        value = num(check["value"]) + (unit if unit.startswith("%") else f" {unit}" if short_unit(unit) else f" ({unit})")
     bench = benchmark_words(check)
     source = (check.get("benchmark") or {}).get("source")
     where = f" ({source})" if source else ""
@@ -472,15 +495,15 @@ def benchmark_cell(check: dict) -> str:
     words = benchmark_words(check)
     out = f'<span class="cmp-num">{esc(words)}</span>' if words else ""
     if bench.get("source"):
-        where = esc(bench.get("locator") or "source")
+        where = esc(bench.get("locator") or ("source" if bench.get("url") else ""))
         if bench.get("url"):
             where = link(bench["url"], where + '<span class="visually-hidden"> of ' + esc(bench["source"]) + "</span>")
-        out += f'<span class="ev-sub">{esc(bench["source"])}, {where}</span>'
+        out += f'<span class="ev-sub">{esc(bench["source"])}{", " if where else ""}{where}</span>'
     if bench.get("approx"):
         out += '<span class="ev-sub"><strong>Approximate:</strong> not confirmed at its source.</span>'
     if bench.get("quote"):
         opened = f' Opened {esc(bench["opened"])}.' if bench.get("opened") else ""
-        out += f'<details class="ev-quote"><summary>Quote</summary>“{esc(bench["quote"])}”{opened}</details>'
+        out += f'<details class="ev-quote"><summary>Quote<span class="visually-hidden"> from {esc(bench.get("source") or "the source")}</span></summary>“{esc(bench["quote"])}”{opened}</details>'
     return out or '<span class="cmp-na">None</span>'
 
 
@@ -492,7 +515,7 @@ def evidence_cell(model: dict, check: dict) -> str:
     out = link(blob(model, ev["path"]), f'{esc(ev["path"].rsplit("/", 1)[-1])}<span class="ev-sub">at {commit[:7]}</span>')
     if ev.get("test"):
         path, _, name = ev["test"].partition("::")
-        out += f'<span class="ev-sub">{link(blob(model, path), "Test" + (f": {esc(name)}" if name else ""))}</span>'
+        out += f'<span class="ev-sub">{link(blob(model, path), "Test" + (f'<span class="visually-hidden"> {esc(name)}</span>' if name else ""))}</span>'
     return out
 
 
@@ -504,8 +527,8 @@ def value_cell(check: dict) -> str:
     if check.get("interval"):
         low, high = check["interval"]
         out += f'<span class="ev-sub">Interval {num(low)} to {with_unit(high, unit)}</span>'
-    if is_num(value) and unit in ("share", "ratio", "index"):
-        out += f'<span class="ev-sub">{unit}</span>'
+    if is_num(value) and long_unit(unit):
+        out = out.replace("</span>", f'</span><span class="ev-sub">{esc(long_unit(unit))}</span>', 1)
     return out
 
 
@@ -522,7 +545,10 @@ def table(data: dict, section: str, caption: str, judged: bool = True) -> str:
         out = [f'<tr class="ev-group"><th scope="rowgroup" colspan="{len(heads)}">{esc(name)}</th></tr>']
         for row in rows:
             spec, check, result = row["spec"], row["check"], row["verdict"]
-            note = f'<span class="cmp-why">{esc(check["note"])}</span>' if check.get("note") else ""
+            note = ""
+            if check.get("note"):  # a missing value's reason stays in view; other notes open on click
+                note = (f'<span class="cmp-why">{esc(check["note"])}</span>' if check.get("value") is None else
+                        f'<details class="ev-quote"><summary>Note<span class="visually-hidden"> on {esc(spec["label"])}</span></summary>{esc(check["note"])}</details>')
             cells = [value_cell(check), benchmark_cell(check)]
             if judged:
                 gap = gap_words(spec, check)

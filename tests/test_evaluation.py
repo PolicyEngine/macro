@@ -131,6 +131,19 @@ def test_at_most_reads_the_limit_from_the_source(value, limit, want):
     assert judge(AT_MOST, check).result == want
 
 
+def test_at_most_also_takes_the_top_of_a_range():
+    bench = {"kind": "range", "low": 0, "high": 1e-6}
+    assert judge(AT_MOST, {"value": 2e-8, "benchmark": bench}).result == "pass"
+    assert judge(AT_MOST, {"value": 2e-6, "benchmark": bench}).result == "fail"
+
+
+@pytest.mark.parametrize("unit, short", [
+    ("% of baseline real GDP", "%"), ("pp, annualised quarterly rate", "pp"), ("pp", "pp"),
+    ("percentage points, annual CPI inflation", "pp"), ("ppm", ""), ("share", ""), ("", "")])
+def test_long_units_are_shortened_beside_a_number(unit, short):
+    assert build.short_unit(unit) == short
+
+
 @pytest.mark.parametrize("rule", [RANGE, REL, PRINTED, COVERAGE, AT_MOST, SKILL])
 def test_null_and_approx_rows_get_no_verdict(rule):
     bench = {"kind": "point", "value": 1, "low": 0, "high": 2}
@@ -266,6 +279,11 @@ def test_source_text_is_escaped(tmp_path):
     docs["us-hank"]["checks"][0]["note"] = "<script>alert(1)</script>"
     out = build.page(build.load(fixtures.write(tmp_path, docs), fixtures=True), CARD)
     assert "<script>alert(1)" not in out
+
+
+def test_long_notes_open_on_click_but_a_missing_value_says_why_in_view(built):
+    assert 'class="cmp-why">Made-up reason it was not computed.' in built
+    assert 'class="cmp-why">Made-up number.' not in built and "</summary>Made-up number." in built
 
 
 @pytest.mark.parametrize("text, want", [
