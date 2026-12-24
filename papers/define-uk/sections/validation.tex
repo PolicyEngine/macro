@@ -23,7 +23,7 @@ Emissions ratios within $\pm0.02$ of 0.965/0.898/0.767 & holds & pin at the \emp
 Reference artifact well-formed and self-consistent & holds & hermetic artifact check \\
 \addlinespace
 \multicolumn{3}{@{}l}{\emph{Can fail --- comparisons against a publication}} \\
-Manual Table~4 macro block, S1 baseline & \textbf{PASS} & \texttt{test\_replication\_baseline.py} \\
+Manual Table~4, four macro rows, S1 baseline & \textbf{PASS} & \texttt{test\_replication\_baseline.py} \\
 \quad population 16+ and labour force, $\pm0.01$\,m & exact & \\
 \quad real GDP growth at 2030 and 2040 & exact; 0.06\,pp off & \\
 \quad unemployment, $\pm0.2$\,pp & within tolerance & \\
@@ -39,10 +39,10 @@ Clean-room milestone 2 (baseline GDP path vs oracle) & \textbf{OPEN} & \texttt{t
 \parbox{0.97\textwidth}{\footnotesize \emph{Notes:} The first block is separated because none of those six checks can produce evidence that this replication agrees with a publication. The growth tolerance was set after the deviation it admits was known; the two anchor bands were chosen by us to fit a verbal quantity and were never published as tolerances; the emissions gate is set \emph{at} the observed divergence, so it detects further drift and asserts no agreement; the delta-point and artifact checks compare the cached run and the committed artifacts against themselves. All verdicts are against upstream commit \texttt{846081a}, dated 4--5 August 2026 for the oracle gates and 24 December 2026 for milestone~2.}
 \end{table}
 
-\subsection{Target 1a: the baseline macro block --- PASS, with one year that proves nothing}
+\subsection{Target 1a: four macro rows --- PASS, with one year that proves nothing}
 \label{sec:target1a}
 
-The manual's Table~4 publishes fifteen baseline quantities at 2025, 2030 and 2040. Four of them --- real GDP growth, unemployment, population aged 16 and over, and the labour force --- form the macro block, and it is the one published target this replication passes. Tolerances were population and labour force $\pm0.01$\,m, growth $\pm0.31$\,pp, and unemployment $\pm0.2$\,pp.
+The manual's Table~4 publishes fifteen baseline quantities at 2025, 2030 and 2040. Four of them --- real GDP growth, unemployment, population aged 16 and over, and the labour force --- form this target, and it is the one published target this replication passes. They are not all of the table's macro rows: imports and exports as shares of GDP diverge in every year, and credit rationing of non-financial companies diverges in 2040 (Appendix~\ref{app:table4}). Tolerances were population and labour force $\pm0.01$\,m, growth $\pm0.31$\,pp, and unemployment $\pm0.2$\,pp.
 
 Population and labour force reproduce exactly to 0.01\,m at all three dates. Unemployment is within 0.2\,pp at all three, but 2040 misses by $-0.19$\,pp (4.53 against 4.72) and so clears by only 0.01\,pp. Real GDP growth matches exactly at 2030 and to \textbf{0.06\,pp} at 2040. The 2025--40 mean and standard deviation of unemployment reproduce the table to about 0.01\,pp; those of growth do not (mean 2.40 against 2.35, standard deviation 0.62 against 0.71), though both are inside the growth gate. The run is calendar-anchored on the population path, 1987Q1--2040Q4, with 2025 at $t=153$.
 
@@ -70,7 +70,7 @@ Deviation & $-3.5\%$ & $-10.2\%$ & $-23.3\%$ \\
 
 \noindent The percentages are computed from the pinned ratios themselves --- 0.965, 0.898 and 0.767, held in the committed reference artifact --- and not from the rounded levels printed in the first two rows, which would give slightly different figures.
 
-Two checks rule out an extraction error on this side. First, the components satisfy the model's own identity \eqref{eq:emis}: $\mathrm{EMIS}_{\mathrm{NELEC}} + \mathrm{EMIS}_{\mathrm{ELEC}}$ sums exactly to $\mathrm{EMIS}$ in the run outputs. Second, the baseline is identical across every scenario folder, so no scenario contamination is involved. What remains is consistent with, but does not prove, a different code vintage from commit \texttt{846081a}: a re-check of all fifteen Table~4 rows on 16 November 2026 found the exogenous inputs and the macro block matching and the power and energy block diverging.
+Two checks rule out an extraction error on this side. First, the components satisfy the model's own identity \eqref{eq:emis}: $\mathrm{EMIS}_{\mathrm{NELEC}} + \mathrm{EMIS}_{\mathrm{ELEC}}$ sums exactly to $\mathrm{EMIS}$ in the run outputs. Second, the baseline is identical across every scenario folder, so no scenario contamination is involved. What remains is consistent with, but does not prove, a different code vintage from commit \texttt{846081a}: a re-check of all fifteen Table~4 rows on 16 November 2026 found the exogenous inputs and the four rows of target 1a matching, and the power, energy and trade rows diverging.
 
 The divergence has been raised with the upstream authors on their own issue tracker, so that the record here and the record there stay in step. Meanwhile the tests gate at the \emph{observed} ratios, within $\pm0.02$, rather than at agreement. That is a deliberate and limited claim, and it belongs in the first block of Table~\ref{tab:gates}: a gate set at the divergence cannot fail on account of the divergence. It can and will fail if the gap moves, which is the only thing it is for.
 
