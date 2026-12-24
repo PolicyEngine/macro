@@ -4,13 +4,13 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Open OBR macro model for UK fiscal scoring — PolicyEngine Macro</title>
-<meta name="description" content="Transpiles the OBR's 372 published EViews equations into Python, solves them by Gauss-Seidel iteration, and anchors the live baseline to the March 2026 Economic and Fiscal Outlook." />
+<meta name="description" content="Transpiles the OBR's 372 published EViews equations into Python, solves them by Gauss-Seidel iteration, and anchors the live baseline to the October 2026 Economic and Fiscal Outlook." />
 <link rel="canonical" href="https://policyengine-macro.vercel.app/papers/obr-macro" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://policyengine-macro.vercel.app/papers/obr-macro" />
 <meta property="og:site_name" content="PolicyEngine Macro" />
 <meta property="og:title" content="An open emulator of the OBR macroeconometric model" />
-<meta property="og:description" content="Equations, anchoring, current calibration against the March 2026 EFO, and worked policy experiments benchmarked to HMRC's ready reckoner." />
+<meta property="og:description" content="Equations, anchoring, current calibration against the October 2026 EFO, and worked policy experiments benchmarked to HMRC's ready reckoner." />
 <meta property="og:image" content="https://policyengine-macro.vercel.app/assets/og-image.png" />
 <meta property="og:image:alt" content="PolicyEngine Macro — open economic models for the UK and US" />
 <meta name="twitter:card" content="summary_large_image" />
@@ -50,7 +50,7 @@
       <div class="mh-body">
         <p class="eyebrow mh-kind">Emulator of the OBR macroeconometric model</p>
         <h1 class="page-title">OBR emulator</h1>
-        <p class="lede">The working paper behind the emulator, calibrated against the March 2026 EFO baseline, with its citation.</p>
+        <p class="lede">The working paper behind the emulator, calibrated against the October 2026 EFO baseline, with its citation.</p>
         <ul class="mh-meta" aria-label="Model facts">
           <li class="mh-chip"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>UK</li>
           <li><a class="mh-chip mh-trust" href="/glossary#anchored-not-validated"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>Anchored, not validated</a></li>
@@ -84,7 +84,14 @@
 
     <p class="chip-row"><span class="chip chip-brand">Working paper</span><span class="chip">No DOI</span><span class="chip">Vahid Ahmadi &middot; PolicyEngine</span></p>
     <p class="paper-result" style="max-width:78ch;">The OBR&rsquo;s published equations, transpiled and anchored, reproduce the EFO by construction and score the household tax route with a behavioural second round. The direct levers are reported as an identity, a channel that does not transmit and a slow-converging <a class="gloss-link" href="/glossary#closure">closure</a>.</p>
-<p class="paper-more">The paper predates the October 2026 re-anchoring: its figures are the November 2025 and March 2026 vintages. The live figures are on the <a href="/obr/validation">validation tab</a>.</p>
+<p class="paper-more">The PDF was rebuilt on 24 December 2026. Its figures use three <abbr title="OBR Economic and fiscal outlook">EFO</abbr> vintages, and each older one is dated in the text:</p>
+    <ul class="paper-more" style="max-width:78ch;padding-left:20px;">
+      <li><strong>October 2026 (current):</strong> the validation section, except Table 1; the government-consumption and corporation-tax experiments (Table 4, panels A and C); the twelve-quarter income tax ratio (Section 8.4); the held add-factor and free-running rows of Table 5; the full scorecard (Table 8).</li>
+      <li><strong>March 2026:</strong> the 1p basic-rate reform (Section 6, Table 3 and Figure 3), run on 8 October 2026.</li>
+      <li><strong>November 2025:</strong> the original anchoring study (Table 1, Table 5 panel A and its anchored row, Table 6, Figures 4 and 5) and the price shock (Table 4, panel B), run in July 2026.</li>
+      <li><strong>Government investment (Section 7, paragraph D):</strong> the older August 2026 run and the current one, side by side.</li>
+    </ul>
+    <p class="paper-more">Where they differ, the <a href="/obr/validation">validation tab</a> holds.</p>
     <details class="expander">
       <summary>What the paper covers</summary>
       <ol>

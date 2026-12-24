@@ -3,14 +3,14 @@
 \section{Data appendix}
 \label{app:data}
 
-Table~\ref{tab:data} documents every series in the dataset: source, series codes, and the construction applied. The dataset described here is the paper-vintage dataset, covering 1992Q1--2024Q2 (130 quarters, no missing values); the current data pipeline extends the same construction through 2026Q2. The binding start is the FRED Brent series \texttt{POILBREUSDQ}, which begins in 1992Q1. All variables enter the model as $100\cdot\log$ of the level except Bank Rate, which enters as the level in per cent. The full download-and-construction script ships with the repository (\texttt{scripts/download\_data.py}); raw source files are cached so the build is reproducible offline.
+Table~\ref{tab:data} documents every series in the dataset: source, series codes, and the construction applied. The dataset described here is the paper-vintage dataset, covering 1992Q1--2024Q2 (130 quarters, no missing values); the current data pipeline extends the construction through 2026Q2 and, since November 2026, seasonally adjusts the world CPI aggregate with time-varying factors. Figures~\ref{fig:irf}--\ref{fig:fan} use the unadjusted series; the production run uses the adjusted one. The binding start is the FRED Brent series \texttt{POILBREUSDQ}, which begins in 1992Q1. All variables enter the model as $100\cdot\log$ of the level except Bank Rate, which enters as the level in per cent. The full download-and-construction script ships with the repository (\texttt{scripts/download\_data.py}); raw source files are cached so the build is reproducible offline.
 
 \begin{table}[h]
 \centering
 \caption{Series, sources and transformations}
 \label{tab:data}
-\footnotesize
-\begin{tabular}{p{1.9cm}p{3.8cm}p{3.3cm}p{4.5cm}}
+\scriptsize
+\begin{tabular}{p{1.7cm}p{3.1cm}p{3.5cm}p{5.4cm}}
 \toprule
 Variable & Description & Source (codes) & Construction \\
 \midrule
@@ -38,7 +38,7 @@ Variable & Description & Source (codes) & Construction \\
 \section{Prior hyperparameters}
 \label{app:priors}
 
-Table~\ref{tab:priors} lists every prior hyperparameter, its default, and its role. Defaults follow the \citet{giannone2015} conventions; the source paper does not report the Bank's settings. Maximising the closed-form marginal likelihood \eqref{eq:lml} over $(\lambda, \mu, \theta)$ on the estimation sample --- the optional empirical-Bayes step --- selects substantially looser lag shrinkage than the default ($\lambda \approx 1.12$, $\mu \approx 0.48$, $\theta \approx 1.0$; log ML $-1678.5$ against $-1795.4$ at the defaults, computed on the estimation sample with the Covid dummies); the shipped configuration retains the conventional defaults for comparability with standard practice. That the $[30,60]$ per cent tripwire of Section~\ref{sec:validation} covers both settings is not reassurance --- the band is too wide to distinguish them --- and the sensitivity of the headline FEVD shares to the hyperparameters has not been measured.
+Table~\ref{tab:priors} lists every prior hyperparameter, its default, and its role. Defaults follow the \citet{giannone2015} conventions; the source paper does not report the Bank's settings. Maximising the closed-form marginal likelihood \eqref{eq:lml} over $(\lambda, \mu, \theta)$ on the estimation sample --- the optional empirical-Bayes step --- selects substantially looser lag shrinkage than the default ($\lambda = 1.02$; log ML $-1696.2$ against $-1766.0$ at the defaults, on the 1992Q1--2025Q1 sample with the Covid dummies, computed in November 2026); the shipped configuration retains the conventional defaults for comparability with standard practice. The sensitivity of the headline FEVD shares has been measured on a grid ($\lambda$ of 0.2, 0.5 and 1.04; $\mu$ of 0.3, 0.5, 1 and 5; \texttt{results/prior\_sensitivity.md}): the one-year global share ranges from 32 to 42 per cent for UK GDP and from 49 to 53 per cent for UK CPI. Some impulse responses depend more on the prior: the sign of the median UK GDP response 20 quarters after a world supply shock is negative in 6 of the 12 settings.
 
 \begin{table}[h]
 \centering
@@ -66,23 +66,24 @@ Covid dummies & 6 & One exogenous 0/1 dummy per quarter, 2020Q1--2021Q2. \\
 \section{Sampling and convergence diagnostics}
 \label{app:diagnostics}
 
-Posterior draws are i.i.d.\ (direct sampling from the conjugate NIW posterior; no Markov chain), so the relevant diagnostics concern the identification step: the sign-restriction acceptance rate and the effective sample size of the \citet{arias2018} importance weights. Table~\ref{tab:diagnostics} reports them for every run used in this paper. Acceptance rates of 7--8 per cent are typical for a restriction set of this size (23 sign restrictions across six shocks plus 13 zero restrictions), and are materially raised by the \citet{chan2025} permutation search relative to plain accept/reject. The weighted ESS of roughly 43--48 per cent of accepted draws (47.9 per cent in the production run, 42.6 per cent in the forecast-revision run) indicates moderately variable weights --- informative but not degenerate; no single draw dominates ($\max_i w_i / \sum_i w_i < 2$ per cent in the production run). Weighted and unweighted headline statistics are compared in Section~\ref{sec:validation}. The weights are there to recover the uniform-over-rotations posterior, but on this dataset they do not visibly move the headline shares: the unweighted 3{,}000-draw run gives one-year global FEVD shares of 38.1 (UK GDP) and 42.3 (UK CPI) per cent against the weighted production run's 38.7 and 41.5. The much larger spread of the 600-draw CI configuration (40.1 and 40.1) is Monte-Carlo noise from 51 accepted draws, not a weighting effect.
+Posterior draws are i.i.d.\ (direct sampling from the conjugate NIW posterior; no Markov chain), so the relevant diagnostics concern the identification step: the sign-restriction acceptance rate and the effective sample size of the \citet{arias2018} importance weights. Table~\ref{tab:diagnostics} reports them for every run used in this paper. Acceptance rates here are 7--8 per cent, with a restriction set of 23 sign restrictions across six shocks plus 13 zero restrictions. The \citet{chan2025} permutation search is there to raise them relative to plain accept/reject; the gain is not measured here. The weighted ESS is 41 per cent of accepted draws in the production run and 43 per cent in the forecast-revision run, which indicates moderately variable weights. The forecast-revision run predates the correction of the weights (Section~\ref{sec:identification-math}). The unweighted runs behind the figures are on a different sample and an older world CPI series, so their distance from the production run does not isolate the effect of the weights.
 
 \begin{table}[h]
 \centering
 \caption{Runs, acceptance and effective sample sizes}
 \label{tab:diagnostics}
-\small
+\footnotesize
 \begin{tabular}{lccccc}
 \toprule
 Run & Posterior draws & Accepted & Acceptance & Weights & ESS \\
 \midrule
-Production replication & 10{,}000 & 765 & 7.6\% & yes & 368.0 \\
-Forecast revision (2024Q2 edge) & 6{,}000 & 487 & 8.1\% & yes & 207.5 \\
-Paper figures, estimation sample & 3{,}000 & 241 & 8.0\% & no & --- \\
-Paper figures, 2024Q2 edge & 3{,}000 & 217 & 7.2\% & no & --- \\
+Production replication (24 Dec 2026) & 10{,}000 & 731 & 7.3\% & yes & 302.4 \\
+Forecast revision, 2024Q2 edge (13 Jul 2026) & 6{,}000 & 487 & 8.1\% & yes & 207.5 \\
+CI fast configuration (24 Dec 2026) & 600 & 45 & 7.5\% & no & --- \\
+Figures~\ref{fig:irf}--\ref{fig:hd} (13 Aug 2026) & 3{,}000 & 241 & 8.0\% & no & --- \\
+Figure~\ref{fig:fan}, 2024Q2 edge (17 Jul 2026) & 3{,}000 & 217 & 7.2\% & no & --- \\
 \bottomrule
 \end{tabular}
 \par\smallskip
-\parbox{0.9\textwidth}{\footnotesize \emph{Notes:} All runs use $p=4$, $\lambda=0.2$, $\mu=1$, $\theta=1$ and fixed seeds (figure runs: seed 20250717 and 20250718 respectively; scripts in the paper's \texttt{figures/} directory). ESS is the Kish effective sample size of the normalised importance weights. Each weight requires two numerical Jacobians of a $k(k+m) = 376$-dimensional map, which is why the exploratory figure runs omit them.}
+\parbox{0.9\textwidth}{\footnotesize \emph{Notes:} All runs use $p=4$, $\lambda=0.2$, $\mu=1$, $\theta=1$ and fixed seeds (figure runs: seed 20250717 and 20250718 respectively; scripts in the paper's \texttt{figures/} directory). ESS is the Kish effective sample size of the normalised importance weights. The 241 for the August figure run was printed by that run and is not stored in a committed file. Weights were slow to compute when the figure runs were made, which is why those runs omit them.}
 \end{table}

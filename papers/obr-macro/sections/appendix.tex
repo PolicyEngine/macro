@@ -10,7 +10,7 @@ Table~\ref{tab:glossary} defines every OBR mnemonic used in this paper, with the
 \section{The complete free-running scorecard}
 \label{app:scorecard}
 
-Table~\ref{tab:fullscore} reproduces the complete 21-variable free-running scorecard summarised in Table~\ref{tab:rawscore}, organised by model block, with each variable's metric and passthrough status made explicit. Figures are the March 2026 vintage with the 355-series ONS snapshot, reproduced from a fresh \texttt{python -m obr\_macro.calibration\_score} run; the previous set (GDP 4.48, consumption 7.49, company profits 63.29 per cent) predated the recovery of eight dropped ONS series, and the set before that predated the $OSHH$ ONS level anchor. The de-seeding procedure and band definitions are those of Section~\ref{sec:rawscore}: rates within 1.0pp, net balances within 1.5 per cent of GDP, levels within 10 per cent MAPE.
+Table~\ref{tab:fullscore} reproduces the complete 21-variable free-running scorecard summarised in Table~\ref{tab:rawscore}, organised by model block, with each variable's metric and passthrough status made explicit. Figures are the October 2026 vintage (355-series ONS snapshot), from \texttt{results/\allowbreak calibration\_\allowbreak scorecard.json} at commit \texttt{c1841ef}. The de-seeding procedure and band definitions are those of Section~\ref{sec:rawscore}: rates within 1.0pp, net balances within 1.5 per cent of GDP, levels within 10 per cent MAPE.
 
 \begin{table}[ht]
 \centering
@@ -21,36 +21,36 @@ Table~\ref{tab:fullscore} reproduces the complete 21-variable free-running score
 \toprule
 Block & Variable & Code & Metric & Error & Status \\
 \midrule
-Demand & Real GDP & $GDPM$ & MAPE & 4.32\% & computed --- fair$^{\S}$ \\
- & Consumption & $CONS$ & MAPE & 7.22\% & computed --- fair \\
+Demand & Real GDP & $GDPM$ & MAPE & 4.24\% & computed --- fair$^{\S}$ \\
+ & Consumption & $CONS$ & MAPE & 7.23\% & computed --- fair \\
  & Total investment & $IF$ & MAPE & 0.00\% & passthrough \\
- & Business investment & $IBUS$ & MAPE & 15.28\% & computed --- poor \\
+ & Business investment & $IBUS$ & MAPE & 7.34\% & computed --- fair \\
  & Exports & $X$ & MAPE & 0.00\% & passthrough \\
  & Imports & $M$ & MAPE & 0.00\% & passthrough \\
 \midrule
 Labour market & Employment & $ETLFS$ & MAPE & 0.00\% & trivial identity \\
  & Employees & $EEES$ & MAPE & 0.00\% & passthrough \\
- & Unemployment rate & $LFSUR$ & pp & 1.01 & computed --- poor \\
+ & Unemployment rate & $LFSUR$ & pp & 0.62 & computed --- fair \\
  & Average earnings & $AWEI$ & MAPE & 0.00\% & passthrough \\
 \midrule
 Prices \& wages & CPI index & $CPI$ & MAPE & 0.00\% & passthrough \\
- & RPI inflation & $RPI$ & pp & 1.71 & computed --- poor \\
+ & RPI inflation & $RPI$ & pp & 2.32 & computed --- poor \\
  & CPI inflation & $CPIGR$ & pp & 0.00 & passthrough \\
  & GDP deflator & $PGDP$ & MAPE & 0.00\% & passthrough \\
  & Wages \& salaries & $WFP$ & MAPE & 0.00\% & passthrough \\
 \midrule
-Incomes & Household income & $HHDI$ & MAPE & 6.18\% & computed --- fair \\
+Incomes & Household income & $HHDI$ & MAPE & 3.10\% & computed --- fair \\
  & Compensation & $COMP$ & MAPE & 0.00\% & passthrough \\
- & Real household income & $RHHDI$ & MAPE & 5.94\% & computed --- fair \\
- & Company profits & $FYCPR$ & MAPE & 82.77\% & computed --- off \\
+ & Real household income & $RHHDI$ & MAPE & 3.30\% & computed --- fair \\
+ & Company profits & $FYCPR$ & MAPE & 12.88\% & computed --- poor \\
 \midrule
-External & Current account & $CB$ & \% of GDP & 3.02 & computed --- off \\
- & Trade balance & $TB$ & \% of GDP & 0.69 & computed --- fair \\
+External & Current account & $CB$ & \% of GDP & 0.91 & computed --- fair \\
+ & Trade balance & $TB$ & \% of GDP & 0.41 & computed --- good \\
 \bottomrule
 \end{tabular}
 
 \medskip
-\parbox{0.92\textwidth}{\footnotesize \emph{Notes:} ``Passthrough'' means the variable's equation is dead or exogenous in this configuration and the series is held at the OBR's published value, so a 0.00 error carries no information about calibration. The employment identity $ETLFS = 1000\,HWA/AVH$ is computed but trivial, both inputs being passthrough. $^{\S}$Real GDP is not an independent row either: with every other expenditure component exogenous or pinned, 98--99 per cent of the free-running GDP error is the consumption error, and in the anchored solve the two are equal to the pound (Section~\ref{sec:calibration}). RPI inflation is scored as a rate against the EFO's $RPIGR$ series (scoring the modelled inflation \emph{rate} against the RPI \emph{index} is a category error the scorecard previously made, reading a meaningless 99.6 per cent). Net balances are scored as a per cent of GDP, the OBR's own convention for differences of large gross flows. Source: \texttt{docs/calibration\_scorecard.md} and \texttt{obr\_macro/calibration\_score.py} in the model repository.}
+\parbox{0.92\textwidth}{\footnotesize \emph{Notes:} ``Passthrough'' means the variable's equation is dead or exogenous in this configuration and the series is held at the OBR's published value, so a 0.00 error carries no information about calibration. The employment identity $ETLFS = 1000\,HWA/AVH$ is computed but trivial, both inputs being passthrough. $^{\S}$Real GDP is not an independent row either: consumption accounts for the whole free-running GDP error and slightly more (101--120 per cent, by quarter), and in the anchored solve the two are equal to the pound (Section~\ref{sec:calibration}). RPI inflation is scored as a rate against the EFO's $RPIGR$ series (scoring the modelled inflation \emph{rate} against the RPI \emph{index} is a category error the scorecard previously made, reading a meaningless 99.6 per cent). Net balances are scored as a per cent of GDP, the OBR's own convention for differences of large gross flows. Source: \texttt{docs/calibration\_scorecard.md} and \texttt{obr\_macro/calibration\_score.py} in the model repository.}
 \end{table}
 
 \section{Solver and convergence details}
@@ -58,12 +58,12 @@ External & Current account & $CB$ & \% of GDP & 3.02 & computed --- off \\
 
 \paragraph{Iteration scheme.} Each quarter is solved by Gauss--Seidel iteration over the full equation list in listing order: every left-hand variable is updated in place from the current values of all others, and a sweep of all 372 equations constitutes one iteration. Convergence is declared when the maximum relative change across all variables in a sweep falls below $10^{-6}$, where the relative change of an update from $y^{old}$ to $y^{new}$ is $|y^{new} - y^{old}| / \max(|y^{old}|, |y^{new}|, 10^{-6})$---symmetric in old and new magnitudes, with an absolute floor so near-zero variables (rates, balances) still register movement without inflating the criterion. The iteration cap is 60 sweeps per quarter.
 
-\paragraph{Stall detection.} A minority of equations oscillate or overflow from unit inconsistencies in the public databank and would burn the full iteration budget without converging. The solver therefore tracks the best (smallest) maximum-change achieved and exits with a recorded \texttt{stall} status if eight consecutive sweeps fail to improve on it; the exit status of every period (\texttt{tol}, \texttt{stall}, or \texttt{max\_iter}) is retained for diagnosis, and equations that raise during evaluation are counted per variable rather than silently dropped, so dead equations are visible in the solve report. The de-seeded scorecard of Section~\ref{sec:rawscore} exists precisely because a stall exit near the EFO seed would otherwise flatter the raw score.
+\paragraph{Stall detection.} A minority of equations oscillate or overflow from unit inconsistencies in the public databank and would burn the full iteration budget without converging. Under the default closure every quarter of every committed reform run now converges to tolerance; the stall exit still fires in every quarter under the published closure. The solver tracks the best (smallest) maximum-change achieved and exits with a recorded \texttt{stall} status if eight consecutive sweeps fail to improve on it; the exit status of every period (\texttt{tol}, \texttt{stall}, or \texttt{max\_iter}) is retained for diagnosis, and equations that raise during evaluation are counted per variable rather than silently dropped, so dead equations are visible in the solve report. The de-seeded scorecard of Section~\ref{sec:rawscore} exists precisely because a stall exit near the EFO seed would otherwise flatter the raw score.
 
-\paragraph{Sequential solve and typical cost.} Quarters solve sequentially forward (lags reference solved history; the few lead references use the seeded path). A twelve-quarter anchored solve of the full system takes roughly 30--40 seconds on a laptop (single-threaded CPython; equations are compiled once and evaluated against a per-iteration variable dictionary); a reform run is two such solves on structurally identical clones.
+\paragraph{Sequential solve and typical cost.} Quarters solve sequentially forward (lags reference solved history; the few lead references use the seeded path). A reform run is two solves on structurally identical clones. In the committed shock battery each twelve-quarter reform, with its cross-check solves, took between 7 and 32 seconds on a Linux CI runner (\texttt{results/demo\_shocks.json}); equations are compiled once and evaluated against a per-iteration variable dictionary.
 
 \paragraph{Add-factor application.} Anchoring residuals (Section~\ref{sec:anchoring}) are added to behavioural equations' solutions and, for a reform, held fixed in both the baseline and the shocked run, so the reform is scored around the anchored path and the residuals cancel in the difference. (Before October 2026 they were disabled in both runs of a reform pair, so reforms were scored around the free-running model.) A second, separate channel---\emph{structural} add-factors---is applied in baseline and shocked runs alike and therefore cancels in any base-versus-shock delta; the investment closure uses it to hold the reconstructed $\Delta \ln IBUSX$ baseline on the OBR's published path without contaminating the corporation-tax response.
 
-\paragraph{The investment closure.} Corporation-tax experiments activate the reconstructed business-investment ECM~\eqref{eq:ibus} (published commented out, with one unbalanced parenthesis restored) in place of the $IBUSX$ residual identity, add the $IF$ and $IBUS$ aggregation identities, and stabilise the result in two moves: market-sector output $MSGVA$ is frozen at a reference path from a tracking solve in which $IBUSX$ is pinned to its published values (breaking an accelerator loop whose closed-loop eigenvalue exceeds one on this databank---the raw loop runs $IBUSX$ from $\sim$\pounds 94{,}000m to $\sim$\pounds 7{,}000{,}000m in twelve quarters), and the equation's level is re-centred on the OBR path by structural add-factors. Because $KSTAR$ still responds to the cost of capital, the $TCPRO$ channel survives intact. Investment-closure solves cap Gauss--Seidel at 25 sweeps: the only variable still moving beyond that point is a rest-of-world financial-accounts series off the corporation-tax chain, and the investment response itself is settled to within $\sim$1 per cent by sweep 25.
+\paragraph{The investment closure.} Corporation-tax experiments activate the reconstructed business-investment ECM~\eqref{eq:ibus} (published commented out, with one unbalanced parenthesis restored) in place of the $IBUSX$ residual identity, add the $IF$ and $IBUS$ aggregation identities, and stabilise the result in two moves: market-sector output $MSGVA$ is frozen at a reference path from a tracking solve in which $IBUSX$ is pinned to its published values (breaking an accelerator loop whose closed-loop eigenvalue exceeds one on this databank---the raw loop runs business investment from \pounds 86bn in 2025Q1 to \pounds 522bn in 2027Q4 with no shock at all; measured on 15 November 2026 on the March 2026 EFO, \texttt{docs/limitations.md}), and the equation's level is re-centred on the OBR path by structural add-factors. Because $KSTAR$ still responds to the cost of capital, the $TCPRO$ channel survives intact. Investment-closure solves cap Gauss--Seidel at 25 sweeps; in the committed corporation-tax run every quarter reaches tolerance within that cap.
 
-\paragraph{Reproducibility.} All figures and experiment tables in this paper are generated by the scripts in the paper's \texttt{figures/} directory (\texttt{fig\_anchored.py}, \texttt{fig\_free\_running.py}, \texttt{fig\_reform.py}, \texttt{run\_experiments.py}, \texttt{make\_glossary.py}), which run against the installed \texttt{obr\_macro} package and write both the PDF figures and CSV audit files alongside themselves.
+\paragraph{Reproducibility.} The figures in this paper, and the price-shock panel of Table~\ref{tab:experiments}, are generated by the scripts in the paper's \texttt{figures/} directory (\texttt{fig\_anchored.py}, \texttt{fig\_free\_running.py}, \texttt{fig\_reform.py}, \texttt{run\_experiments.py}, \texttt{make\_glossary.py}), which run against the installed \texttt{obr\_macro} package and write both the PDF figures and CSV audit files alongside themselves. The other experiment figures come from result files committed in the model repository, named where they are used.
