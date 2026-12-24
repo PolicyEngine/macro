@@ -1790,6 +1790,10 @@ _SVAR_EST_END = "2025Q1"
 # boe_var 0398056 (boe-var-model #50, #51) computes the same weights about 30
 # times faster, so the default moved from 2000 to 10000 on 24 Dec 2026: 702
 # accepted, ESS 270.5, above the ~200 that repository advises for 90% bands.
+# At boe_var f7c4339 (world CPI on full quarters, boe-var-model #49; same day):
+# 500 -> 29, ESS 10.8; 1000 -> 68, ESS 23.5; 2000 -> 136, ESS 43.3; 3500 ->
+# 249, ESS 90.6; 4000 -> 286, ESS 104.2; 6000 -> 420, ESS 162.9; 10000 -> 696,
+# ESS 264.8.
 # The whole estimate takes about 5 seconds locally and on a GitHub runner; a
 # cold hosted call is not timed yet. This constant is the only place the
 # default is set: the MCP tools and the CLI read it. A run whose ESS is below

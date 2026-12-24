@@ -152,9 +152,9 @@ def test_every_fact_moves_to_details_not_out():
             for key in ("gdp", "inflation"):
                 if cell.get(key):
                     assert cell[key]["units"] in section
-    # 731 accepted of 10,000 (ESS 302.4 with the corrected weights): boe_var
-    # results/irf_reference.json and results/summary.md at 0398056.
-    assert "186 accepted draws" not in text and "731 accepted" in text
+    # 652 accepted of 10,000 (ESS 267.8, world CPI on full quarters): boe_var
+    # results/irf_reference.json and results/summary.md at f7c4339.
+    assert "186 accepted draws" not in text and "652 accepted" in text
 
 
 def test_headline_verdicts_are_short_and_benchmark_row_leads():

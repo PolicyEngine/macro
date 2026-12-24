@@ -94,7 +94,7 @@ MODELS = {
         "status": (
             "partial replication of Brignone and Piffer (2025): global share "
             "of GDP variance consistent with the paper; global share of CPI "
-            "variance close on the mean, with a wide band; domestic CPI share "
+            "variance about 2pp above the paper, with a wide band; domestic CPI share "
             "about 15pp short; no forecast skill against a drifting random walk"
         ),
         "estimation_sample": "1992Q1-2025Q1",
