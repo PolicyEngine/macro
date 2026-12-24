@@ -22,4 +22,18 @@ async def main():
     task = asyncio.create_task(go(hank)); await asyncio.sleep(4); os.kill(m._process.pid, signal.SIGKILL)
     print("KILLMID", await task, flush=True)
     r = await go(hank); print("AFTERKILL", r[0], strip(r[1]) == strip(direct[cans.index(hank)][1]), flush=True)
-if __name__ == "__main__": asyncio.run(main())
+def alarms():
+    """Any use of SIGALRM or setitimer in the installed packages and models."""
+    import pathlib, re, site
+    for root in [*site.getsitepackages(), "/m"]:
+        for f in pathlib.Path(root).rglob("*.py"):
+            t = f.read_text(errors="ignore")
+            if re.search(r"SIGALRM|setitimer|signal\.alarm", t): print("ALARMUSE", f, flush=True)
+async def limited():
+    from policyengine_macro import mcp_server as s, model_process as mp
+    cans = json.load(open("/diag/can.json"))["canaries"]; hank = next(c for c in cans if c["tool"] == "hank_shock")
+    m = mp.ModelProcess(limit=4); await asyncio.wrap_future(m._ready); p = m._process
+    try: print("LIMIT no error", await m.call("hank_shock", hank["args"]))
+    except Exception as e: print("LIMIT", p.exitcode, e, flush=True)
+    print("AFTERLIMIT", (await m.call("frbus_shock", next(c for c in cans if c["tool"] == "frbus_shock")["args"])).keys() != set(), flush=True)
+if __name__ == "__main__": (alarms(), asyncio.run(main()), asyncio.run(limited()))

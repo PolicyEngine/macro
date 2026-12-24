@@ -22,6 +22,7 @@ import functools
 import logging
 import multiprocessing
 import os
+import signal
 import time
 from concurrent.futures import Future, ProcessPoolExecutor
 from concurrent.futures.process import BrokenProcessPool
@@ -30,6 +31,10 @@ from typing import Any
 import anyio.to_thread
 
 log = logging.getLogger(__name__)
+
+# The longest one call may run, not counting its wait. The same as the serve
+# function's ``timeout`` in modal_app.py, which cannot see a call stuck in here.
+CALL_LIMIT_SECONDS = 600
 
 # They wait for Modal, for up to a minute, and run no model. They need the job
 # backend, which exists only in the web process, so they get a thread there.
@@ -60,19 +65,29 @@ def _load() -> int:
     return os.getpid()
 
 
-def _call(tool: str, arguments: dict[str, Any]) -> tuple[Any, str | None, str, float]:
+def _call(
+    tool: str, arguments: dict[str, Any], limit: int
+) -> tuple[Any, str | None, str, float]:
     """Runs in the model process: (result, error text, outcome, seconds).
 
     An error comes back as its text, which is all the caller is shown. Some
     exceptions cannot be sent between processes.
+
+    A call that runs past ``limit`` seconds ends the whole process, which is
+    then replaced. The default action of SIGALRM does that even while native
+    code is running, where a Python handler would have to wait.
     """
     from policyengine_macro.mcp_server import mcp
 
     began = time.monotonic()
+    signal.signal(signal.SIGALRM, signal.SIG_DFL)
+    signal.alarm(limit)
     try:
         result, error, outcome = mcp._tool_manager.get_tool(tool).fn(**arguments), None, "ok"
     except BaseException as e:
         result, error, outcome = None, str(e), type(e).__name__
+    finally:
+        signal.alarm(0)
     return result, error, outcome, time.monotonic() - began
 
 
@@ -91,7 +106,8 @@ def _log_call(tool: str, asked: float, done: Future) -> None:
 class ModelProcess:
     """The process, and its replacement if it stops."""
 
-    def __init__(self) -> None:
+    def __init__(self, limit: int = CALL_LIMIT_SECONDS) -> None:
+        self._limit = limit
         self._start()
 
     def _start(self) -> None:
@@ -135,11 +151,11 @@ class ModelProcess:
     async def call(self, tool: str, arguments: dict[str, Any]) -> Any:
         asked = time.monotonic()
         try:
-            future = self._pool.submit(_call, tool, arguments)
+            future = self._pool.submit(_call, tool, arguments, self._limit)
         except BrokenProcessPool:
             # It stopped while idle. This call was never sent, so send it now.
             await self._replace(self._pool)
-            future = self._pool.submit(_call, tool, arguments)
+            future = self._pool.submit(_call, tool, arguments, self._limit)
         pool = self._pool
         future.add_done_callback(functools.partial(_log_call, tool, asked))
         try:
@@ -148,17 +164,18 @@ class ModelProcess:
             # Not repeated: this call may be what stopped the process.
             await self._replace(pool)
             raise RuntimeError(
-                "the model process stopped before this call finished; it has "
-                "been restarted, so please try again"
+                "the model process stopped before this call finished, or a "
+                f"call ran past the {self._limit}-second limit. It has been "
+                "restarted, so please try again; run long calls with start_job"
             ) from None
         if error is not None:
             raise RuntimeError(error)
         return result
 
 
-def run_models_in_own_process(mcp) -> ModelProcess:
+def run_models_in_own_process(mcp, limit: int = CALL_LIMIT_SECONDS) -> ModelProcess:
     """Send ``mcp``'s model tools to one other process, from now on."""
-    models = ModelProcess()
+    models = ModelProcess(limit)
 
     def in_model_process(name: str):
         async def run(**arguments: Any) -> Any:

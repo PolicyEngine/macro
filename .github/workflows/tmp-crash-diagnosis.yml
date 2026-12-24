@@ -17,7 +17,10 @@ jobs:
       matrix:
         include:
           - {v: process, rt: runsc, set: same}
+          - {v: process, rt: runc, set: same}
           - {v: process, rt: runsc, set: "heavy21x4"}
+          - {v: process, rt: runc, set: "heavy21x4"}
+          - {v: process, rt: runc, set: "hank,household,obr"}
           - {v: process-slowdisk, rt: runc, set: "hank,household,obr", bps: 5mb}
     steps:
       - uses: actions/checkout@v7
