@@ -10,6 +10,10 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### Evaluation rules
+
+- `evaluation/registry.json` fixes the checks, roles and pass rules for the evaluation page, and `evaluation/README.md` the file each model repository commits. No page or number changes yet.
+
 ### Check input types in household calculations
 
 - Number inputs in `calculate_household` and `household_reform_impact` are checked for type: number text is read as the number, and other text is an error that says where it is.
