@@ -10,6 +10,16 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### BoE SVAR: world CPI on full quarters, and the variance-share check on the paper's statistic
+
+- **Pin.** BoE SVAR `03980564` → `1aef2dc6`. World CPI now counts only quarters with all three months of data. US CPI for October 2025 was never published, so that month is interpolated. China leaves the series in 2025Q2, when only April is available.
+- **The forecast moves are simulation noise.** The new data give a new set of accepted draws. The hosted 10,000-draw forecast has 696 accepted draws (was 702) and ESS 264.8 (270.5). Real GDP growth in 2026Q3 goes 1.596 → 1.584% and CPI inflation 2.914 → 2.911%; the largest move in a median is 0.13 points. Averaged over 256 seeds, no GDP or CPI median moves by more than 0.01 points.
+- **Published replication run.** 652 accepted draws (was 731), ESS 267.8 (302.4). Global shocks' share of UK GDP variance 36.8 → 37.7%, of UK CPI 49.9 → 52.2% (paper about 50%); domestic shares 39.6% and 25.1%. No averaged share moves by more than 0.25 points, so this too is noise. The +100bp row on `/models/compare` goes from −1.8 to −1.7% for GDP and from −2.2 to −2.5% for the CPI level.
+- **The model's variance-share check now uses the paper's statistic.** It reads the posterior mean of 40,000 draws: 53.8% for UK CPI over 192 seeds, inside its 30–60% band. The statistic was changed after we had seen the old one, a renormalised sum of medians, exceed the limit. The band did not change.
+- **Forecast bands.** Two of the 32 factors that widen the fans fall: CPI 90% at five quarters 2.04 → 1.95 and GDP 90% at seven 1.46 → 1.40. The widened fans are redrawn. No archived round changes.
+- **`/evaluation`.** No BoE SVAR verdict changes.
+- **Working paper.** Rebuilt on the new run. The comparison table's second column is now the model's own pull-request check (40,000 draws, data to 2023Q2), not a 600-draw run.
+
 ### Numbers audit of the working papers
 
 - **All four papers.** Each figure about our own results was traced to a committed file. Stale and contradictory ones are corrected, and figures kept from older runs are dated. New tests (`tests/test_paper_numbers_*.py`) tie the headline figures to the result files. No model result changes.

@@ -667,7 +667,7 @@ def hank_summary(as_json):
 @click.option("--horizons", default=12, show_default=True, help="Forecast horizon in quarters.")
 @click.option("--draws", default=core._SVAR_DEFAULT_DRAWS, show_default=True,
               help="Posterior draws (more = slower, smoother; 10000 gives an "
-                   "importance-weight ESS of ~270, 2000 ~54; below "
+                   "importance-weight ESS of ~265, 2000 ~43; below "
                    "100 the response warns).")
 @click.option("--json", "as_json", is_flag=True, help="Emit JSON.")
 def forecast(horizons, draws, as_json):

@@ -68,13 +68,16 @@ def test_global_shares_match_the_production_run():
         assert str(gdp) in section and str(cpi) in section
 
 
-def test_fast_configuration_matches_the_comparison_file():
-    fast = load("comparison_numbers.json")["fast_config"]
-    gdp, cpi = fast["gdp_global_share_pct"], fast["cpi_global_share_pct"]
-    assert f"{fast['accepted']} accepted) gives {gdp:.1f} and {cpi:.1f}" in VALIDATION
-    assert f"{gdp:.1f}\\% & 36.8" in COMPARISON
-    assert f"{cpi:.1f}\\% & 49.9" in COMPARISON
-    assert f"$+{fast['oil_impact_world_supply']:.2f}$" in COMPARISON
+def test_pull_request_check_matches_the_comparison_file():
+    numbers = load("comparison_numbers.json")
+    check, production = numbers["pull_request_check"], numbers["production_artifact"]
+    gdp, cpi = check["gdp_global_share_pct"], check["cpi_global_share_pct"]
+    accepted = f"{check['accepted']:,}".replace(",", "{,}")
+    draws = f"{check['n_draws']:,}".replace(",", "{,}")
+    assert f"{draws} draws, {accepted} accepted) gives {gdp:.1f} and {cpi:.1f}" in VALIDATION
+    assert f"{gdp:.1f}\\% & {production['gdp']}" in COMPARISON
+    assert f"{cpi:.1f}\\% & {production['cpi']}" in COMPARISON
+    assert f"$+{check['oil_impact_world_supply']:.2f}$" in COMPARISON
 
 
 def test_frozen_forecast_table_matches_the_figure_run():

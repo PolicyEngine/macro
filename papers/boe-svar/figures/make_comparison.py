@@ -28,13 +28,15 @@ the JSON, labelled, because it is what earlier rounds published.
 
 Runs compared
 -------------
-  - "CI fast config": a FRESH fixed-seed run of the test suite's fast
-    configuration (600 NIW posterior draws, sample seed 1, identification
-    seed 2, unweighted; identical to tests/conftest.py in the read-only repo
-    clone) — recomputed here, not copied. It is a noisy estimator: across
-    sampling seeds its global GDP share has a standard deviation of about
-    6.5pp, so the distance between it and the production run is mostly Monte
-    Carlo, not a systematic disagreement.
+  - "Pull-request check": a FRESH fixed-seed run of the configuration the
+    model repository's variance-share test uses on every pull request (40,000
+    NIW posterior draws, sample seed 1, identification seed 2, unweighted,
+    sample 1992Q1-2023Q2; identical to ``identified_many`` in its
+    tests/conftest.py) — recomputed here, not copied. It differs from the
+    production run in the weights and the sample end, not only in the seed.
+    Its seed noise is 0.3pp (results/global_share_seeds.md in that
+    repository). Until 24 December 2026 this was a 600-draw run on data to
+    2025Q1, and the test read a renormalised sum of medians.
   - "Production (weighted)": the repo's production artifact
     (results/summary.md): 10,000 draws, importance-weighted.
   - "Paper (~)": the approximate shares stated in the publication.
@@ -91,28 +93,30 @@ plt.rcParams.update({
 })
 
 # Okabe-Ito, fixed assignment by run identity (never cycled).
-C_FAST = "#0072B2"       # blue      - CI fast config (fresh run)
+C_FAST = "#0072B2"       # blue      - pull-request check (fresh run)
 C_PROD = "#E69F00"       # orange    - production weighted artifact
 C_PAPER = "#999999"      # grey      - published paper values
 
 I_CPI, I_GDP = 5, 7
 QUARTERS_AHEAD = 4       # the paper's "one year after the shocks"
 
-# Fast fixed-seed configuration, identical to tests/conftest.py.
-N_DRAWS, SAMPLE_SEED, IDENT_SEED, LAGS = 600, 1, 2, 4
+# Pull-request check, identical to ``identified_many`` in tests/conftest.py.
+N_DRAWS, SAMPLE_SEED, IDENT_SEED, LAGS = 40_000, 1, 2, 4
+SAMPLE_END = "2023Q2"
 
-# Production artifact (results/summary.md at boe-var-model 0398056, with corrected importance
-# weights; data through 2026Q2): 10,000 draws,
-# 731 accepted, importance-weighted, sample 1992Q1-2025Q1. Posterior MEAN of
-# the per-draw group share at 4 quarters — the paper-comparable statistic.
-# Before the weight correction (bd77c88) these were 37.6 / 52.0 (renormalised
+# Production artifact (results/summary.md at boe-var-model 1aef2dc, world CPI
+# on full quarters; data through 2026Q2): 10,000 draws, 652 accepted,
+# importance-weighted, sample 1992Q1-2025Q1. Posterior MEAN of the per-draw
+# group share at 4 quarters — the paper-comparable statistic. Before the
+# full-quarter rule (0398056) these were 36.8 / 49.9 (renormalised
+# 41.4 / 54.8). Before the weight correction (bd77c88) these were 37.6 / 52.0 (renormalised
 # 42.9 / 59.0). Before #34 (c827ab8, the #24 vintage) these were 38.7 / 41.5; 845e2a4 had
 # 37.4 / 42.3.
-PROD = {"gdp": 36.8, "cpi": 49.9}
+PROD = {"gdp": 37.7, "cpi": 52.2}
 # The same run under the superseded presentation: sum of per-shock medians,
 # renormalised to 100%. Kept so the change is legible, never plotted.
 # (43.2 / 48.0 before #34.)
-PROD_RENORMALISED = {"gdp": 41.4, "cpi": 54.8}
+PROD_RENORMALISED = {"gdp": 39.4, "cpi": 59.4}
 # Published values (approximate, as stated in the paper).
 PAPER = {"gdp": 40.0, "cpi": 50.0}
 
@@ -120,7 +124,7 @@ PAPER = {"gdp": 40.0, "cpi": 50.0}
 def main():
     df = load_data()
     df = df.loc[(df.index >= pd.Period("1992Q1", "Q"))
-                & (df.index <= pd.Period("2025Q1", "Q"))]
+                & (df.index <= pd.Period(SAMPLE_END, "Q"))]
     y = df.to_numpy(dtype=float)
     quarters = pd.period_range("2020Q1", "2021Q2", freq="Q")
     dummies = np.column_stack(
@@ -131,7 +135,7 @@ def main():
     accepted = identify(draws, rng=np.random.default_rng(IDENT_SEED),
                         compute_weights=False)
     pairs = [(d, B) for d, B, _ in accepted]
-    print(f"fast config: accepted {len(pairs)}/{N_DRAWS}")
+    print(f"pull-request check: accepted {len(pairs)}/{N_DRAWS}")
 
     shares = analysis.fevd_group_shares(
         pairs, {"global": WORLD_SHOCKS}, quarters_ahead=QUARTERS_AHEAD)
@@ -144,15 +148,15 @@ def main():
     }
     irf = analysis.irf_bands(pairs, horizons=21)
     oil_impact = float(irf["median"][2, 2, 0])  # oil price, world supply, h=0
-    print(f"fast FEVD global shares (mean of per-draw group share): "
+    print(f"pull-request check, FEVD global shares (mean of per-draw group share): "
           f"GDP {fast['gdp']:.1f}%, CPI {fast['cpi']:.1f}%; "
           f"oil impact {oil_impact:+.2f}")
 
     # ---- grouped bar chart -------------------------------------------------
     groups = ["UK GDP", "UK CPI"]
     series = [
-        (f"Replication, CI fast config ({len(pairs)} accepted / "
-         f"{N_DRAWS} draws, unweighted)", C_FAST,
+        (f"Replication, pull-request check ({len(pairs):,} accepted / "
+         f"{N_DRAWS:,} draws, unweighted, to {SAMPLE_END})", C_FAST,
          [fast["gdp"], fast["cpi"]], None),
         ("Replication, production (10,000 draws, weighted)", C_PROD,
          [PROD["gdp"], PROD["cpi"]], None),
@@ -176,8 +180,8 @@ def main():
     ax.set_ylabel("Global share of 1-yr FEV (%)")
     ax.set_ylim(0, 62)
     ax.axhspan(30, 60, color="#0072B2", alpha=0.06, zorder=0)
-    ax.text(0.5, 57.2, "calibration band [30, 60]", fontsize=6.5,
-            color="#555555", ha="center")
+    ax.text(-0.44, 57.2, "test band [30, 60]", fontsize=6.5,
+            color="#555555", ha="left")
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.14), ncol=1,
               frameon=False)
     fig.tight_layout()
@@ -194,18 +198,18 @@ def main():
             "so the shares are not renormalised."
         ),
         "quarters_ahead": QUARTERS_AHEAD,
-        "fast_config": {"n_draws": N_DRAWS, "sample_seed": SAMPLE_SEED,
+        "pull_request_check": {"n_draws": N_DRAWS, "sample_seed": SAMPLE_SEED,
+                        "sample": f"1992Q1-{SAMPLE_END}",
                         "ident_seed": IDENT_SEED, "accepted": len(pairs),
                         "gdp_global_share_pct": fast["gdp"],
                         "cpi_global_share_pct": fast["cpi"],
                         "gdp_68_band_pct": fast_band["gdp"],
                         "cpi_68_band_pct": fast_band["cpi"],
                         "note": (
-                            "A noisy estimator: across sampling seeds the "
-                            "global GDP share has a standard deviation of "
-                            "about 6.5pp at this draw count. Distance from "
-                            "the production run is Monte Carlo, not a "
-                            "systematic disagreement."
+                            "Unweighted and on data to 2023Q2, so not an "
+                            "estimate to publish. Seed noise is 0.3pp on both "
+                            "shares over 192 seeds "
+                            "(boe-var-model results/global_share_seeds.md)."
                         ),
                         "oil_impact_world_supply": oil_impact},
         "production_artifact": PROD,
