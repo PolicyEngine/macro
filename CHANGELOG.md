@@ -15,7 +15,7 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 - **Evaluation rules.** `gov_consumption_multiplier_y1` is measured against 0.45 (public services, year 0, "Dynamic scoring of policy measures in OBR forecasts", 9 November 2023), the figure the OBR says it currently uses, instead of 0.6 (July 2015). It was changed after our result, 1.018, was known. The row failed before and fails now, by more. The income tax row keeps 0.3 but now cites the same article. The tolerances and every other row stay the same.
 - **OBR.** `d3d5f96a` → `7c4a5f57`: the opt-in `published_conventions` run and the spending benchmark use the OBR's November 2023 table. No default result changes.
 - **Pages and tools.** `/obr` and its tabs, `/models/compare` and the note that `obr_shock` returns for government consumption quote 0.45 for public services in the first year, not 0.6. On `/obr/validation#why-checks-fail`, letting imports respond closes about a fifth (19%) of the gap, and 6% closes on the listing's own equations. `tests/test_obr_gap_shares.py` works both shares out from copies of the model's result files. The income tax figure stays 0.3, now cited to the same article. Ramey's 0.6 to 1 range stays.
-- **Working papers.** The OBR and PolicyEngine microsimulation papers give the 2023 figures. The OBR paper now explains why GDP falls slightly after a government investment shock: a side effect of holding total investment, not a multiplier.
+- **OBR working paper.** It gives the 2023 figures, and now explains why GDP falls slightly after a government investment shock: a side effect of holding total investment, not a multiplier.
 
 ### Keep the server answering while a model runs
 
