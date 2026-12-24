@@ -25,6 +25,12 @@ calculation (policyengine tax_benefit_models/uk/model.py). The modifier
 uses ``Simulation.set_input`` (policyengine_core) on the populated
 employment-income input holder.
 
+The US engine has no such hook: ``PolicyEngineUSLatest.run`` reads only
+parameter values from a Dynamic and drops a ``simulation_modifier`` without
+an error (policyengine 6.11.1). For the US, core.py scales the same input
+column in a copy of the dataset instead, and both countries check after the
+run that employment income moved by the factor.
+
 WHY NOT A PARAMETER OVERLAY ON THE UPRATING INDICES (empirical finding,
 2026-07-20): an earlier version of this module overrode the derived index
 ``gov.economic_assumptions.indices.obr.average_earnings`` in the reform
@@ -652,6 +658,9 @@ class EconomicAssumptions(BaseModel):
                 "return a silently static result as a dynamic one."
             )
 
+        # The US engine has no modifier hook; core reads the factor from here
+        # and scales the US input data instead.
+        modifier.earnings_factor = factor
         return modifier
 
     def assumption_strings(self) -> list[str]:

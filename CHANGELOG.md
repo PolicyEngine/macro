@@ -17,6 +17,7 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 ### US HANK incidence applies the labour tax that pays for the shock
 
 - **#214.** `hank_shock_incidence` scaled pre-tax earnings and left out the flat labour tax that balances the model's government budget. The model's annual-mean change in that tax is now added to the tax rate on all US wages in the shocked run (the employee Medicare rate, the one uncapped flat rate on wages). For a 1% spending rise (persistence 0.8) year-one pre-tax labour income rises 0.28%, but the tax rises 1.16pp and post-tax labour income falls about 1.5%, so the old overlay had the wrong sign for workers.
+- **The US earnings change never reached the microsimulation.** `hank_shock_incidence` and `frbus_shock_incidence` passed it as a `simulation_modifier`, which the UK engine applies and the US engine in `policyengine` 6.11.1 ignores without an error. Both tools reported a zero budget change, no winners and no losers. The US input data is now scaled directly, and an incidence run fails if employment income did not move by the factor. A test runs the real US engine.
 - `application.labour_tax_rate_change_pp_not_applied` is replaced by `application.labour_tax_rate_change_pp`. `microsim.budgetary_impact_split_bn` separates the tax's revenue from the automatic stabilizers; the cost of the spending itself is in neither.
 - `hank_shock` returns `labour_income_post_tax`. The `one_asset` variant returns no tax path, so no tax is applied there and the caveats say so.
 

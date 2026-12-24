@@ -299,10 +299,18 @@ def fake_engine(monkeypatch):
     return _CaptureSimulation
 
 
-def test_incidence_seam_attaches_dynamic_and_no_policy(fake_engine):
-    sentinel = object()
+def test_uk_incidence_seam_attaches_dynamic_and_no_policy(
+    fake_engine, monkeypatch,
+):
+    import types
+
+    sentinel = types.SimpleNamespace(earnings_factor=0.99)
+    checked = []
+    monkeypatch.setattr(
+        core, "_check_earnings_moved", lambda b, s, f: checked.append(f)
+    )
     res = core._pe_population_incidence(
-        country="us", year=2027, dataset=None, modifier=sentinel,
+        country="uk", year=2027, dataset=None, modifier=sentinel,
         label="test overlay",
     )
     (sim_kwargs,) = fake_engine.captured
@@ -310,10 +318,100 @@ def test_incidence_seam_attaches_dynamic_and_no_policy(fake_engine):
     dyn = sim_kwargs["dynamic"]
     assert dyn.simulation_modifier is sentinel
     assert dyn.affects_labor_supply_response is False
-    assert res["currency"] == "USD"
+    assert checked == [0.99]
+    assert res["currency"] == "GBP"
     assert "reform" not in res
     assert "automatic stabilizers" in res["headline"]
     json.dumps(res)
+
+
+@pytest.mark.parametrize("after, ok", [(99.0, True), (100.0, False)])
+def test_an_overlay_that_did_not_reach_the_microsim_is_refused(
+    monkeypatch, after, ok,
+):
+    monkeypatch.setattr(
+        core, "_pe_pop_sum", lambda sim, v, entity="household": sim
+    )
+    if ok:
+        core._check_earnings_moved(100.0, after, 0.99)
+    else:
+        with pytest.raises(RuntimeError, match="did not reach the microsim"):
+            core._check_earnings_moved(100.0, after, 0.99)
+
+
+def _two_worker_us_dataset():
+    import pandas as pd
+    from microdf import MicroDataFrame
+    from policyengine.tax_benefit_models.us.datasets import (
+        PolicyEngineUSDataset, USYearData,
+    )
+
+    ids = [1, 2]
+    groups = ("marital_unit", "family", "spm_unit", "tax_unit", "household")
+    person = pd.DataFrame({
+        "person_id": ids, "person_weight": [1.0, 1.0], "age": [40, 40],
+        "employment_income_before_lsr": [50_000.0, 200_000.0],
+        **{f"person_{g}_id": ids for g in groups},
+    })
+    frames = {
+        g: pd.DataFrame({f"{g}_id": ids, f"{g}_weight": [1.0, 1.0]})
+        for g in groups
+    }
+    frames["household"]["state_fips"] = [48, 48]
+    frames["household"]["county_fips"] = ["48201", "48201"]
+    return PolicyEngineUSDataset(
+        name="two workers", description="test", year=2026,
+        data=USYearData(
+            person=MicroDataFrame(person, weights="person_weight"),
+            **{g: MicroDataFrame(frame, weights=f"{g}_weight")
+               for g, frame in frames.items()},
+        ),
+    )
+
+
+def test_us_overlay_moves_earnings_and_tax_in_the_real_engine(monkeypatch):
+    """The US engine drops a Dynamic's simulation_modifier without an error,
+    so this runs the real engine: a fake one cannot show that."""
+    pytest.importorskip("policyengine_us")
+    pe = pytest.importorskip("policyengine")
+    from policyengine.core import Simulation
+
+    from policyengine_macro.assumptions import EconomicAssumptions
+
+    ds = _two_worker_us_dataset()
+    base = Simulation(dataset=ds, tax_benefit_model_version=pe.us.model)
+    base.run()
+    monkeypatch.setattr(core, "_pe_pop_baseline", lambda c, y, d: (ds, base))
+    seen = {}
+    monkeypatch.setattr(
+        core, "_pe_pop_outcomes",
+        lambda c, b, s: seen.update(sim=s) or {"budgetary_impact_bn": 0.0},
+    )
+    ea = EconomicAssumptions(
+        source="test", start_year=2026, earnings_factor=1.01,
+        labour_supply_factor=1.0, interest_rate_baseline=0.0,
+        interest_rate_reform=0.0,
+    )
+
+    def run(change_pp):
+        core._pe_population_incidence(
+            country="us", year=2026, dataset=None,
+            modifier=ea.input_scaling_modifier(), label="x1.01",
+            labour_tax_change_pp=change_pp,
+        )
+        sim = seen["sim"]
+        return (core._pe_pop_sum(sim, "employment_income", "person"),
+                core._pe_pop_sum(sim, "household_tax"))
+
+    base_tax = core._pe_pop_sum(base, "household_tax")
+    earnings, tax = run(None)
+    assert earnings == pytest.approx(252_500, abs=1)
+    assert tax > base_tax
+    earnings, tax_financed = run(1.0)
+    assert earnings == pytest.approx(252_500, abs=1)
+    assert tax_financed - tax == pytest.approx(2_525, abs=2)
+    # The dataset shared with the cached baseline is untouched.
+    assert ds.data.person["employment_income_before_lsr"].sum() == 250_000
 
 
 def test_incidence_seam_none_modifier_attaches_no_dynamic(fake_engine):

@@ -3017,6 +3017,8 @@ def pe_population_impact(
     """
     reform = validate_reform(reform)
     country = _validate_country(country)
+    if reform_modifier is not None and country == "us":
+        raise ValueError("the US engine ignores simulation modifiers")
 
     ds, base = _pe_pop_baseline(country, year, dataset)
     pe = _import_pe()
@@ -3086,6 +3088,51 @@ def _us_flat_wage_tax_policy(year: int, change_pp: float) -> dict:
     return {US_FLAT_WAGE_TAX_PARAMETER: float(node) + float(change_pp) / 100.0}
 
 
+def _us_scaled_earnings_dataset(ds, factor: float):
+    """An in-memory copy of a US dataset with employment income scaled.
+
+    The US engine ignores ``Dynamic(simulation_modifier=...)``, so the
+    overlay has to be in the data it reads. ``ds`` is shared with the cached
+    baseline and is never changed.
+    """
+    import pandas as pd
+    from microdf import MicroDataFrame
+
+    from policyengine_macro.assumptions import SCALED_INPUT_VARIABLES
+
+    person = pd.DataFrame(ds.data.person).copy()
+    for name in SCALED_INPUT_VARIABLES:
+        if name in person.columns:
+            person[name] = person[name] * factor
+            break
+    else:
+        raise RuntimeError(
+            f"the US dataset has no employment-income input among "
+            f"{SCALED_INPUT_VARIABLES}; the earnings factor cannot be applied"
+        )
+    # No filepath: a derived copy must never be saved over the shared file.
+    return ds.model_copy(update={
+        "id": f"{ds.id}_earnings_x{factor}",
+        "filepath": None,
+        "data": ds.data.model_copy(update={
+            "person": MicroDataFrame(person, weights="person_weight"),
+        }),
+    })
+
+
+def _check_earnings_moved(base, shocked, factor: float) -> None:
+    """Refuse a result whose earnings overlay did not reach the microsim."""
+    before = _pe_pop_sum(base, "employment_income", "person")
+    after = _pe_pop_sum(shocked, "employment_income", "person")
+    moved = after / before - 1.0 if before else 0.0
+    if abs(moved - (factor - 1.0)) > 0.05 * abs(factor - 1.0) + 1e-6:
+        raise RuntimeError(
+            f"the earnings factor {factor} did not reach the microsim: "
+            f"employment income moved {100 * moved:+.4f}%. Refusing to "
+            "return a result without its earnings change."
+        )
+
+
 def _pe_population_incidence(
     country: str,
     year: int,
@@ -3097,8 +3144,10 @@ def _pe_population_incidence(
     """Population-level incidence of a macro shock: NO reform involved.
 
     Runs the cached stock baseline against a second simulation that differs
-    ONLY by the macro overlay — a ``Dynamic(simulation_modifier=...)``
-    scaling the employment-income inputs (assumptions.py) — and measures
+    ONLY by the macro overlay, which scales the employment-income inputs —
+    in the UK through ``Dynamic(simulation_modifier=...)`` (assumptions.py),
+    in the US in a copy of the dataset, because the US engine drops a
+    modifier without an error — and measures
     the same outcomes as pe_population_impact. budgetary_impact_bn is the
     change in the government balance caused by the macro shock through the
     automatic stabilizers (a negative earnings shock reduces tax revenue
@@ -3123,7 +3172,9 @@ def _pe_population_incidence(
     from policyengine.core import Simulation
 
     kwargs = {}
-    if modifier is not None:
+    if modifier is not None and country == "us":
+        ds = _us_scaled_earnings_dataset(ds, modifier.earnings_factor)
+    elif modifier is not None:
         from policyengine.core import Dynamic
 
         kwargs["dynamic"] = Dynamic(
@@ -3145,6 +3196,8 @@ def _pe_population_incidence(
     )
     shocked.run()
     _pe_register_run(shocked)
+    if modifier is not None:
+        _check_earnings_moved(base, shocked, modifier.earnings_factor)
 
     outcomes = _pe_pop_outcomes(country, base, shocked)
     budget_bn = outcomes["budgetary_impact_bn"]
