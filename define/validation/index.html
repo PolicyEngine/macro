@@ -4,13 +4,13 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>DEFINE-UK validation — PolicyEngine Macro</title>
-<meta name="description" content="How far to trust the DEFINE-UK adapter: the manual's Table 4 macro block matches within every gate, two by only 0.01pp, the emissions path diverges from the published table, scenario switch sets are design-gated, the calibration gap to ONS/DESNZ/OBR is computed — and no numeric v1.1 scenario results are published, so deltas only." />
+<meta name="description" content="How far to trust the DEFINE-UK adapter: four of the published baseline's macro rows pass, two by only 0.01pp; trade shares, power and emissions diverge from the published table; scenario switch sets are design-gated, the calibration gap to ONS/DESNZ/OBR is computed — and no numeric v1.1 scenario results are published, so deltas only." />
 <link rel="canonical" href="https://policyengine-macro.vercel.app/define/validation" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://policyengine-macro.vercel.app/define/validation" />
 <meta property="og:site_name" content="PolicyEngine Macro" />
 <meta property="og:title" content="DEFINE-UK validation — PolicyEngine Macro" />
-<meta property="og:description" content="Table 4 macro block passes, the emissions path diverges and is pinned, scenario switch sets are design-gated, and the calibration gap to official data is computed — which is why deltas, never levels, are served." />
+<meta property="og:description" content="Four of the published baseline's macro rows pass; trade shares, power and emissions diverge; scenario switch sets are design-gated, and the calibration gap to official data is computed — which is why deltas, never levels, are served." />
 <meta property="og:image" content="https://policyengine-macro.vercel.app/assets/og-image.png" />
 <meta property="og:image:alt" content="PolicyEngine Macro — open economic models for the UK and US" />
 <meta name="twitter:card" content="summary_large_image" />
@@ -80,14 +80,14 @@
   <section class="band band-wide" id="trust">
     <div class="band-head" data-icon="shield">
       <h2>Partial replication; deltas only</h2>
-      <p class="section-intro">The macro block matches Table&nbsp;4 within every gate (the 2025 growth gate was set at that miss); 2025 growth (&minus;0.30pp, gate &plusmn;0.31) and 2040 unemployment (&minus;0.19pp, gate &plusmn;0.2) clear by only 0.01pp. No numeric v1.1 scenario results exist to check.</p>
+      <p class="section-intro">Population, labour force, unemployment and growth pass their Table&nbsp;4 gates (2025 growth only because the gate was set at that miss); imports and exports as shares of GDP diverge. 2025 growth (&minus;0.30pp, gate &plusmn;0.31) and 2040 unemployment (&minus;0.19pp, gate &plusmn;0.2) clear by only 0.01pp. No numeric v1.1 scenario results exist to check.</p>
     </div>
     <p class="cmp-note eval-link">The <a href="/evaluation#model-define-uk">evaluation page</a> lists this model&rsquo;s checks with their benchmarks, rules and verdicts.</p>
     <div class="table-scroll scorecard"><table data-stack="yes">
         <caption>What was checked, against what, and the result</caption>
         <thead><tr><th scope="col">Check</th><th scope="col">Against</th><th scope="col">Result</th><th scope="col">Verdict</th></tr></thead>
         <tbody>
-          <tr data-result="partial"><th scope="row"><a href="#gates">Baseline macro block</a></th><td>Manual v1.1 Table&nbsp;4, 2025/2030/2040; population and labour force exact to 0.01m; 2025 growth &minus;0.30pp (gate &plusmn;0.31), 2040 unemployment &minus;0.19pp (gate &plusmn;0.2)</td><td class="sc-num">inside every gate (the gates were set after the run); two by only 0.01pp</td><td><span class="chip">partial</span></td></tr>
+          <tr data-result="partial"><th scope="row"><a href="#gates">Four baseline macro rows</a></th><td>Population, labour force, unemployment and growth; manual v1.1 Table&nbsp;4, 2025/2030/2040; population and labour force exact to 0.01m; 2025 growth &minus;0.30pp (gate &plusmn;0.31), 2040 unemployment &minus;0.19pp (gate &plusmn;0.2)</td><td class="sc-num">inside every gate (the gates were set after the run); two by only 0.01pp</td><td><span class="chip">partial</span></td></tr>
           <tr data-result="fail"><th scope="row"><a href="#emissions">Baseline emissions</a></th><td>Manual v1.1 Table&nbsp;4: 393 vs 407 (2025), 343 vs 382 (2030), 249 vs 324 (2040) MtCO2e</td><td class="sc-num">&minus;23.3% by 2040</td><td><span class="chip">fail</span></td></tr>
           <tr data-result="fail"><th scope="row"><a href="#calibration">Baseline vs outturns</a></th><td>ONS 2025 growth; unemployment 4.39% vs 4.88%; 2024 emissions 401.5 vs 371 (DESNZ); levels never served</td><td class="sc-num">4.66% vs 1.31%</td><td><span class="chip">fail</span></td></tr>
           <tr data-result="partial"><th scope="row"><a href="#sfc-breaks">Scenario design and consistency</a></th><td>Published switch sets for the 8 checked scenarios (10 tests); net lending sums to zero; 2 fossil-fuel-ban variants refused</td><td class="sc-num">28 of 30 files close</td><td><span class="chip">partial</span></td></tr>
@@ -133,7 +133,7 @@
                 <thead><tr><th scope="col">What is checked</th><th scope="col">Tolerance</th><th scope="col">Status</th></tr></thead>
                 <tbody>
                   <tr>
-                    <th scope="row">Manual Table&nbsp;4, macro block — growth, unemployment, population 16+, labour force, S1 baseline</th>
+                    <th scope="row">Manual Table&nbsp;4, four macro rows — growth, unemployment, population 16+, labour force, S1 baseline</th>
                     <td>population and labour force &plusmn;0.01m; growth &plusmn;0.31pp; unemployment &plusmn;0.2pp</td>
                     <td><strong>PASS</strong> (2026-08-04) — but 2025 growth misses by &minus;0.30pp (gate &plusmn;0.31, set after the run) and 2040 unemployment by &minus;0.19pp (gate &plusmn;0.2): both clear by only 0.01pp</td>
                   </tr>
@@ -370,7 +370,7 @@
   <summary><span class="xp-ic"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/></svg></span><span class="xp-t"><strong>What the divergence is</strong><small>Not an extraction error &middot; pinned at the observed ratios</small></span><span class="xp-chev" aria-hidden="true"></span></summary>
   <div class="xp-body">
           <p>
-                The one open divergence: the pinned upstream code runs
+                The pinned upstream code runs
                 <em>below</em> the manual's published Table&nbsp;4 emissions by
                 &minus;3.5% in 2025 and &minus;10.2% in 2030, widening to &minus;23.3% in 2040.
               </p>
@@ -378,8 +378,9 @@
                 Not an extraction error: the components
                 (<code>EMIS_NELEC</code>&nbsp;+&nbsp;<code>EMIS_ELEC</code>) sum
                 exactly to the total and the baseline is identical across scenario
-                folders. A re-check of all 15 Table&nbsp;4 rows finds the power and
-                energy block diverging while the inputs and macro block match:
+                folders. A re-check of all 15 Table&nbsp;4 rows finds the power,
+                energy and trade rows diverging while the inputs and the four gated
+                macro rows match; credit rationing of non-financial companies diverges in 2040. This is
                 consistent with, but not proof of, a different model vintage from
                 commit <code>846081a</code>. Raised with the authors as
                 <a href="https://github.com/DEFINE-model/DEFINE_UK_1.1/issues/1">DEFINE_UK_1.1#1</a>.

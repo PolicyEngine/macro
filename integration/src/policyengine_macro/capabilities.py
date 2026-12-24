@@ -208,8 +208,11 @@ MODELS = {
         "runtime": "instant from the cached upstream run; a fresh run needs local R (full notebook)",
         "uncertainty": "none quantified; deterministic scenario deltas from one calibration",
         "status": (
-            "partial replication of the DEFINE-UK manual: baseline macro "
-            "block matches Table 4 inside every gate, two by only 0.01pp (the 2025 growth gate was set at that miss); scenario deltas gated on the pinned "
+            "partial replication of the DEFINE-UK manual: four of "
+            "Table 4's baseline macro rows (population, labour force, "
+            "unemployment, growth) pass their gates, two by only 0.01pp (the "
+            "2025 growth gate was set at that miss); trade shares, power and "
+            "emissions diverge; scenario deltas gated on the pinned "
             "oracle run, the published scenario definitions, and two paper "
             "anchors (no numeric v1.1 scenario results are published); "
             "experimental; unlicensed upstream is never hosted, so hosted "
@@ -612,8 +615,10 @@ MODEL_QUALITY = {
         "implementation_fidelity": _quality(
             "moderate",
             "The upstream R code runs unmodified at pinned commit 846081a and "
-            "the manual's Table 4 macro block replicates within stated "
-            "tolerances. The clean-room Python reimplementation registers "
+            "four of the manual's Table 4 macro rows (population, labour "
+            "force, unemployment, growth) replicate within stated tolerances, "
+            "2025 growth only because its gate was set at that miss; trade "
+            "shares, power and emissions diverge. The clean-room Python reimplementation registers "
             "every printed equation (§3.1-§3.4.7) and solves the whole model "
             "quarter by quarter. Its baseline nominal GDP is up to 0.195% "
             "from the upstream run, real GDP up to 0.068% and emissions up to "
