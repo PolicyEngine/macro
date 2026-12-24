@@ -214,9 +214,11 @@ _FRB_PRUNE = " && ".join([
 image = (
     modal.Image.debian_slim(python_version="3.12")
     .pip_install(
-        "numpy",
-        "scipy",
-        "pandas",
+        # The versions the live image was built with on 14 Dec 2026. Unpinned,
+        # a rebuild of this layer could move a model's results.
+        "numpy==2.5.5",
+        "scipy==1.18.1",
+        "pandas==3.1.2",
         "matplotlib",
         "openpyxl",
         "requests",
@@ -336,13 +338,16 @@ pe_data_volume = modal.Volume.from_name("policyengine-macro-pe-data", create_if_
     }),
     cpu=4,
     memory=8192,
-    # 30 minutes. This function is NOT behind the HTTP proxy, so the 150s
+    # 60 minutes. A cold HANK incidence job took about 26 minutes and an FRB/US
+    # one about 20 (24 Dec 2026), too close to the earlier limit of 30. Each
+    # runs two simulations: the baseline, kept in memory for the next call in
+    # the same container, and the shocked run. This function is NOT behind the HTTP proxy, so the 150s
     # web-endpoint ceiling does not apply to it -- that is the entire point.
     # The ceiling is why it exists: score_reform over its default five-year
     # window is two full 372-equation solves plus one PolicyEngine static
     # costing per year, which does not fit in 150s on this hardware and
     # cannot be made to.
-    timeout=1800,
+    timeout=3600,
     min_containers=0,
     scaledown_window=300,
     max_containers=3,

@@ -1791,8 +1791,8 @@ _SVAR_EST_END = "2025Q1"
 # accepted, ESS 270.5, above the ~200 that repository advises for 90% bands.
 # The whole estimate takes about 5 seconds locally and on a GitHub runner; a
 # cold hosted call is not timed yet. This constant is the only place the
-# default is set: the MCP tools and the CLI read it. ESS >= 100 needs 4000
-# draws, and a `warnings` entry flags any run below that.
+# default is set: the MCP tools and the CLI read it. A run whose ESS is below
+# 100 gets a `warnings` entry that points back to the default.
 _SVAR_DEFAULT_DRAWS = 10_000
 _SVAR_MIN_DRAWS = 50
 _SVAR_MAX_DRAWS = 10_000
@@ -1891,6 +1891,18 @@ def _estimate(draws: int = _SVAR_DEFAULT_DRAWS, seed: int = 0) -> dict:
                 "100/100); bands may be noisy. Re-run with a higher draw "
                 "count."
             )
+    # boe_var suggests a draw count with 50% headroom, which can be above the
+    # most this tool runs. Point to the default instead, the one piece of
+    # advice the tool text gives.
+    advice = (
+        f" Re-run with the default of {_SVAR_DEFAULT_DRAWS:,} draws."
+        if draws < _SVAR_DEFAULT_DRAWS else ""
+    )
+    warnings = [
+        re.sub(r" Re-run with (?:draws >= \d+|a higher draw count)\.$", "", msg)
+        + advice
+        for msg in warnings
+    ]
     out = {
         "df_full": df_full,
         "y_full": df_full.to_numpy(dtype=float),
