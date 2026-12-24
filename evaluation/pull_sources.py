@@ -11,6 +11,9 @@ The commit is the one given with --commit, else the pin in
 the one already in the manifest and the first copy needs --commit. Files are
 stored byte for byte in ``sources/``; ``sources/MANIFEST.json`` records the
 repository, path, commit and sha256. Then run ``evaluation/build.py``.
+Asking for obr-macro also copies the two result files behind the gap shares on
+/obr/validation to ``sources/obr-macro/``; ``tests/test_obr_gap_shares.py``
+works the shares out again from them.
 Reads public GitHub files only; needs the network. Stdlib only.
 """
 
@@ -33,6 +36,11 @@ FILES = {
     "frb-us": ("PolicyEngine/us-frb-model", "results/evaluation.json"),
     "us-hank": ("PolicyEngine/us-hank-model", "results/evaluation.json"),
     "define-uk": ("PolicyEngine/define-uk-model", "validation/evaluation.json"),
+}
+
+# Results that a page quotes and a test recomputes: stored in sources/<model>/.
+SUPPORTING = {
+    "obr-macro": ("results/evaluation_variants.json", "results/demand_overlays.json"),
 }
 
 
@@ -94,6 +102,23 @@ def pull(models, given: dict[str, str], sources: Path, get=fetch, check: bool = 
     return []
 
 
+def pull_supporting(model: str, commit: str, sources: Path, get=fetch, check: bool = False) -> list[str]:
+    """Copy (or compare) a model's supporting files at ``commit``; return the problems."""
+    repo, folder = FILES[model][0], sources / model
+    try:
+        new = {Path(path).name: get(repo, commit, path) for path in SUPPORTING[model]}
+    except (urllib.error.URLError, OSError) as err:
+        return [f"{model}: supporting files at {commit[:7]}: {err}"]
+    if check:
+        return [f"{model}: {name} differs from {repo} at {commit[:7]}" for name, raw in new.items()
+                if not (folder / name).exists() or (folder / name).read_bytes() != raw]
+    folder.mkdir(parents=True, exist_ok=True)
+    for name, raw in new.items():
+        (folder / name).write_bytes(raw)
+    (folder / "COMMIT").write_text(commit + "\n")
+    return []
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("models", nargs="*", metavar="model", help=", ".join(FILES))
@@ -107,7 +132,12 @@ def main() -> int:
     for model, commit in given.items():
         if not re.fullmatch(r"[0-9a-f]{40}", commit):
             parser.error(f"{model}: give the full 40-character commit")
-    found = pull(args.models or list(FILES), given, HERE / "sources", check=args.check)
+    models = args.models or list(FILES)
+    found = pull(models, given, HERE / "sources", check=args.check)
+    if not found:
+        recorded = json.loads((HERE / "sources" / "MANIFEST.json").read_text())["sources"]
+        for model in SUPPORTING.keys() & set(models):
+            found += pull_supporting(model, recorded[model]["commit"], HERE / "sources", check=args.check)
     for line in found:
         print(f"FAIL {line}", file=sys.stderr)
     if not found:
