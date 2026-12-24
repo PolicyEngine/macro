@@ -24,7 +24,8 @@ HANK = {"kind": "monetary", "size": -0.0025}
 @pytest.fixture(scope="module")
 def url():
     """The real MCP app over HTTP, served the way modal_app.serve does."""
-    mcp_server.mcp.settings.stateless_http = True
+    settings = mcp_server.mcp.settings
+    before, settings.stateless_http = settings.stateless_http, True
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
         port = probe.getsockname()[1]
@@ -40,6 +41,7 @@ def url():
     yield f"http://127.0.0.1:{port}/mcp"
     server.should_exit = True
     thread.join(10)
+    settings.stateless_http = before
 
 
 def request(url, method, params=None, timeout=30):
@@ -182,10 +184,10 @@ def test_a_cancelled_run_keeps_the_lock_until_it_ends(slow, cancelled_with):
 
 
 def test_a_dropped_connection_does_not_free_or_keep_the_lock(url, slow):
-    slow.seconds = 1.0
+    slow.seconds = 2.0
     with pytest.raises(httpx.ReadTimeout):
         call(url, "obr_shock", SHOCK, timeout=0.3)
-    assert slow.running == 1
+    assert slow.started.wait(5) and slow.running == 1
     reply, _ = call(url, "hank_shock", HANK, timeout=10)
     assert not reply["isError"] and slow.most_at_once == 1
 
@@ -212,6 +214,20 @@ def test_a_summary_takes_the_lock_only_until_its_package_is_loaded(monkeypatch):
     assert threaded_mcp.needs_model_lock("frbus_summary")
     monkeypatch.delitem(sys.modules, "json")
     assert threaded_mcp.needs_model_lock("frbus_summary")
+
+
+def test_an_async_tool_returns_its_value():
+    from policyengine_macro.threaded_mcp import ThreadedFastMCP
+
+    server = ThreadedFastMCP("test")
+
+    @server.tool()
+    async def double(x: int) -> int:
+        await asyncio.sleep(0)
+        return 2 * x
+
+    _, structured = asyncio.run(server.call_tool("double", {"x": 21}))
+    assert structured == {"result": 42}
 
 
 def test_the_published_tools_are_what_plain_fastmcp_would_publish():

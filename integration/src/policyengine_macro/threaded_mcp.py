@@ -15,6 +15,7 @@ therefore locked until somebody has checked it.
 from __future__ import annotations
 
 import functools
+import inspect
 import sys
 import threading
 from collections.abc import Callable
@@ -43,7 +44,8 @@ LOCK_FREE_TOOLS = frozenset({
     "model_summary",
     "frbus_summary",
     # Read the cached DEFINE-UK run through functools.lru_cache, which is
-    # thread-safe. The hosted server has no such run and returns instructions.
+    # thread-safe. The hosted server has no define_uk and returns
+    # instructions. Locally the first call imports define_uk without the lock.
     "define_list_scenarios",
     "define_scenario",
 })
@@ -58,6 +60,7 @@ _FIRST_IMPORT = {"model_summary": "boe_var.data", "frbus_summary": "frbus"}
 
 # Taken and released inside the worker thread, by the call that runs the model.
 # A cancelled request can therefore neither release it early nor keep it.
+# Not reentrant: a tool must call core functions, never another registered tool.
 _MODEL_LOCK = threading.Lock()
 
 # Model calls wait their turn here, on the event loop, so a waiting call uses
@@ -110,4 +113,6 @@ class ThreadedFastMCP(FastMCP):
     """FastMCP whose synchronous tools run in worker threads."""
 
     def add_tool(self, fn: Callable[..., Any], name: str | None = None, **options: Any) -> None:
-        super().add_tool(in_worker_thread(fn, name or fn.__name__), name=name, **options)
+        if not inspect.iscoroutinefunction(fn):
+            fn = in_worker_thread(fn, name or fn.__name__)
+        super().add_tool(fn, name=name, **options)
