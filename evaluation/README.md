@@ -25,3 +25,7 @@ Each model repository commits `results/evaluation.json` (DEFINE-UK: `validation/
 - `at_least`: pass when the value is at or above `benchmark.value`. The registry describes what is counted.
 - There is no composite score and no ranking of models.
 - A rule or benchmark changes only in its own pull request, with the reason. The rules were set on 24 December 2026, after most values were already known, so they are not pre-registered.
+
+## Changes to the rules
+
+- 24 December 2026: the three FRB/US rows for a 100bp tightening no longer get a verdict. The Board's published run starts in 2020Q1 and ours starts from today's baseline, and the response depends on the start date. The change came after the results were known. From the start date then in use, core PCE and the output gap would have passed and unemployment would have failed, at 1.26 times the Board's figure. Started in 2020Q1, all three would have passed. The page still shows the values and the distances.
