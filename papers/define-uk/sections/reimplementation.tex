@@ -23,7 +23,7 @@ It passes. The accounting test module collects \textbf{62} tests, of which \text
 
 That inconsistency is worth stating because it is the template for everything in Section~\ref{sec:gaps}. Table~6's rest-of-world lending entry omits the net-dividends term of Eq.~(383), so the MFI and RoW transaction columns miss lending by $\mp$5.44. This is not an inference: the manual itself tabulates overall lending at 5.44 where, by its own account, it ``should equal 0''. Rather than adjust a value or widen a tolerance until the matrix closed, the discrepancy is pinned exactly, so the implementation reproduces the manual including its defect and a future correction upstream fails the test rather than passing silently.
 
-\subsection{Milestone 2: not passed}
+\subsection{Milestone 2: open}
 
 Milestone~2 covers the high-level macro and production blocks (\S3.2--3.3), gated on the baseline GDP path against the oracle. By 11 August 2026 three of its four sections had landed:
 
@@ -45,7 +45,7 @@ Manual section & Content & Equations & Range \\
 
 The remaining sections followed on 6 November 2026: \S3.3.3, Eqs.~(139)--(158); the ecosystem block \S3.1, Eqs.~(1)--(20); and the seven sectoral sections \S3.4.1--\S3.4.7, Eqs.~(159)--(401). Every printed equation of the manual is now registered and the whole model solves quarter by quarter, with sectoral net lending summing to zero once the forms the upstream outputs follow are used for the dividend row.
 
-\textbf{Milestone 2 is not passed.} The gate is a real solve of the baseline GDP path against the oracle, held as a strict expected failure. With \S3.1 and \S3.4 held at the oracle, solved GDP is within 0.41 per cent of it every quarter, which is outside the 0.2 per cent printing tolerance the gate uses. Milestones~3 and~4, the sectoral equations and the ecosystem block, are transcribed and not passed either: solved as a whole model, its baseline nominal GDP is up to 1.232 per cent from the upstream run over 2023--2040 with world demand growth fitted to that run (3.437 per cent with the manual's printed factor of 1.007), real GDP up to 1.402 per cent and emissions up to 9.23 per cent (\texttt{validation/cleanroom\_results.json} at \texttt{0ae2cf0}). It does not reproduce the published run's response to green investment, so it is not used for any served number. Reporting a model that solves as a milestone pass would be reporting effort as evidence.
+\textbf{Milestone 2 is open.} The gate is a real solve of the baseline GDP path against the oracle. The gate asks for 0.2 per cent on both nominal and real GDP. Milestones~3 and~4, the sectoral equations and the ecosystem block, are transcribed and not passed: solved as a whole model, its baseline nominal GDP is up to 0.195 per cent from the upstream run over 2023--2040, real GDP up to 0.068 per cent and emissions up to 0.48 per cent, with world demand growth fitted to that run (3.396, 1.315 and 1.19 per cent with the manual's printed factor of 1.007) (\texttt{validation/cleanroom\_results.json} at \texttt{93698e4}). With the fitted rate both GDP measures are inside 0.2 per cent on this internal check, nominal GDP only just. It is not a held-out pass, because the equation forms come from the run they are compared with, and with the printed factor both are outside. It does not reproduce the published run's response to green investment, so it is not used for any served number. Reporting a model that solves as a milestone pass would be reporting effort as evidence.
 
 \subsection{Thirteen gap records}
 \label{sec:gaps}

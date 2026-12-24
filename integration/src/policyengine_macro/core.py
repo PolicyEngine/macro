@@ -141,7 +141,7 @@ OBR_VARIABLES = [
         "description": "Real government consumption",
         "units": "£m per quarter (e.g. 1250 = £5bn/year increase)",
         "investment_closure": False,
-        # Measured at obr 0e44ec8 and unchanged at 8c1c149 (October 2026 EFO,
+        # Measured at obr 0e44ec8 and unchanged at d3d5f96 (October 2026 EFO,
         # nominal-GDP pin, every quarter converged; results/demo_shocks.json
         # row cgg): +1250/qtr
         # moves GDP +1.266bn in the first quarter, rising to +1.300bn by the
@@ -195,7 +195,7 @@ OBR_VARIABLES = [
         "description": "Bank Rate",
         "units": "percentage points, held each shocked quarter (e.g. 1.0 = +1pp)",
         "investment_closure": False,
-        # Measured at obr 0e44ec8 and unchanged at 8c1c149 (October 2026 EFO):
+        # Measured at obr 0e44ec8 and unchanged at d3d5f96 (October 2026 EFO):
         # +1pp held 12 quarters
         # lowers GDP by £128m, £406m, £472m and £500m at q1/q4/q8/q12; +1pp
         # for four quarters peaks at about -0.06% of GDP, against the Bank of
@@ -214,7 +214,7 @@ OBR_VARIABLES = [
         "units": "£m per quarter of revenue raised (positive = household income falls; e.g. 1637.5 = £6.55bn/year)",
         "investment_closure": False,
         # The channel score_reform feeds with the microsimulation's costing.
-        # Measured at obr 0e44ec8 and unchanged at 8c1c149: +1,637.5/qtr lowers
+        # Measured at obr 0e44ec8 and unchanged at d3d5f96: +1,637.5/qtr lowers
         # real GDP by £536m at
         # q12; GDP per pound raised is 0.211 after a year and 0.374 after three
         # in current prices (0.33 at q12 in real GDP).
@@ -231,7 +231,7 @@ OBR_VARIABLES = [
         "description": "VAT receipts (the indirect-tax lever)",
         "units": "£m per quarter of receipts (e.g. 2200 = a 1pp rise in the standard rate)",
         "investment_closure": False,
-        # obr results/demo_shocks.json at 8c1c149 (run at bab425a, 24 Dec
+        # obr results/demo_shocks.json at d3d5f96 (run at bab425a, 24 Dec
         # 2026, identical to the 18 Nov run at a822045; October 2026 EFO,
         # every quarter converged): +2,200/qtr for 12
         # quarters gives current-price GDP per pound of 0.013 / 0.026 / 0.043
@@ -255,15 +255,15 @@ OBR_VARIABLES = [
         "units": "£m nominal per quarter (e.g. 3000 ≈ £2.5bn real per quarter)",
         "investment_closure": False,
         # Default (demand closure). Measured at obr 0e44ec8 and unchanged at
-        # 8c1c149 (October 2026 EFO, nominal-GDP pin, every quarter
-        # converged; obr results/site_figures.json at 8c1c149, run at
+        # d3d5f96 (October 2026 EFO, nominal-GDP pin, every quarter
+        # converged; obr results/site_figures.json at d3d5f96, run at
         # 4f03403): delta_IF is
         # exactly 0.0 because IF has no live equation; business investment
         # (IBUSX) is the residual of IBUS = IF - GGI - ... (l.84) and falls by
         # exactly -delta GGI (+1500/qtr over 8 quarters from 2026Q1: -1,408 at
         # q4); GDP falls only by the induced consumption (-3.8 at q4).
         # Opt-in (investment_closure=True; obr results/demo_shocks.json at
-        # 8c1c149, run at bab425a, every quarter converged): the listing's
+        # d3d5f96, run at bab425a, every quarter converged): the listing's
         # commented-out IF identity (l.86) is live, and +3,000/qtr for 12
         # quarters from 2025Q1 moves GDP +3,075 / +2,901 / +2,903 at
         # q1/q4/q12. The OBR's published capital multiplier is 1.0, tapering.
@@ -1786,12 +1786,14 @@ _SVAR_EST_END = "2025Q1"
 # With the importance weights corrected (boe_var 93d4a93, 24 Dec 2026) the
 # same draws are accepted and ESS falls a little: 500 -> 11.7; 1000 -> 23.6;
 # 2000 -> 54.1; 3500 -> 97.4; 4000 -> 300 accepted, ESS 117.2; 6000 -> 166.8.
-# 2000 remains the smallest default that clears the 100-accepted-draws
-# threshold -- 1000 would not (67). ESS is not proportional to draws: ESS
-# >= 100 needs 4000 draws, not 3500, with the corrected weights;
-# a `warnings` entry flags the shortfall honestly instead of hiding it. First-call runtime is
-# a couple of minutes end to end and results are cached in-process.
-_SVAR_DEFAULT_DRAWS = 2000
+# boe_var 0398056 (boe-var-model #50, #51) computes the same weights about 30
+# times faster, so the default moved from 2000 to 10000 on 24 Dec 2026: 702
+# accepted, ESS 270.5, above the ~200 that repository advises for 90% bands.
+# The whole estimate takes about 5 seconds locally and on a GitHub runner; a
+# cold hosted call is not timed yet. This constant is the only place the
+# default is set: the MCP tools and the CLI read it. A run whose ESS is below
+# 100 gets a `warnings` entry that points back to the default.
+_SVAR_DEFAULT_DRAWS = 10_000
 _SVAR_MIN_DRAWS = 50
 _SVAR_MAX_DRAWS = 10_000
 _SVAR_MIN_HORIZONS = 1
@@ -1889,6 +1891,18 @@ def _estimate(draws: int = _SVAR_DEFAULT_DRAWS, seed: int = 0) -> dict:
                 "100/100); bands may be noisy. Re-run with a higher draw "
                 "count."
             )
+    # boe_var suggests a draw count with 50% headroom, which can be above the
+    # most this tool runs. Point to the default instead, the one piece of
+    # advice the tool text gives.
+    advice = (
+        f" Re-run with the default of {_SVAR_DEFAULT_DRAWS:,} draws."
+        if draws < _SVAR_DEFAULT_DRAWS else ""
+    )
+    warnings = [
+        re.sub(r" Re-run with (?:draws >= \d+|a higher draw count)\.$", "", msg)
+        + advice
+        for msg in warnings
+    ]
     out = {
         "df_full": df_full,
         "y_full": df_full.to_numpy(dtype=float),
@@ -1931,7 +1945,13 @@ def svar_forecast(horizons: int = 12,
     n_paths = 5
     for i, (d, _B) in enumerate(est["pairs"]):
         for _ in range(n_paths):
-            path = forecast.sample_forecast(d, y_full, horizons=horizons, rng=rng)
+            # Every path is drawn for the longest horizon and then cut. The
+            # paths share one random stream, so drawing only the horizon asked
+            # for gave each path different shocks at each horizon, and a
+            # quarter's figure changed with the number of quarters requested.
+            path = forecast.sample_forecast(
+                d, y_full, horizons=_SVAR_MAX_HORIZONS, rng=rng
+            )[:horizons]
             yoy_paths.append(forecast.yoy(np.vstack([tail, path])))
             pw.append(est["weights"][i])
     bands = analysis.aggregate(yoy_paths, weights=np.asarray(pw))
@@ -4629,7 +4649,7 @@ def svar_inflation_incidence(
 
     Deliberately NOT covered (see SVAR_CPI_UPRATED_PARAMETERS): the state
     pension triple lock, frozen tax/NI thresholds, LHA, the benefit cap.
-    Runtime: svar_forecast takes a couple of minutes cold (cached
+    Runtime: svar_forecast takes seconds (cached
     in-process, like forecast_uk on the hosted server) plus one microsim
     run. UK only.
     """

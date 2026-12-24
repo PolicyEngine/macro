@@ -25,7 +25,7 @@ from policyengine_macro import core
 
 def _frbus_available() -> bool:
     try:
-        core._frbus_repo()
+        core._frbus_paths()
     except Exception:
         return False
     return True
@@ -33,7 +33,7 @@ def _frbus_available() -> bool:
 
 requires_frbus = pytest.mark.skipif(
     not _frbus_available(),
-    reason="frbus (installed editably, with vendor/ present) is required",
+    reason="frbus with its packaged data is required",
 )
 
 

@@ -141,8 +141,8 @@ OBR_URL = "https://github.com/PolicyEngine/obr-macroeconomic-model"
 BOE_URL = "https://github.com/PolicyEngine/boe-var-model"
 FRB_URL = "https://github.com/PolicyEngine/us-frb-model"
 HANK_URL = "https://github.com/PolicyEngine/us-hank-model"
-OBR_REVISION = "8c1c149a22acf2d0f5c2f784931b80af06755526"
-BOE_REVISION = "93d4a93f55c0db31382832623feb8ab73fdbb484"
+OBR_REVISION = "d3d5f96a12e0908ed748582f2765f7bc707f84bb"
+BOE_REVISION = "03980564958f3d1acec24c47c1f82dcd238a3013"
 FRB_REVISION = "fbc39f75c6ffaf53bb18b553b46e5079d9f6d4bd"
 HANK_REVISION = "ad50d1363ea071c4bfabc3c0a9d911fce88fdf7d"
 SOURCE_REVISION_ENV = {
@@ -223,8 +223,14 @@ image = (
         "openpyxl",
         "requests",
         "click",
-        # <2: mcp 2.0.0 removed mcp.server.fastmcp
-        "mcp[cli]>=1.9,<2",  # needs FastMCP.streamable_http_app()
+        # The versions the live image ran with from 14 to 24 December 2026,
+        # pinned so that a rebuild cannot move them.
+        # mcp needs FastMCP.streamable_http_app(), and <2: mcp 2.0.0 removed
+        # mcp.server.fastmcp.
+        "mcp[cli]==1.30.0",
+        "starlette==1.10.0",
+        "sse-starlette==3.8.0",
+        "uvicorn==0.57.0",
         # PolicyEngine microsimulation (household calculator tools). Importing
         # it loads the full UK+US country models (~20s), so policyengine_macro.core
         # imports it lazily inside the pe_* adapters — module import at
@@ -338,13 +344,16 @@ pe_data_volume = modal.Volume.from_name("policyengine-macro-pe-data", create_if_
     }),
     cpu=4,
     memory=8192,
-    # 30 minutes. This function is NOT behind the HTTP proxy, so the 150s
+    # 60 minutes. A cold HANK incidence job took about 26 minutes and an FRB/US
+    # one about 20 (24 Dec 2026), too close to the earlier limit of 30. Each
+    # runs two simulations: the baseline, kept in memory for the next call in
+    # the same container, and the shocked run. This function is NOT behind the HTTP proxy, so the 150s
     # web-endpoint ceiling does not apply to it -- that is the entire point.
     # The ceiling is why it exists: score_reform over its default five-year
     # window is two full 372-equation solves plus one PolicyEngine static
     # costing per year, which does not fit in 150s on this hardware and
     # cannot be made to.
-    timeout=1800,
+    timeout=3600,
     min_containers=0,
     scaledown_window=300,
     max_containers=3,

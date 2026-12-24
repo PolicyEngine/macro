@@ -19,7 +19,7 @@ score_reform cannot be squeezed under the ceiling: the work is two full
 window. The ceiling is a property of the transport, so the fix is to stop
 doing the work inside the request.
 
-``start_job`` hands the call to a worker with a 30-minute budget and returns
+``start_job`` hands the call to a worker with a 60-minute budget and returns
 immediately; ``get_job_result`` polls it, blocking for a bounded interval that
 is itself comfortably inside the 150s ceiling.
 
@@ -59,8 +59,10 @@ JOB_TOOLS: tuple[str, ...] = (
     "svar_inflation_incidence",
     "define_scenario_incidence",
     # forecast_uk's adapter. A 6000-draw forecast (what forecasts/nowcast.py
-    # archives a round with) takes ~5.5 minutes on a cold container, so the
-    # scheduled round can only reach it as a job.
+    # archives a round with) took ~5.5 minutes on a cold container before
+    # boe-var-model #50, so the scheduled round reaches it as a job. It now
+    # takes seconds of estimation; the job route stays until a cold hosted
+    # call is timed.
     "svar_forecast",
 )
 

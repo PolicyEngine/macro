@@ -487,8 +487,8 @@ def hank_shock_incidence(kind, size, year, persistence, horizon, variant,
                    "April's uprating.")
 @click.option("--horizons", default=12, show_default=True,
               help="SVAR forecast horizon in quarters (must cover the year).")
-@click.option("--draws", default=2000, show_default=True,
-              help="SVAR posterior draws (first call takes minutes).")
+@click.option("--draws", default=core._SVAR_DEFAULT_DRAWS, show_default=True,
+              help="SVAR posterior draws.")
 @click.option("--reference", default="obr", show_default=True,
               type=click.Choice(["obr", "target"]),
               help="CPI reference path: the October 2026 EFO (obr) or a flat "
@@ -665,9 +665,10 @@ def hank_summary(as_json):
 
 @main.command()
 @click.option("--horizons", default=12, show_default=True, help="Forecast horizon in quarters.")
-@click.option("--draws", default=2000, show_default=True,
-              help="Posterior draws (more = slower, smoother; 2000 takes "
-                   "~2 min, ESS ~54; 4000 gives ESS ~117, above the warning level of 100).")
+@click.option("--draws", default=core._SVAR_DEFAULT_DRAWS, show_default=True,
+              help="Posterior draws (more = slower, smoother; 10000 gives an "
+                   "importance-weight ESS of ~270, 2000 ~54; below "
+                   "100 the response warns).")
 @click.option("--json", "as_json", is_flag=True, help="Emit JSON.")
 def forecast(horizons, draws, as_json):
     """UK SVAR forecast: YoY GDP growth and CPI inflation with bands."""
@@ -686,7 +687,8 @@ def forecast(horizons, draws, as_json):
 
 
 @main.command()
-@click.option("--draws", default=2000, show_default=True, help="Posterior draws.")
+@click.option("--draws", default=core._SVAR_DEFAULT_DRAWS, show_default=True,
+              help="Posterior draws.")
 @click.option("--json", "as_json", is_flag=True, help="Emit JSON.")
 def shocks(draws, as_json):
     """P(sign) of the identified structural shocks in the latest quarter."""

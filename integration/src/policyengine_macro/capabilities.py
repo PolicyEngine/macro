@@ -89,7 +89,7 @@ MODELS = {
         "cannot_answer": ["statutory policy reform effects"],
         "horizon": "quarterly short-run forecast",
         "access": ["hosted forecast and latest shocks", "CLI", "Python package for wider analysis"],
-        "runtime": "minutes per estimation and identification run",
+        "runtime": "seconds per estimation and identification run",
         "uncertainty": "posterior 68% and 90% intervals",
         "status": (
             "partial replication of Brignone and Piffer (2025): global share "
@@ -615,18 +615,23 @@ MODEL_QUALITY = {
             "the manual's Table 4 macro block replicates within stated "
             "tolerances. The clean-room Python reimplementation registers "
             "every printed equation (§3.1-§3.4.7) and solves the whole model "
-            "quarter by quarter, but does not reproduce the upstream run: "
-            "baseline nominal GDP is up to 1.232% from it, real GDP up to "
-            "1.402% and emissions up to 9.23%, against a 0.2% gate on GDP. It "
+            "quarter by quarter. Its baseline nominal GDP is up to 0.195% "
+            "from the upstream run, real GDP up to 0.068% and emissions up to "
+            "0.48%, with world demand growth fitted to the run; with the "
+            "manual's printed rate the gaps are 3.396%, 1.315% and 1.19%. The "
+            "gate is 0.2% on both GDP measures. The fitted figures are inside "
+            "it on an internal check, not a held-out pass, because the "
+            "equation forms come from the run they are compared with; the "
+            "printed-rate ones are outside. Milestone 2 stays open. It "
             "does not reproduce the published run's response to green "
             "investment, so it is not used for any served number: those come "
             "from the cached upstream run "
             "(https://github.com/PolicyEngine/define-uk-model/blob/"
-            "0ae2cf061e0a71c5ba9fb602b116b13302c04ca7/VALIDATION.md). Where the outputs follow a different form from the manual "
+            "93698e48e44151a5f1598e6ec564619f967a6b77/VALIDATION.md). Where the outputs follow a different form from the manual "
             "as printed, the form is recovered from the outputs alone "
             "(empirical.py) rather than absorbed into a tolerance.",
-            "Reproduce the upstream baseline within 0.2% on GDP, closing "
-            "milestone 2, and its response to green investment.",
+            "Settle milestone 2 (the upstream baseline within 0.2% on GDP) and "
+            "reproduce the run's response to green investment.",
         ),
         "predictive_validation": _quality(
             "not_applicable",
