@@ -16,14 +16,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {v: inline-shared, set: "household_x2,hh+hank,hh+hank+obr,heavy21x4"}
-          - {v: process, rt: runc, set: "household,hank,obr"}
-          - {v: process, rt: runc, set: "household_x2,hh+hank,hh+hank+obr,heavy21x4"}
-          - {v: process, rt: runsc, set: "household,hank,obr"}
-          - {v: process, rt: runsc, set: "household_x2,hh+hank,hh+hank+obr,heavy21x4"}
-          - {v: process-slowdisk, rt: runc, set: "hank,household", bps: 5mb}
-          - {v: process-slowdisk, rt: runc, set: "hh+hank,hh+hank+obr", bps: 5mb}
-          - {v: threads-slowdisk, rt: runc, set: "hh+hank,hh+hank+obr", bps: 5mb}
+          - {v: inline-shared, rt: runc, set: "heavy21x4,heavy_run2,heavy_run3"}
+          - {v: process, rt: runc, set: "heavy21x4,heavy_run2,heavy_run3"}
+          - {v: process, rt: runsc, set: "heavy21x4,heavy_run2,heavy_run3"}
+          - {v: process, rt: runc, set: "household,hank,obr,hh+hank,hh+hank+obr"}
+          - {v: process-slowdisk, rt: runc, set: "hank,household,obr", bps: 5mb}
+          - {v: process-slowdisk, rt: runc, set: "heavy21x4,heavy_run2,heavy_run3", bps: 5mb}
+          - {v: process, rt: runc, set: same}
+          - {v: process, rt: runsc, set: same}
     steps:
       - uses: actions/checkout@v7
         with: {fetch-depth: 0, persist-credentials: false}
@@ -43,6 +43,7 @@ jobs:
         run: |
           mkdir out; T=0
           case ${{ matrix.v }} in inline-one-each) export REPLICAS=3;; process) export PROC=1;; process-slowdisk) export PROC=1 SLOW=1;; threads-slowdisk) T=1; export SLOW=1;; threads-slowdisk-dump) T=1; export SLOW=1 DUMP=1;; esac
+          if [ "$SET" = same ]; then docker run --rm --runtime ${{ matrix.rt }} --cpus 4 srv python /diag/same.py 2>&1 | grep -vE "Solving|^On it"; exit 0; fi
           python3 diag/drive.py srv ${{ matrix.rt || 'runc' }} $T out
       - name: Logs
         if: always()

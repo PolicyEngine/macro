@@ -25,7 +25,7 @@ def call1(i,port,to):
     return i,s,round(time.time()-t,1)
 h,k,o,f="household_uk_50k","hank_25bp_easing","obr_bank_rate_100bp","svar_forecast_median"
 A=list(can)
-SC={"household":[[h]],"hank":[[k]],"obr":[[o]],"singles_in_turn":[[h],[k],[o],[f]],"household_x2":[[h,h]],"hh+hank":[[h,k]],"hh+hank+obr":[[h,k,o]],"heavy21x4":[A*3]}
+SC={"household":[[h]],"hank":[[k]],"obr":[[o]],"singles_in_turn":[[h],[k],[o],[f]],"household_x2":[[h,h]],"hh+hank":[[h,k]],"hh+hank+obr":[[h,k,o]],"heavy21x4":[A*3],"heavy_run2":[A*3],"heavy_run3":[A*3]}
 SC={x:SC[x] for x in os.environ["SET"].split(",")}
 for mode in ("modalwrap",):
   for name,groups in SC.items():
