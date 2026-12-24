@@ -16,8 +16,8 @@ def call(i,to=145):
 h,k,o,f="household_uk_50k","hank_25bp_easing","obr_bank_rate_100bp","svar_forecast_median"
 A=list(can)
 SC={"household":[[h]],"hank":[[k]],"obr":[[o]],"singles_in_turn":[[h],[k],[o],[f]],"household_x2":[[h,h]],"hh+hank":[[h,k]],"hh+hank+obr":[[h,k,o]],"heavy21x4":[A*3]}
-bad=0
-for mode in ("uvicorn","modalwrap"):
+SC={x:SC[x] for x in os.environ["SET"].split(",")}
+for mode in ("modalwrap",):
   for name,groups in SC.items():
     sh("docker","rm","-f","srvc"); cap=["--cpus","4","--memory","14g"]
     p=sh("docker","run","-d","--name","srvc","--runtime",RT,"-p","8000:8000",*cap,*EXTRA,"-e","PYTHONFAULTHANDLER=1","-e","PYTHONUNBUFFERED=1","-e",f"THREADED={TH}","-e",f"MODE={mode}",IMG,"python","/diag/srv.py")

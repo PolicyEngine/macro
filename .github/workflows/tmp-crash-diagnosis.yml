@@ -9,7 +9,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   run:
-    name: ${{ matrix.sha }} ${{ matrix.rt }}
+    name: ${{ matrix.sha }} ${{ matrix.rt }} ${{ matrix.set }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -17,6 +17,7 @@ jobs:
       matrix:
         sha: ["089ebd6d", "9f376a20"]
         rt: [runc, runsc]
+        set: ["household,hank,obr", "household_x2,hh+hank,hh+hank+obr", "heavy21x4"]
     steps:
       - uses: actions/checkout@v7
         with: {fetch-depth: 0, persist-credentials: false}
@@ -32,6 +33,7 @@ jobs:
           docker build -q -f diag/Dockerfile -t srv .
           docker run --rm srv pip freeze | grep -iE "numba|llvmlite|modal|anyio|mcp|sequence" 
       - name: Drive
+        env: {SET: "${{ matrix.set }}"}
         run: |
           mkdir out; python3 diag/drive.py srv ${{ matrix.rt }} ${{ matrix.sha == '089ebd6d' && '1' || '0' }} out
           sudo dmesg | grep -iE "segfault|oom|killed" | tail || true
