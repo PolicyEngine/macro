@@ -1783,11 +1783,12 @@ _SVAR_EST_END = "2025Q1"
 # 2000. Re-measured again at boe_var 17f5d82 (world CPI seasonally adjusted,
 # boe-var-model #34; 21 Nov 2026): 500 -> 31, ESS 14.6; 1000 -> 67, ESS 21.7;
 # 2000 -> 147, ESS 55.3; 3500 -> 260, ESS 106.1; 6000 -> 430, ESS 185.6.
-# The same at bd77c88 (14 Dec 2026: 2000 -> 147, ESS 55.3), whose package
-# source and data are those of 17f5d82 plus two opt-in samplers.
+# With the importance weights corrected (boe_var 93d4a93, 24 Dec 2026) the
+# same draws are accepted and ESS falls a little: 500 -> 11.7; 1000 -> 23.6;
+# 2000 -> 54.1; 3500 -> 97.4; 4000 -> 300 accepted, ESS 117.2; 6000 -> 166.8.
 # 2000 remains the smallest default that clears the 100-accepted-draws
 # threshold -- 1000 would not (67). ESS is not proportional to draws: ESS
-# >= 100 is reached at 3500 on this dataset and was not on the previous one;
+# >= 100 needs 4000 draws, not 3500, with the corrected weights;
 # a `warnings` entry flags the shortfall honestly instead of hiding it. First-call runtime is
 # a couple of minutes end to end and results are cached in-process.
 _SVAR_DEFAULT_DRAWS = 2000

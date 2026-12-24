@@ -667,7 +667,7 @@ def hank_summary(as_json):
 @click.option("--horizons", default=12, show_default=True, help="Forecast horizon in quarters.")
 @click.option("--draws", default=2000, show_default=True,
               help="Posterior draws (more = slower, smoother; 2000 takes "
-                   "~2 min, ESS ~55; 6000 gives importance-weight ESS ~186).")
+                   "~2 min, ESS ~54; 4000 gives ESS ~117, above the warning level of 100).")
 @click.option("--json", "as_json", is_flag=True, help="Emit JSON.")
 def forecast(horizons, draws, as_json):
     """UK SVAR forecast: YoY GDP growth and CPI inflation with bands."""

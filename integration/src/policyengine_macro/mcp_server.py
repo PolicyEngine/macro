@@ -688,11 +688,11 @@ def forecast_uk(
 
     Args:
         horizons: Forecast horizon in quarters (1-40; default 12 = 3 years).
-        draws: Posterior draws (default 2000: ~147 accepted draws, ESS ~55,
+        draws: Posterior draws (default 2000: ~147 accepted draws, ESS ~54,
             a couple of minutes on first call, with a weak-inference warning;
-            3500 gives ~260 accepted, ESS ~106, just over 100; 6000
-            gives ~430 accepted, ESS ~186, as used for archived rounds; 500
-            is faster but yields ~31 accepted, ESS ~15).
+            4000 gives ~300 accepted, ESS ~117, above 100; 6000
+            gives ~430 accepted, ESS ~167, as used for archived rounds; 500
+            is faster but yields ~31 accepted, ESS ~12).
             Must be between 50 and 10,000. Results are cached in-process, so
             repeated calls with the same
             (horizons, draws) are instant.
