@@ -273,11 +273,14 @@ def test_household_ratio_sign_matches_a_tax_rise():
     assert row["observed"]["gdp_per_revenue_q12"] == pytest.approx(0.330, abs=1e-6)
 
 
-def test_svar_canary_matches_the_committed_forecast_file():
-    f = json.loads((REPO / "papers/boe-svar/figures/current_forecast.json").read_text())
+def test_svar_canary_matches_the_committed_run_at_the_default_draws():
+    from policyengine_macro import core
+
+    f = json.loads((REPO / "papers/boe-svar/figures/draw_count_comparison.json").read_text())["after"]
+    assert CANARIES["svar_forecast_median"]["args"]["draws"] == f["draws"] == core._SVAR_DEFAULT_DRAWS
     exp = {ch["name"]: ch["expected"] for ch in CANARIES["svar_forecast_median"]["checks"]}
-    assert exp["gdp_2026Q3_median"] == f["forecast"]["2026Q3"]["gdp"]["median"]
-    assert exp["cpi_2026Q3_median"] == f["forecast"]["2026Q3"]["cpi"]["median"]
+    assert exp["gdp_2026Q3_median"] == f["gdp_growth_yoy"][0]["median"]
+    assert exp["cpi_2026Q3_median"] == f["cpi_inflation_yoy"][0]["median"]
 
 
 def test_every_canary_has_an_anchor():
@@ -326,3 +329,19 @@ def test_via_job_only_for_allow_listed_job_tools():
     # the two OBR solves took 122-130s direct on 6 Nov, inside the 150s ceiling
     # by too little; they must go through a job
     assert all(c.get("via_job") for c in CANARIES.values() if c["tool"] == "obr_shock")
+
+
+def test_the_svar_draw_default_is_set_in_one_place():
+    """To revert the default, change core._SVAR_DEFAULT_DRAWS and nothing else."""
+    import inspect
+
+    from policyengine_macro import cli, core, mcp_server
+
+    n = core._SVAR_DEFAULT_DRAWS
+    for tool in (mcp_server.forecast_uk, mcp_server.latest_shocks,
+                 mcp_server.svar_inflation_incidence):
+        fn = getattr(tool, "fn", tool)
+        assert inspect.signature(fn).parameters["draws"].default == n
+    seen = [p.default for c in cli.main.commands.values() for p in c.params
+            if p.name == "draws"]
+    assert seen and set(seen) == {n}

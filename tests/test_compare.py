@@ -153,7 +153,7 @@ def test_every_fact_moves_to_details_not_out():
                 if cell.get(key):
                     assert cell[key]["units"] in section
     # 731 accepted of 10,000 (ESS 302.4 with the corrected weights): boe_var
-    # results/irf_reference.json and results/summary.md at 93d4a93.
+    # results/irf_reference.json and results/summary.md at 0398056.
     assert "186 accepted draws" not in text and "731 accepted" in text
 
 

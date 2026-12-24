@@ -59,8 +59,10 @@ JOB_TOOLS: tuple[str, ...] = (
     "svar_inflation_incidence",
     "define_scenario_incidence",
     # forecast_uk's adapter. A 6000-draw forecast (what forecasts/nowcast.py
-    # archives a round with) takes ~5.5 minutes on a cold container, so the
-    # scheduled round can only reach it as a job.
+    # archives a round with) took ~5.5 minutes on a cold container before
+    # boe-var-model #50, so the scheduled round reaches it as a job. It now
+    # takes seconds of estimation; the job route stays until a cold hosted
+    # call is timed.
     "svar_forecast",
 )
 

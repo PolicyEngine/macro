@@ -10,6 +10,15 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### Hosted SVAR runs 10,000 draws, DEFINE multiplier range withdrawn, and why the OBR checks fail
+
+- **SVAR.** BoE SVAR `93d4a93f` → `03980564`: the same draws and weights, about 30 times faster. The default for `forecast_uk`, `latest_shocks` and `svar_inflation_incidence` goes from 2,000 to 10,000 posterior draws (702 accepted, ESS 270.5, against 147 and 54.1). The hosted medians move by up to 0.12pp for GDP and 0.13pp for CPI because of the draw count alone; `/svar` shows before and after. The default is set once, in `core._SVAR_DEFAULT_DRAWS`. A cold hosted call has not been timed yet.
+- **Drift canary.** The SVAR canary now runs the 10,000-draw default against its own committed run (GDP 1.576, CPI 2.919 for 2026Q3), not against the archived 12 Nov round, which predates two model changes. Its tolerance is unchanged.
+- **DEFINE-UK.** Read at `b9ef7b9b`. The low ends 2.08 and 1.73 of the multiplier ranges are withdrawn, as in the model repository: they held the effect of an unrelated parameter difference at its 2026 level, but it grows. 2.25 (nominal) stays, with the caveat that about 0.17 of it comes from that difference in 2027–2031 alone. The clean-room baseline is within 0.297% of the upstream run on nominal GDP and 0.562% on real GDP, so neither meets the 0.2% target; emissions are within 8.75%.
+- **OBR.** `/obr/validation#why-checks-fail` says which missing channel explains each of the five failed checks, and `/evaluation` links to it. No default changes.
+- **Slow tests.** `integration-slow.yml` runs the whole integration suite with the slow tests at the pinned commits, weekly and on demand. Pull requests do not run it unless they change that file.
+- **BoE working paper.** The PDF is not rebuilt. Its page now lists the superseded figures and the current ones.
+
 ### Re-pin all five models to their 24 Dec commits, and fill the evaluation page
 
 - **Pins.** OBR `05f34fb2` → `8c1c149a`, BoE SVAR `bd77c881` → `93d4a93f`, FRB/US `9d9cb08f` → `fbc39f75`, US HANK `30db9a41` → `ad50d136`, in `integration/pyproject.toml` and `integration/modal_app.py`. DEFINE-UK, which has no package pin, is read at `0ae2cf06`. `evaluation/sources/` holds each model's evaluation file at that commit.

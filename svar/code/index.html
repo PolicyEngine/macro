@@ -53,7 +53,7 @@
           <li><a class="mh-chip mh-trust" href="/glossary#partial-replication"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>Partial replication</a></li>
           <li class="mh-chip mh-hosted"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.5-9 6 6 0 0 1 11.5 1.5A3.8 3.8 0 0 1 17.5 18H7Z"/></svg>Hosted</li>
           <li class="mh-chip"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Quarterly</li>
-          <li><a class="mh-chip mh-pin" href="https://github.com/PolicyEngine/boe-var-model/tree/93d4a93f55c0db31382832623feb8ab73fdbb484" title="Model code this site is pinned to: boe-var-model at commit 93d4a93 (integration/pyproject.toml)" aria-label="Model code pinned at commit 93d4a93"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><line x1="3" x2="9" y1="12" y2="12"/><line x1="15" x2="21" y1="12" y2="12"/></svg>93d4a93</a></li>
+          <li><a class="mh-chip mh-pin" href="https://github.com/PolicyEngine/boe-var-model/tree/03980564958f3d1acec24c47c1f82dcd238a3013" title="Model code this site is pinned to: boe-var-model at commit 0398056 (integration/pyproject.toml)" aria-label="Model code pinned at commit 0398056"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><line x1="3" x2="9" y1="12" y2="12"/><line x1="15" x2="21" y1="12" y2="12"/></svg>0398056</a></li>
         </ul>
       </div>
     </div>
@@ -88,16 +88,16 @@
   <div class="xp-body">
           <h4>The four tools and what each returns</h4>
           <ul>
-            <li><code>forecast_uk(horizons=12, draws=2000)</code>: year-on-year GDP growth and CPI inflation fan charts with 68% and 90% bands.</li>
-            <li><code>latest_shocks(draws=2000)</code>: <a class="gloss-link" href="/glossary#prior-posterior">posterior</a> sign probabilities of each identified shock in the latest quarter.</li>
+            <li><code>forecast_uk(horizons=12, draws=10000)</code>: year-on-year GDP growth and CPI inflation fan charts with 68% and 90% bands.</li>
+            <li><code>latest_shocks(draws=10000)</code>: <a class="gloss-link" href="/glossary#prior-posterior">posterior</a> sign probabilities of each identified shock in the latest quarter.</li>
             <li><code>model_summary()</code>: headline replication results; instant, no estimation.</li>
             <li><code>svar_inflation_incidence(year=2027)</code>, experimental: the CPI gap priced through benefit uprating in the microsimulation.</li>
           </ul>
           <h4>Draws and runtime</h4>
           <ul>
-            <li>The first call estimates the model, a couple of minutes cold; results are cached in-process.</li>
-            <li>The default 2,000 draws give about 147 accepted (<a class="gloss-link" href="/glossary#ess">ESS</a> about 54), below the ESS of 100 at which the response warns.</li>
-            <li>4,000 draws give ESS about 117, above 100; 3,500 fall just short (97). 6,000 give 430 accepted and ESS about 167.</li>
+            <li>The first call estimates the model, about five seconds locally; results are cached in-process. A cold hosted call also waits for the server to start.</li>
+            <li>The default 10,000 draws give 702 accepted (<a class="gloss-link" href="/glossary#ess">ESS</a> about 270).</li>
+            <li>Fewer draws are noisier: 6,000 give ESS about 167, 4,000 about 117, and 2,000 about 54, below the ESS of 100 at which the response warns.</li>
             <li>Every response carries a <code>warnings</code> list when inference is weak.</li>
           </ul>
   </div>
@@ -107,7 +107,7 @@
       <div class="meth-step" id="run-2" data-step="1">
         <div class="meth-step-head"><span class="meth-step-num mono">2</span><h3>CLI mirrors</h3></div>
         <p>The CLI mirrors the four MCP tools one for one: same outputs, no MCP client required.</p>
-        <div class="codeblock"><button class="cb-copy" data-copy>copy</button><pre><code>pe-macro forecast --horizons 12 --draws 2000   <span class="cm"># fan charts</span>
+        <div class="codeblock"><button class="cb-copy" data-copy>copy</button><pre><code>pe-macro forecast --horizons 12 --draws 10000  <span class="cm"># fan charts</span>
 pe-macro shocks                                <span class="cm"># latest-quarter shocks</span>
 pe-macro summary                               <span class="cm"># replication headlines</span>
 pe-macro svar-inflation-incidence --year 2027  <span class="cm"># experimental; needs HUGGING_FACE_TOKEN</span></code></pre></div>
@@ -119,8 +119,8 @@ pe-macro svar-inflation-incidence --year 2027  <span class="cm"># experimental; 
         <div class="codeblock"><button class="cb-copy" data-copy>copy</button><pre><code>pip install "policyengine-macro[models] @ git+https://github.com/PolicyEngine/macro#subdirectory=integration"</code></pre></div>
         <div class="codeblock"><button class="cb-copy" data-copy>copy</button><pre><code><span class="kw">from</span> policyengine_macro <span class="kw">import</span> svar_forecast, svar_latest_shocks
 
-fc = svar_forecast(horizons=12, draws=2000)   <span class="cm"># median + 68%/90% bands</span>
-shocks = svar_latest_shocks(draws=2000)</code></pre></div>
+fc = svar_forecast(horizons=12, draws=10000)   <span class="cm"># median + 68%/90% bands</span>
+shocks = svar_latest_shocks(draws=10000)</code></pre></div>
         <details class="xp">
   <summary><span class="xp-ic"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/></svg></span><span class="xp-t"><strong>About this step</strong><small>the model package alone · public inputs</small></span><span class="xp-chev" aria-hidden="true"></span></summary>
   <div class="xp-body">

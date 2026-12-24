@@ -540,6 +540,20 @@
     </ul>
   </div>
 </details>
+    <details class="xp" id="why-checks-fail">
+  <summary><span class="xp-ic"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span><span class="xp-t"><strong>Why all five benchmarked checks fail</strong><small>Which missing channel explains each gap; no default changes</small></span><span class="xp-chev" aria-hidden="true"></span></summary>
+  <div class="xp-body">
+    <p>The default run misses all five of its published benchmarks (<a href="/evaluation#obr-macro-bank_rate_100bp_gdp_peak">evaluation rows</a>). The model repository ran every option that applies to each check to see what explains the gaps (<a href="https://github.com/PolicyEngine/obr-macroeconomic-model/blob/0e31ff7a122ef4f99a4473c1b7b421cb819ce8e9/docs/evaluation_variants.md">full tables</a>). This is a diagnosis. The options were not chosen by fit, and no default changes.</p>
+    <ul>
+      <li><strong>Inflation cannot respond.</strong> The published listing has its CPI equation commented out, and nothing else links demand to prices. The zero is a missing channel, not an estimate that Bank Rate has no effect on prices.</li>
+      <li><strong>Spending.</strong> Total imports have no equation, so none of the extra demand goes abroad. Letting imports respond lowers the first-year multiplier from 1.02 to 0.91, about a quarter of the gap to 0.6. About a tenth of the gap closes on the listing&rsquo;s own equations; the rest of that quarter rests on an assumed elasticity.</li>
+      <li><strong>The same change moves two other checks further away.</strong> The Bank Rate effect on GDP goes from &minus;0.058% to &minus;0.042%, against &minus;0.2% to &minus;0.35%. The income tax multiplier goes from 0.16 to 0.11, against 0.3.</li>
+      <li><strong>Bank Rate</strong> reaches GDP only through household interest and consumption. Moving the mortgage rate with it is the largest step, to &minus;0.149%, still short of the range.</li>
+      <li><strong>Income tax.</strong> Consumption follows income slowly, and investment and the wage bill do not respond to the fall in demand.</li>
+    </ul>
+    <p>No option brings all five checks to their benchmarks.</p>
+  </div>
+</details>
     <h3 class="limits-h"><span class="limits-ic"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/></svg></span>Channels that do not transmit</h3>
     <div class="limits">
       <details class="expander limit" id="vat"><summary>VAT barely reaches GDP by default</summary>

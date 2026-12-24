@@ -89,7 +89,7 @@ MODELS = {
         "cannot_answer": ["statutory policy reform effects"],
         "horizon": "quarterly short-run forecast",
         "access": ["hosted forecast and latest shocks", "CLI", "Python package for wider analysis"],
-        "runtime": "minutes per estimation and identification run",
+        "runtime": "seconds per estimation and identification run",
         "uncertainty": "posterior 68% and 90% intervals",
         "status": (
             "partial replication of Brignone and Piffer (2025): global share "
@@ -616,13 +616,14 @@ MODEL_QUALITY = {
             "tolerances. The clean-room Python reimplementation registers "
             "every printed equation (§3.1-§3.4.7) and solves the whole model "
             "quarter by quarter, but does not reproduce the upstream run: "
-            "baseline nominal GDP is up to 1.232% from it, real GDP up to "
-            "1.402% and emissions up to 9.23%, against a 0.2% gate on GDP. It "
+            "baseline nominal GDP is up to 0.297% from it, real GDP up to "
+            "0.562% and emissions up to 8.75%, against a 0.2% gate on both GDP "
+            "measures, which neither meets. It "
             "does not reproduce the published run's response to green "
             "investment, so it is not used for any served number: those come "
             "from the cached upstream run "
             "(https://github.com/PolicyEngine/define-uk-model/blob/"
-            "0ae2cf061e0a71c5ba9fb602b116b13302c04ca7/VALIDATION.md). Where the outputs follow a different form from the manual "
+            "b9ef7b9bce57312ebedd05424ba9dc31771bf6a8/VALIDATION.md). Where the outputs follow a different form from the manual "
             "as printed, the form is recovered from the outputs alone "
             "(empirical.py) rather than absorbed into a tolerance.",
             "Reproduce the upstream baseline within 0.2% on GDP, closing "

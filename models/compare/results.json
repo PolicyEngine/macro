@@ -18,7 +18,7 @@
       "country": "UK",
       "href": "/svar",
       "repo": "https://github.com/PolicyEngine/boe-var-model",
-      "revision": "93d4a93 (corrected importance weights; +100bp row from results/irf_reference.json: 10,000 draws, seed 20260812, 731 accepted, effective sample size 302.4)"
+      "revision": "0398056 (corrected importance weights; +100bp row from results/irf_reference.json: 10,000 draws, seed 20260812, 731 accepted, effective sample size 302.4)"
     },
     "frb-us": {
       "name": "FRB/US",
@@ -179,8 +179,8 @@
             "label": "What narrows the gap, BoE SVAR",
             "text": "Part of it is the replication, not the method. For a one-standard-deviation surprise (8bp on Bank Rate on impact in the Bank's paper, 9bp in the replication), the paper's GDP response is −0.12% on impact and fades to −0.07% by five years, while the replication's persists: −0.14% on impact, −0.16% at two years and −0.17% at five. The paper's medians are read from its figures. The row above is the same run, with the surprise normalised to 25bp on impact. Scaled to 100bp the same way, the paper's own figure is also above the 1999 range. Open.",
             "source": {
-              "label": "boe-var-model results/irf_vs_paper.md at 93d4a93",
-              "url": "https://github.com/PolicyEngine/boe-var-model/blob/93d4a93f55c0db31382832623feb8ab73fdbb484/results/irf_vs_paper.md"
+              "label": "boe-var-model results/irf_vs_paper.md at 0398056",
+              "url": "https://github.com/PolicyEngine/boe-var-model/blob/03980564958f3d1acec24c47c1f82dcd238a3013/results/irf_vs_paper.md"
             }
           }
         ]
@@ -244,8 +244,8 @@
               "shock": "UK monetary-policy shock normalised to +25bp on Bank Rate on impact (one s.d. is about 9bp), scaled ×4"
             },
             "date": "2026-12-24",
-            "source": "https://github.com/PolicyEngine/boe-var-model/blob/93d4a93f55c0db31382832623feb8ab73fdbb484/results/irf_reference.json",
-            "label": "committed output at boe-var-model 93d4a93"
+            "source": "https://github.com/PolicyEngine/boe-var-model/blob/03980564958f3d1acec24c47c1f82dcd238a3013/results/irf_reference.json",
+            "label": "committed output at boe-var-model 0398056"
           },
           "rate_path": "+25bp on impact, still +0.18pp at h = 12 (a unit root: the rate does not revert); about 2.2 pp-quarters over h = 0–8 per 25bp",
           "pp_quarters": null,
@@ -264,7 +264,7 @@
           "verdict": "off",
           "verdict_label": "Off, sign right",
           "reason": "At h = 8 GDP is −1.8% (scaled to 100bp) against the BoE's −0.2% to −0.35% after about a year: 5–9× the peak, or 2–4× per pp-quarter once the SVAR's longer rate path is allowed for. The effect is there on impact, grows a little to h = 8 and does not revert within 5 years (the rate path has a unit root), against the BoE's fullest effect after about a year.",
-          "draws": "The medians are from the published replication run: 10,000 posterior draws, seed 20260812, 731 accepted, importance-weighted, effective sample size 302.4 (results/irf_reference.json at 93d4a93). A one-standard-deviation surprise raises Bank Rate 9bp on impact and lowers GDP by 0.14% on impact and 0.16% at h = 8; the row divides the median responses by the median Bank Rate response. The paper's own median, read from its Figure 3, is −0.12% on impact, fading to −0.07% by h = 20 (results/irf_vs_paper.md). Until 24 Dec 2026 this row used the fast test fixture (600 draws, unweighted) and read −1.6%.",
+          "draws": "The medians are from the published replication run: 10,000 posterior draws, seed 20260812, 731 accepted, importance-weighted, effective sample size 302.4 (results/irf_reference.json at 0398056). A one-standard-deviation surprise raises Bank Rate 9bp on impact and lowers GDP by 0.14% on impact and 0.16% at h = 8; the row divides the median responses by the median Bank Rate response. The paper's own median, read from its Figure 3, is −0.12% on impact, fading to −0.07% by h = 20 (results/irf_vs_paper.md). Until 24 Dec 2026 this row used the fast test fixture (600 draws, unweighted) and read −1.6%.",
           "issue": "boe-11"
         },
         {
@@ -1006,7 +1006,7 @@
             "label": "committed output"
           },
           "experiment": "Green public investment, annual, investment-led",
-          "multiplier": "2.25 nominal per £ of the power-sector spending the policy sets, from the 2027 policy start to 2040; back-loaded: 0.47 after one year, 0.79 to 2031, 1.40 to 2034. Over the full run from 2023: 2.30 nominal, and 1.78 per £ of all non-wage spending. Parameter mismatch included: 2.25 if its effect stops in 2027, as low as 2.08 if it persists (1.73–1.75 for the secondary)",
+          "multiplier": "2.25 nominal per £ of the power-sector spending the policy sets, from the 2027 policy start to 2040; back-loaded: 0.47 after one year, 0.79 to 2031, 1.40 to 2034. Over the full run from 2023: 2.30 nominal, and 1.78 per £ of all non-wage spending. 2.25 includes the effect of an unrelated parameter difference: about 0.17 of it from 2027–2031 alone, and not known after 2031",
           "verdict": "unresolved",
           "verdict_label": "Unresolved",
           "reason": "The headline impulse is now the policy instrument, government power-sector spending (define-uk-model #16, decided 15 Nov 2026). An annual, investment-led scenario cumulated to 2040 is still not comparable to a 4-quarter purchases shock, and the published comparators (the OBR's impact multiplier of about 1.0; Batini et al. 2021, IMF WP/21/87: 1.1–1.5 for renewable investment) are short-horizon, where this model sits below them (0.47 after one year). Both figures include a Baseline/policy parameter mismatch (define-uk-model #20).",

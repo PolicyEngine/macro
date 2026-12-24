@@ -205,14 +205,14 @@
       "source_url": "https://github.com/PolicyEngine/boe-var-model",
       "tool": "forecast_uk",
       "args": {
-        "horizons": 4,
-        "draws": 2000
+        "horizons": 12,
+        "draws": 10000
       },
       "cost": "moderate",
       "local_cheap": false,
       "quoted_at": "svar/index.html",
-      "quote": "Live-facing fan chart; median from papers/boe-svar/figures/current_forecast.json, the archived 2026-11-12 round (6,000 draws): GDP 2026Q3 1.567, CPI 2026Q3 2.971",
-      "basis": "site figure. The page shows the archived 12 Nov 2026 round (6,000 draws, 455 accepted, boe_var e7ad032); the hosted call runs 2,000 draws, so 0.1pp covers sampling noise. Since the 17f5d82 re-pin the hosted model also has a seasonally adjusted world CPI series (boe-var-model #34), which the archived round predates: a local 2,000-draw call at 17f5d82 on 21 Nov 2026 gave GDP 1.632 and CPI 2.879, 0.065 and 0.092 from the expected values, inside the tolerance but close to it for CPI. The bd77c88 re-pin leaves forecast_uk unchanged (same model code and bundled data): on 14 Dec 2026 the same local 2,000-draw call gave GDP 1.582 and CPI 2.912 at both 17f5d82 and bd77c88 (147 accepted, ESS 55.3), 0.015 and 0.059 from the expected values; the 21 Nov figures were not reproduced in that environment at either pin. At 93d4a93 the importance weights are corrected: the same call on 24 Dec 2026 gave GDP 1.591 and CPI 2.877 (147 accepted, ESS 54.1), 0.024 and 0.094 from the expected values, inside the 0.1 tolerance but close to it for CPI. If this canary fails before a post-#34 round is archived, that gap is the first thing to check. Both use the simple YoY basis. A new data edge moves the first quarter and fails the label lookup, which is the point: the page would then be stale",
+      "quote": "The hosted forecast at the default 10,000 draws, in the before-and-after table on /svar: GDP 2026Q3 1.58%, CPI 2026Q3 2.92%, from papers/boe-svar/figures/draw_count_comparison.json",
+      "basis": "page table. Local run of forecast_uk(horizons=12, draws=10000) at boe_var 0398056 on 24 Dec 2026: 702 accepted, ESS 270.5, GDP 1.576 and CPI 2.919. Until 24 Dec 2026 this canary ran 2,000 draws and compared them with the archived 12 Nov round (1.567 and 2.971), which predates two model changes; at 93d4a93 the CPI gap had reached 0.094 of the 0.1 tolerance. The tolerance is unchanged. The run is seeded, so a gap is a model or data change and not sampling noise. Both use the simple YoY basis. A new data edge moves the first quarter and fails the label lookup, which is the point: the page would then be stale",
       "checks": [
         {
           "name": "gdp_2026Q3_median",
@@ -224,7 +224,7 @@
             },
             "median"
           ],
-          "expected": 1.567,
+          "expected": 1.576,
           "tolerance": 0.1
         },
         {
@@ -237,11 +237,11 @@
             },
             "median"
           ],
-          "expected": 2.971,
+          "expected": 2.919,
           "tolerance": 0.1
         }
       ],
-      "quoted_anchor": "current_forecast.json"
+      "quoted_anchor": "draw_count_comparison.json"
     },
     {
       "id": "define_green_public_investment",

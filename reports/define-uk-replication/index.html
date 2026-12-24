@@ -167,7 +167,7 @@
           </tr>
           <tr>
             <th scope="row">Clean-room milestones 2 to 4 — macro and production, sectors, ecosystem, against the upstream oracle</th>
-            <td><strong>NOT PASSED</strong> — every printed equation is registered and the whole model solves. GDP is within 0.41% with the other blocks held at the oracle, outside the 0.2% printing tolerance, and nominal GDP is up to 1.232% from it solved whole (<a href="#reimplementation">the reimplementation section</a>)</td>
+            <td><strong>NOT PASSED</strong> — every printed equation is registered and the whole model solves. Solved whole, nominal GDP is up to 0.297% from the oracle and real GDP up to 0.562%, against a gate of 0.2% on both (<a href="#reimplementation">the reimplementation section</a>)</td>
             <td style="white-space:nowrap">17 Nov 2026</td>
             <td><code>tests/test_full_model.py</code>, <code>tests/test_oracle.py</code></td>
           </tr>
@@ -302,7 +302,7 @@
           <li>Published comparators are short-horizon: Batini et&nbsp;al. (2021, IMF Working Paper WP/21/87) estimate about 1.1&ndash;1.5 for renewable-energy investment over a few years, and the OBR&rsquo;s capital-spending impact multiplier is about 1.0.</li>
           <li>At those horizons this model&rsquo;s ratio sits below them; it exceeds them only cumulated to 2040, so it is <em>not</em> like-for-like.</li>
           <li>An earlier IMF paper the repositories hold, Batini et&nbsp;al. (2014), measures a different quantity (first-year multipliers of 0&ndash;1 for advanced economies).</li>
-          <li>It includes the <a href="/define/validation#alpha-pp">parameter mismatch</a>: 2.25 if that effect stops in 2027, as low as about 2.08 if it persists.</li>
+          <li>It includes the <a href="/define/validation#alpha-pp">parameter mismatch</a>: its effect in 2027&ndash;2031 alone accounts for about 0.17 of the 2.25 and grows over those years. What it adds after 2031 cannot be read from the files.</li>
           <li>The caveats travel with the number wherever a delta is served (<code>GPI_MULTIPLIER_CAVEATS</code>, held by a test).</li>
           <li>The upstream repository&rsquo;s own <code>tables/Multiplier_Summary.csv</code> is <strong>documented unusable</strong> and never quoted: its multiplier columns are identical across all eight scenarios.</li>
         </ul>
@@ -465,7 +465,7 @@
       </p>
           <p>
         <strong>Milestones 2 to 4: NOT PASSED</strong> (status 2026-12-24).
-        Every printed equation of the manual (§3.1&ndash;§3.4.7) is registered and the whole model solves quarter by quarter. Milestone 2 (macro and production, §3.2&ndash;3.3) is gated on the baseline GDP path: with the other blocks held at the upstream run it is within 0.41%, outside the 0.2% printing tolerance. Solved as a whole model (milestones 3 and 4, sectors and ecosystem), nominal GDP is up to 1.232% from the upstream run, real GDP up to 1.402%, and emissions up to 9.23%. It does not reproduce the published run&rsquo;s response to green investment, so it is not used for any served number (<a href="https://github.com/PolicyEngine/define-uk-model/blob/0ae2cf061e0a71c5ba9fb602b116b13302c04ca7/VALIDATION.md">validation record</a>, <code>tests/test_oracle.py</code>, <code>tests/test_full_model.py</code>).</p>
+        Every printed equation of the manual (§3.1&ndash;§3.4.7) is registered and the whole model solves quarter by quarter. Milestone 2 (macro and production, §3.2&ndash;3.3) is gated on the baseline GDP path, 0.2% on both nominal and real GDP. Solved as a whole model (milestones 3 and 4, sectors and ecosystem), nominal GDP is up to 0.297% from the upstream run, real GDP up to 0.562%, and emissions up to 8.75%. Neither GDP measure meets the gate. It does not reproduce the published run&rsquo;s response to green investment, so it is not used for any served number (<a href="https://github.com/PolicyEngine/define-uk-model/blob/b9ef7b9bce57312ebedd05424ba9dc31771bf6a8/VALIDATION.md">validation record</a>, <code>tests/test_oracle.py</code>, <code>tests/test_full_model.py</code>).</p>
           <p>
         Reimplementation is already earning its keep as a reading of the
         manual that the R source cannot give: <strong>thirteen manual defects

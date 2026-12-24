@@ -1786,12 +1786,14 @@ _SVAR_EST_END = "2025Q1"
 # With the importance weights corrected (boe_var 93d4a93, 24 Dec 2026) the
 # same draws are accepted and ESS falls a little: 500 -> 11.7; 1000 -> 23.6;
 # 2000 -> 54.1; 3500 -> 97.4; 4000 -> 300 accepted, ESS 117.2; 6000 -> 166.8.
-# 2000 remains the smallest default that clears the 100-accepted-draws
-# threshold -- 1000 would not (67). ESS is not proportional to draws: ESS
-# >= 100 needs 4000 draws, not 3500, with the corrected weights;
-# a `warnings` entry flags the shortfall honestly instead of hiding it. First-call runtime is
-# a couple of minutes end to end and results are cached in-process.
-_SVAR_DEFAULT_DRAWS = 2000
+# boe_var 0398056 (boe-var-model #50, #51) computes the same weights about 30
+# times faster, so the default moved from 2000 to 10000 on 24 Dec 2026: 702
+# accepted, ESS 270.5, above the ~200 that repository advises for 90% bands.
+# The whole estimate takes about 5 seconds locally and on a GitHub runner; a
+# cold hosted call is not timed yet. This constant is the only place the
+# default is set: the MCP tools and the CLI read it. ESS >= 100 needs 4000
+# draws, and a `warnings` entry flags any run below that.
+_SVAR_DEFAULT_DRAWS = 10_000
 _SVAR_MIN_DRAWS = 50
 _SVAR_MAX_DRAWS = 10_000
 _SVAR_MIN_HORIZONS = 1
@@ -4629,7 +4631,7 @@ def svar_inflation_incidence(
 
     Deliberately NOT covered (see SVAR_CPI_UPRATED_PARAMETERS): the state
     pension triple lock, frozen tax/NI thresholds, LHA, the benefit cap.
-    Runtime: svar_forecast takes a couple of minutes cold (cached
+    Runtime: svar_forecast takes seconds (cached
     in-process, like forecast_uk on the hosted server) plus one microsim
     run. UK only.
     """
