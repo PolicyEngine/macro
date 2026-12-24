@@ -115,10 +115,15 @@ class ModelProcess:
         """Start a new process, once however many calls ask, and wait for it."""
         try:
             if self._pool is stopped:
-                self._process.join(1)
-                log.error("model process %s stopped, exit code %s",
-                          self._process.pid, self._process.exitcode)
+                process = self._process
                 self._start()
+                # The pool's thread collects the exit code, a moment later.
+                for _ in range(20):
+                    if process.exitcode is not None:
+                        break
+                    await asyncio.sleep(0.05)
+                log.error("model process %s stopped, exit code %s",
+                          process.pid, process.exitcode)
             await asyncio.shield(asyncio.wrap_future(self._ready))
         except Exception as e:
             log.error("model process could not be restarted: %s", type(e).__name__)

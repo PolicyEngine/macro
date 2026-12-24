@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: tmp-crash-diagnosis
+  group: tmp-crash-final
   cancel-in-progress: true
 jobs:
   run:
@@ -16,14 +16,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {v: inline-shared, rt: runc, set: "heavy21x4,heavy_run2,heavy_run3"}
-          - {v: process, rt: runc, set: "heavy21x4,heavy_run2,heavy_run3"}
-          - {v: process, rt: runsc, set: "heavy21x4,heavy_run2,heavy_run3"}
-          - {v: process, rt: runc, set: "household,hank,obr,hh+hank,hh+hank+obr"}
-          - {v: process-slowdisk, rt: runc, set: "hank,household,obr", bps: 5mb}
-          - {v: process-slowdisk, rt: runc, set: "heavy21x4,heavy_run2,heavy_run3", bps: 5mb}
-          - {v: process, rt: runc, set: same}
           - {v: process, rt: runsc, set: same}
+          - {v: process, rt: runsc, set: "heavy21x4"}
+          - {v: process-slowdisk, rt: runc, set: "hank,household,obr", bps: 5mb}
     steps:
       - uses: actions/checkout@v7
         with: {fetch-depth: 0, persist-credentials: false}
