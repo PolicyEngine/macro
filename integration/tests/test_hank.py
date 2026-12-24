@@ -171,7 +171,8 @@ def test_monetary_easing_is_expansionary_with_the_documented_shape():
     # returns itself from 30db9a4 (us-hank-model #21) and the adapter read
     # from the Jacobian before that.
     assert set(res["series_meaning"]) == {
-        "Y", "C", "I", "pi", "r", "w", "N", "tax", "i"}
+        "Y", "C", "I", "pi", "r", "w", "N", "tax", "i",
+        "labour_income_post_tax"}
     # The intercept falls 25bp a quarter; the policy rate the rule sets falls
     # by less (us-hank-model #18 pins -0.1316pp at persistence 0.61).
     assert -0.25 < res["results"][0]["i"] < 0
