@@ -13,7 +13,9 @@ stored byte for byte in ``sources/``; ``sources/MANIFEST.json`` records the
 repository, path, commit and sha256. Then run ``evaluation/build.py``.
 Asking for obr-macro also copies the two result files behind the gap shares on
 /obr/validation to ``sources/obr-macro/``; ``tests/test_obr_gap_shares.py``
-works the shares out again from them.
+works the shares out again from them. Asking for boe-svar also copies the result
+files behind the figures on /svar to ``sources/boe-svar/``; then run
+``tools/svar_numbers.py``, which writes those figures into the pages.
 Reads public GitHub files only; needs the network. Stdlib only.
 """
 
@@ -41,6 +43,10 @@ FILES = {
 # Results that a page quotes and a test recomputes: stored in sources/<model>/.
 SUPPORTING = {
     "obr-macro": ("results/evaluation_variants.json", "results/demand_overlays.json"),
+    "boe-svar": tuple(f"results/{name}" for name in (
+        "summary.md", "irf_reference.json", "irf_vs_paper.md", "coverage_evaluation.json",
+        "rolling_evaluation.json", "covid_volatility_evaluation.json", "global_share_seeds.json",
+        "data_vintage_comparison.json", "unemployment_satellite_validation.json")),
 }
 
 
