@@ -1166,6 +1166,10 @@ def _gap_days(a: str, b: str) -> int:
     return (_dt.date.fromisoformat(b) - _dt.date.fromisoformat(a)).days
 
 
+SVAR_MODELS = {"boe-svar", "okun-unemployment"}
+PRIOR_CORRECTED = "2026-12-25"  # boe-var-model #57
+
+
 def render_rounds(card: dict) -> str:
     """The archive as a timeline: one node per round, oldest first.
 
@@ -1211,6 +1215,16 @@ def render_rounds(card: dict) -> str:
             "</div></div></li>"
         )
     items.append("      </ol>")
+    # The scoreboard compares rounds, so say where the model behind them changed.
+    before = [d for d in details if d["model"] in SVAR_MODELS and d["round_id"] <= PRIOR_CORRECTED]
+    if before:
+        items.append(
+            f'      <p class="fc-warn" id="model-change">{icon("alert")}<span><strong>Model change on '
+            f'{esc(chartkit.short_date(PRIOR_CORRECTED))}:</strong> '
+            f'the BoE SVAR&rsquo;s prior was corrected (<a href="/svar/validation#prior-fix">what changed</a>). '
+            f'{"All" if len(before) == len(details) else "The first"} {len(before)} rounds '
+            'here were made before it and stay as archived, so compare them with later rounds with care.</span></p>'
+        )
     return "\n".join(items)
 
 

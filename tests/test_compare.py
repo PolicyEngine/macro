@@ -24,6 +24,9 @@ def _module(name: str, path: Path):
     return module
 
 
+svar_numbers = _module("svar_numbers_for_compare", ROOT / "tools" / "svar_numbers.py")
+
+
 battery = _module("compare_battery", HERE / "run_battery.py")
 build = _module("compare_build", HERE / "build.py")
 DATA = battery.load()
@@ -152,9 +155,9 @@ def test_every_fact_moves_to_details_not_out():
             for key in ("gdp", "inflation"):
                 if cell.get(key):
                     assert cell[key]["units"] in section
-    # 652 accepted of 10,000 (ESS 267.8, world CPI on full quarters): boe_var
-    # results/irf_reference.json and results/summary.md at f7c4339.
-    assert "186 accepted draws" not in text and "652 accepted" in text
+    # The count comes from the model's summary.md at the pin.
+    accepted = svar_numbers.facts()["accepted"]
+    assert "186 accepted draws" not in text and f"{accepted} accepted" in text
 
 
 def test_headline_verdicts_are_short_and_benchmark_row_leads():

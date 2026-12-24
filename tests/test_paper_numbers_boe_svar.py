@@ -224,8 +224,11 @@ NOTE = "Written before the prior was corrected on 25 December 2026"
 
 
 def unmarked_links(html: str) -> list[str]:
-    """Paragraphs, list items and cells that link the paper without the note."""
-    blocks = re.findall(r"<(?:p|li|td|a class=\"pp-row\")\b(?:(?!</(?:p|li|td)>).)*?href=\"/papers/boe-svar[/\"]"
+    """Paragraphs, list items and cells that link the paper without the note.
+
+    The files under ``figures/`` are data with their own dates, not the paper.
+    """
+    blocks = re.findall(r"<(?:p|li|td|a class=\"pp-row\")\b(?:(?!</(?:p|li|td)>).)*?href=\"/papers/boe-svar(?!/figures/)[/\"]"
                         r".*?</(?:p|li|td)>", html, re.S)
     return [block for block in blocks if NOTE.lower() not in block.lower()]
 

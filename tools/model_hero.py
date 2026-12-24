@@ -172,7 +172,7 @@ VERDICT_CHIP_RE = re.compile(r'(<p class="ov-verdict-line">)<a class="chip chip-
 SHORT_VERDICT = {
     "obr": "Scores income tax and NICs changes; not a forecaster.",
     "pe": "Exact for rules; costings static, no interval.",
-    "svar": "GDP variance share consistent with the paper; no forecast skill.",
+    "svar": "Global GDP variance share about 6pp below the paper’s; no forecast skill.",
     "frb-us": "Solver matches Fed code; one economic check passes.",
     "us-hank": "Parameters match; one response size checked, others not.",
     "olg": "Targets met by construction; no outcome benchmark.",

@@ -93,9 +93,10 @@ MODELS = {
         "uncertainty": "posterior 68% and 90% intervals",
         "status": (
             "partial replication of Brignone and Piffer (2025): global share "
-            "of GDP variance consistent with the paper; global share of CPI "
-            "variance about 2pp above the paper, with a wide band; domestic CPI share "
-            "about 15pp short; no forecast skill against a drifting random walk"
+            "of GDP variance about 6pp below the paper, just outside the 5pp "
+            "evaluation rule; global share of CPI variance about 1pp above it, "
+            "with a wide band; domestic CPI share about 14pp short; no forecast "
+            "skill against a drifting random walk"
         ),
         "estimation_sample": "1992Q1-2025Q1",
         "data_edge": "2026Q2",
@@ -293,16 +294,14 @@ MODEL_QUALITY = {
             "real data to numerical precision.",
             "Keep all exact invariants hard-gated for every specification.",
         ),
-        # Figures in this entry and the next are read at boe-var-model 93d4a93
-        # (importance weights corrected 24 Dec 2026; data through 2026Q2), the
-        # run vintage cited on /svar/validation; the values before the
-        # correction are at bd77c88 (global shares 37.6% and 52.0%).
+        # Figures in the next two entries and in "uncertainty_calibration" are
+        # filled by tools/svar_numbers.py from the model's results at the pin.
         "predictive_validation": _quality(
             "weak",
             "No demonstrated skill against a random walk with drift on any "
             "variable at any horizon. The grid runs 64 variable-by-horizon "
             "tests; adjusted together, the smallest Benjamini-Hochberg q is "
-            "0.36. Bank Rate comes closest (0.80 at h=1) and does not "
+            "0.46. UK CPI comes closest (0.74 at h=1) and does not "
             "survive. The model looks strong against a driftless walk, but "
             "that benchmark forfeits the trend on a trending log level and "
             "is too weak to learn from. Under the published specification "
@@ -317,11 +316,11 @@ MODEL_QUALITY = {
             "moderate",
             "On the paper's own definition -- the posterior mean of the "
             "per-draw group share of TOTAL four-quarter-ahead variance -- UK "
-            "GDP replicates (36.8% against ~40%) and UK CPI is close on the "
-            "mean (49.9% against ~50%); the 68% bands are roughly +/-14pp and "
-            "+/-17pp, wider than either gap. The domestic share of UK CPI is "
-            "about 15pp short (25.3% against ~40%), and monetary policy "
-            "explains 11.5% of UK GDP variance against about 20% read off the "
+            "GDP is 34.1% against ~40%, which misses the 5pp evaluation rule, "
+            "and UK CPI is 51.3% against ~50%; the 68% bands are roughly "
+            "+/-14pp and +/-18pp, wider than either gap. The domestic share "
+            "of UK CPI is about 14pp short (26.4% against ~40%), and monetary "
+            "policy explains 10.7% of UK GDP variance against about 20% read off the "
             "paper's figure. Proxy world aggregates remain a candidate "
             "explanation.",
             "Show conclusions across lag, prior, proxy-data and weighting grids "
@@ -337,7 +336,7 @@ MODEL_QUALITY = {
             "moderate",
             "Posterior 68% and 90% intervals are produced. A 50-origin "
             "out-of-sample coverage study finds they run narrow: the 90% band "
-            "covers about 77% of outturns and the 68% band about 63%.",
+            "covers about 77% of outturns and the 68% band about 62%.",
             "Report rolling empirical coverage and proper predictive scores.",
         ),
         "vintage_reproducibility": _quality(
