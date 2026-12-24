@@ -21,6 +21,10 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 - **`validate-deployment.yml`** fails when a commit differs from `integration/pyproject.toml` or cannot be read. A run between the merge of a new pin and the end of the redeploy fails, and says that a redeploy may still be running.
 - **Image build.** The deploy fails if a model checkout is not at its pinned commit.
 
+### CI tests the model commits we deploy
+
+- **`test-integration.yml` and `publish-pypi.yml`** installed the OBR emulator and the BoE SVAR from their main branches, not from our pins. They now read the commits from `integration/pyproject.toml` through `integration/drift/pinned_requirements.py`. A missing or malformed pin fails the job. A test fails if any workflow names a model repository.
+
 ### BoE SVAR: how the prior differs from the framework it cites
 
 - **`/svar/methodology` and `/svar/validation`** now say that our prior's standard deviation falls with the square of the lag, while in Giannone, Lenza and Primiceri (2015) the variance does (ECB Working Paper 1494, p. 11). Ours tightens faster on older quarters. The Bank's paper says it follows theirs. A choice between the two is being evaluated in boe-var-model #55. No result changes.

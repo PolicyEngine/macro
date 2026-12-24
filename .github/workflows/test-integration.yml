@@ -15,12 +15,11 @@ on:
   push:
     branches: [main]
     paths: [integration/**, .github/workflows/test-integration.yml, .github/workflows/drift-check.yml]
-  # The two model repos above are installed from git HEAD, not a pin, so this
-  # suite can start failing with no change to integration/ at all — and the
-  # path filters mean nothing would trigger it until someone next touched the
-  # directory. Manual dispatch is the way to ask "does main still pass against
-  # today's upstream?" without an empty commit. (Nightly upstream drift in the
-  # slow contracts is covered separately by contract.yml.)
+  # The two model repos above are installed at the commits pinned in
+  # integration/pyproject.toml, so this suite tests the models we deploy. It
+  # does not ask whether we still pass against their main branches: that is
+  # tested when a pin moves. Other dependencies are not pinned here, so manual
+  # dispatch can still find a break that no change in integration/ caused.
   workflow_dispatch:
 
 concurrency:
@@ -48,9 +47,9 @@ jobs:
           # pandas/scipy); install so the real OBR/SVAR wiring is exercised.
           # PolicyEngine (heavy) is intentionally omitted: its adapters are
           # covered by pure-Python and mocked tests, and full runs are `slow`.
-          pip install \
-            "obr-macro-model @ git+https://github.com/PolicyEngine/obr-macroeconomic-model" \
-            "boe_var @ git+https://github.com/PolicyEngine/boe-var-model"
+          # At the commits in pyproject.toml, which the hosted server also runs.
+          python drift/pinned_requirements.py obr-macro boe-svar > "$RUNNER_TEMP/models.txt"
+          pip install -r "$RUNNER_TEMP/models.txt"
       # HARD GATE 1: the published MCP tool surface. Runs before the rest of
       # the suite and needs no model installs, so a tool added, removed or
       # renamed without updating tests/tool_surface.py fails fast and loudly.
