@@ -615,21 +615,23 @@ MODEL_QUALITY = {
             "the manual's Table 4 macro block replicates within stated "
             "tolerances. The clean-room Python reimplementation registers "
             "every printed equation (§3.1-§3.4.7) and solves the whole model "
-            "quarter by quarter, but does not reproduce the upstream run: "
-            "baseline nominal GDP is up to 0.297% from it, real GDP up to "
-            "0.562% and emissions up to 8.75%, against a 0.2% gate on both GDP "
-            "measures, which neither meets. That is with world demand growth "
-            "fitted to the run; with the manual's printed rate the gaps are "
-            "3.306%, 1.811% and 7.69%. It "
+            "quarter by quarter. Its baseline nominal GDP is up to 0.195% "
+            "from the upstream run, real GDP up to 0.068% and emissions up to "
+            "0.48%, with world demand growth fitted to the run; with the "
+            "manual's printed rate the gaps are 3.396%, 1.315% and 1.19%. The "
+            "gate is 0.2% on both GDP measures. The fitted figures are inside "
+            "it on an internal check, not a held-out pass, because the "
+            "equation forms come from the run they are compared with; the "
+            "printed-rate ones are outside. Milestone 2 stays open. It "
             "does not reproduce the published run's response to green "
             "investment, so it is not used for any served number: those come "
             "from the cached upstream run "
             "(https://github.com/PolicyEngine/define-uk-model/blob/"
-            "b9ef7b9bce57312ebedd05424ba9dc31771bf6a8/VALIDATION.md). Where the outputs follow a different form from the manual "
+            "93698e48e44151a5f1598e6ec564619f967a6b77/VALIDATION.md). Where the outputs follow a different form from the manual "
             "as printed, the form is recovered from the outputs alone "
             "(empirical.py) rather than absorbed into a tolerance.",
-            "Reproduce the upstream baseline within 0.2% on GDP, closing "
-            "milestone 2, and its response to green investment.",
+            "Settle milestone 2 (the upstream baseline within 0.2% on GDP) and "
+            "reproduce the run's response to green investment.",
         ),
         "predictive_validation": _quality(
             "not_applicable",
