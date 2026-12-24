@@ -10,6 +10,10 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### Evaluation page: which choices are ours
+
+- **`/evaluation`** now says that we set the benchmarks, tolerances and thresholds ourselves on 24 December 2026, with the models' values already known. Each rule that uses our own tolerance or threshold says so. `evaluation/README.md` lists the rows that lost a verdict when the benchmarks were first fixed, and the change to the random-walk rule. No rule, tolerance, role, benchmark or verdict changes.
+
 ### FRB/US and US HANK pins move to documentation commits
 
 - **Pins.** FRB/US `fbc39f75` → `cdce9cd5` (us-frb-model #35), US HANK `ad50d136` → `1a8fa1dc` (us-hank-model #25). Neither changes the model code, and no published figure moves. FRB/US adds one results field; US HANK rewords two evaluation notes. Rows on `/models/compare` were run at the earlier commits and keep those labels.
