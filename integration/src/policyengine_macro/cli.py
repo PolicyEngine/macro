@@ -291,7 +291,7 @@ def variables(as_json):
                    "decimal rate for trp_aerr, log points of quarterly growth "
                    "for egfe_aerr/ecnia_aerr).")
 @click.option("--start", default=core.FRBUS_DEFAULT_START, show_default=True,
-              help="First shocked quarter, e.g. 2026Q1.")
+              help="First shocked quarter, e.g. 2026Q3.")
 @click.option("--periods", default=1, show_default=True,
               help="Quarters the shock is held (1 = single-quarter impulse).")
 @click.option("--horizon", default=core.FRBUS_DEFAULT_HORIZON, show_default=True,
@@ -361,7 +361,7 @@ def _echo_incidence(res: dict, shock_line: str) -> None:
               help="Calendar year whose four quarters are averaged into the "
                    "earnings overlay and scored by the microsim.")
 @click.option("--start", default=core.FRBUS_DEFAULT_START, show_default=True,
-              help="First shocked quarter, e.g. 2026Q1.")
+              help="First shocked quarter, e.g. 2026Q3.")
 @click.option("--periods", default=1, show_default=True,
               help="Quarters the shock is held.")
 @click.option("--horizon", default=core.FRBUS_DEFAULT_HORIZON,
@@ -422,7 +422,8 @@ def frbus_shock_incidence(var, shock, year, start, periods, horizon,
                    "earnings overlay and scored by the microsim.")
 @click.option("--persistence", default=None, type=float,
               help="AR(1) decay of the shock path (in [0, 1)). Required for "
-                   "fiscal_spending; 0.9 if omitted for the other kinds.")
+                   "fiscal_spending; if omitted, 0.61 for monetary and 0.9 "
+                   "for productivity.")
 @click.option("--horizon", default=core.HANK_DEFAULT_HORIZON,
               show_default=True,
               help="Quarters simulated (must cover the incidence year).")
@@ -576,7 +577,8 @@ def frbus_summary(as_json):
                    "fiscal_spending, level of Z for productivity).")
 @click.option("--persistence", default=None, type=float,
               help="AR(1) decay of the shock path (in [0, 1)). Required for "
-                   "fiscal_spending; 0.9 if omitted for the other kinds.")
+                   "fiscal_spending; if omitted, 0.61 for monetary and 0.9 "
+                   "for productivity.")
 @click.option("--horizon", default=core.HANK_DEFAULT_HORIZON, show_default=True,
               help="Quarters reported.")
 @click.option("--variant", default="two_asset", show_default=True,

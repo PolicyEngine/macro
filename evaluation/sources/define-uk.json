@@ -1,0 +1,224 @@
+{
+  "schema": 1,
+  "model_id": "define-uk",
+  "generator": "scripts/build_evaluation.py",
+  "data_vintage": "Cached upstream run at commit 846081a; Model Manual v1.1 (April 2026)",
+  "checks": [
+    {
+      "id": "baseline_gdp_growth_2025",
+      "role": "regression_pin",
+      "value": 4.664,
+      "unit": "% a year",
+      "interval": null,
+      "benchmark": {
+        "kind": "none",
+        "value": null,
+        "low": null,
+        "high": null,
+        "source": null,
+        "locator": null,
+        "url": null,
+        "quote": null,
+        "opened": null,
+        "approx": false
+      },
+      "evidence": {
+        "path": "validation/table4_scorecard.csv",
+        "test": "tests/test_replication_baseline.py"
+      },
+      "note": "Regression pin, not a pass. The +/-0.31pp band was set at this cell's own miss (-0.296pp), so it matches by construction and has no benchmark. The outturn was 1.31% (ONS): this is not a forecast. For reference, the authors' own table prints 4.96% (Manual v1.1, Table 4, p. 50). Growth is of the annual mean of real GDP. Published policy-minus-baseline deltas from this run carry the alpha_PP confound of issue #20: the Baseline files use 0.2748 and the policy files 0.2762, so each delta mixes the policy with that change."
+    },
+    {
+      "id": "baseline_emissions_near",
+      "role": "held_out",
+      "value": 393.18,
+      "unit": "MtCO2e a year",
+      "interval": null,
+      "benchmark": {
+        "kind": "point",
+        "value": 407.32,
+        "low": null,
+        "high": null,
+        "source": "George, A. and Dafermos, Y. (2026), DEFINE-UK Model Manual v1.1, April 2026",
+        "locator": "Table 4, p. 50, 2025 column",
+        "url": "https://define-model.org/wp-content/uploads/2026/04/define_uk_1.1.pdf",
+        "quote": "Total emissions (MT CO2e/year) 407.32 381.76 324.37 367.10 25.46",
+        "opened": "2026-12-24",
+        "approx": false
+      },
+      "evidence": {
+        "path": "validation/table4_scorecard.csv",
+        "test": "tests/test_replication_baseline.py::test_emissions_divergence_from_table_4_does_not_widen"
+      },
+      "note": "Horizon: 2025. The benchmark is external to this repository but not to the model: it is the DEFINE authors' own published baseline, so this tests whether the cached run reproduces their table, not whether the projection is right. Units match: four times the annual mean of quarterly emissions against a table that annualises quarterly values. For scale, the run has 401.5 in 2024 against 371.0 published by DESNZ. Published policy-minus-baseline deltas from this run carry the alpha_PP confound of issue #20: the Baseline files use 0.2748 and the policy files 0.2762, so each delta mixes the policy with that change."
+    },
+    {
+      "id": "baseline_emissions_mid",
+      "role": "held_out",
+      "value": 342.78,
+      "unit": "MtCO2e a year",
+      "interval": null,
+      "benchmark": {
+        "kind": "point",
+        "value": 381.76,
+        "low": null,
+        "high": null,
+        "source": "George, A. and Dafermos, Y. (2026), DEFINE-UK Model Manual v1.1, April 2026",
+        "locator": "Table 4, p. 50, 2030 column",
+        "url": "https://define-model.org/wp-content/uploads/2026/04/define_uk_1.1.pdf",
+        "quote": "Total emissions (MT CO2e/year) 407.32 381.76 324.37 367.10 25.46",
+        "opened": "2026-12-24",
+        "approx": false
+      },
+      "evidence": {
+        "path": "validation/table4_scorecard.csv",
+        "test": "tests/test_replication_baseline.py::test_emissions_divergence_from_table_4_does_not_widen"
+      },
+      "note": "Horizon: 2030. The benchmark is external to this repository but not to the model: it is the DEFINE authors' own published baseline, so this tests whether the cached run reproduces their table, not whether the projection is right. Units match: four times the annual mean of quarterly emissions against a table that annualises quarterly values. For scale, the run has 401.5 in 2024 against 371.0 published by DESNZ. Published policy-minus-baseline deltas from this run carry the alpha_PP confound of issue #20: the Baseline files use 0.2748 and the policy files 0.2762, so each delta mixes the policy with that change."
+    },
+    {
+      "id": "baseline_emissions_far",
+      "role": "held_out",
+      "value": 248.67,
+      "unit": "MtCO2e a year",
+      "interval": null,
+      "benchmark": {
+        "kind": "point",
+        "value": 324.37,
+        "low": null,
+        "high": null,
+        "source": "George, A. and Dafermos, Y. (2026), DEFINE-UK Model Manual v1.1, April 2026",
+        "locator": "Table 4, p. 50, 2040 column",
+        "url": "https://define-model.org/wp-content/uploads/2026/04/define_uk_1.1.pdf",
+        "quote": "Total emissions (MT CO2e/year) 407.32 381.76 324.37 367.10 25.46",
+        "opened": "2026-12-24",
+        "approx": false
+      },
+      "evidence": {
+        "path": "validation/table4_scorecard.csv",
+        "test": "tests/test_replication_baseline.py::test_emissions_divergence_from_table_4_does_not_widen"
+      },
+      "note": "Horizon: 2040. The benchmark is external to this repository but not to the model: it is the DEFINE authors' own published baseline, so this tests whether the cached run reproduces their table, not whether the projection is right. Units match: four times the annual mean of quarterly emissions against a table that annualises quarterly values. For scale, the run has 401.5 in 2024 against 371.0 published by DESNZ. Published policy-minus-baseline deltas from this run carry the alpha_PP confound of issue #20: the Baseline files use 0.2748 and the policy files 0.2762, so each delta mixes the policy with that change."
+    },
+    {
+      "id": "cleanroom_gdp_gap_fitted",
+      "role": "internal_check",
+      "value": 0.01232,
+      "unit": "share",
+      "interval": null,
+      "benchmark": {
+        "kind": "none",
+        "value": null,
+        "low": null,
+        "high": null,
+        "source": "Cached run of the upstream model at commit 846081a",
+        "locator": null,
+        "url": null,
+        "quote": null,
+        "opened": null,
+        "approx": false
+      },
+      "evidence": {
+        "path": "validation/cleanroom_results.json",
+        "test": "tests/test_evaluation.py::test_cleanroom_results_are_not_stale"
+      },
+      "note": "Largest absolute gap in nominal GDP over 2023Q1-2040Q4 (in 2025Q1); +0.00117 in 2040Q4. Real GDP: 0.01402. World demand grows by the fitted factor 1.00742. Milestone 2 gate (0.2%, issue #17): not met. Easier 1% mark: not met. Internal check: our reimplementation against the cached run its equation forms were diagnosed from. It is not a held-out pass and says nothing about the UK economy. Nothing served comes from it."
+    },
+    {
+      "id": "cleanroom_gdp_gap_unfitted",
+      "role": "internal_check",
+      "value": 0.03437,
+      "unit": "share",
+      "interval": null,
+      "benchmark": {
+        "kind": "none",
+        "value": null,
+        "low": null,
+        "high": null,
+        "source": "Cached run of the upstream model at commit 846081a",
+        "locator": null,
+        "url": null,
+        "quote": null,
+        "opened": null,
+        "approx": false
+      },
+      "evidence": {
+        "path": "validation/cleanroom_results.json",
+        "test": "tests/test_evaluation.py::test_cleanroom_results_are_not_stale"
+      },
+      "note": "Largest absolute gap in nominal GDP over 2023Q1-2040Q4 (in 2040Q4); -0.03437 in 2040Q4. Real GDP: 0.0153. World demand grows by the manual's printed factor 1.007; no fitted factor. Milestone 2 gate (0.2%, issue #17): not met. Easier 1% mark: not met. Internal check: our reimplementation against the cached run its equation forms were diagnosed from. It is not a held-out pass and says nothing about the UK economy. Nothing served comes from it."
+    },
+    {
+      "id": "cleanroom_emissions_gap",
+      "role": "internal_check",
+      "value": 0.09233,
+      "unit": "share",
+      "interval": null,
+      "benchmark": {
+        "kind": "none",
+        "value": null,
+        "low": null,
+        "high": null,
+        "source": "Cached run of the upstream model at commit 846081a",
+        "locator": null,
+        "url": null,
+        "quote": null,
+        "opened": null,
+        "approx": false
+      },
+      "evidence": {
+        "path": "validation/cleanroom_results.json",
+        "test": "tests/test_evaluation.py::test_cleanroom_results_are_not_stale"
+      },
+      "note": "Largest absolute gap in emissions over 2023Q1-2040Q4 (in 2040Q4), fitted world demand; +0.04237 summed over 2027-2040. With the printed factor it is 0.07427: the fitted factor does not bring every series closer. Internal check: our reimplementation against the cached run its equation forms were diagnosed from. It is not a held-out pass and says nothing about the UK economy. Nothing served comes from it."
+    },
+    {
+      "id": "world_demand_factor",
+      "role": "calibration_target",
+      "value": 1.00742,
+      "unit": "quarterly growth factor",
+      "interval": null,
+      "benchmark": {
+        "kind": "none",
+        "value": null,
+        "low": null,
+        "high": null,
+        "source": null,
+        "locator": null,
+        "url": null,
+        "quote": null,
+        "opened": null,
+        "approx": false
+      },
+      "evidence": {
+        "path": "validation/cleanroom_results.json",
+        "test": "tests/test_oracle.py::test_world_demand_growth_is_finer_than_the_printed_parameter"
+      },
+      "note": "Fitted to the cached run's rest-of-world real demand column (ROW_DR), so its agreement with that column is not evidence, and it has no benchmark. The manual prints 1.007 to 4 significant figures (Table 5, p. 54; Eq. (372), p. 46). The unfitted GDP gap is reported next to the fitted one."
+    },
+    {
+      "id": "exogenous_inputs",
+      "role": "by_construction",
+      "value": 1.0,
+      "unit": "share of cells",
+      "interval": null,
+      "benchmark": {
+        "kind": "none",
+        "value": null,
+        "low": null,
+        "high": null,
+        "source": "George, A. and Dafermos, Y. (2026), DEFINE-UK Model Manual v1.1, April 2026, Table 4, p. 50",
+        "locator": null,
+        "url": null,
+        "quote": null,
+        "opened": null,
+        "approx": false
+      },
+      "evidence": {
+        "path": "validation/table4_scorecard.csv",
+        "test": "tests/test_table4_scorecard.py::test_scorecard_statuses_hold_on_the_committed_numbers"
+      },
+      "note": "15 of 15 Table 4 cells for population, labour force and the emission price (three years, mean and sd) agree within 0.01. The run takes these paths as inputs, so agreement is true by construction and shows only that the inputs are the same."
+    }
+  ]
+}

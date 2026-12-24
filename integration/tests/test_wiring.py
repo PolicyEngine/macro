@@ -422,7 +422,7 @@ def test_obr_shock_carries_the_lever_caveat_in_the_payload():
     "~1 by construction" reading was documented on the website -- but the
     website is exactly what an MCP caller never sees, which is the reason
     the other two levers carry caveats at all. Measured at obr 0e44ec8
-    and unchanged at 05f34fb (October 2026 EFO): +1250/qtr gives GDP +1.266bn rising to +1.300bn, a multiplier of 1.01
+    and unchanged at 8c1c149 (October 2026 EFO): +1250/qtr gives GDP +1.266bn rising to +1.300bn, a multiplier of 1.01
     rising to 1.04, against the OBR's published 0.6 (1.0000 and flat under
     the old published closure). That is the largest published-vs-modelled gap of any
     lever here, so it is the last one that should have shipped silent.
@@ -607,6 +607,21 @@ def test_obr_shock_cgips_investment_closure_is_labelled_passthrough(monkeypatch)
     assert "not a validated" in out["caveat"]
     assert "does not transmit" not in out["caveat"]
     assert out["investment_closure_plateau_fraction"] is None
+
+
+def test_obr_shock_forwards_the_imports_note(monkeypatch):
+    """obr #97: imports do not respond by default, so the GDP effect has no
+    import leakage. The model says so in ``attrs["imports_note"]``; an MCP
+    caller sees only this payload, so the note must be in it."""
+    from policyengine_macro import core
+
+    note = "Imports do not respond in this run."
+    attrs = {"imports_note": note}
+    monkeypatch.setattr(core, "_import_obr", lambda: lambda **kw: _obr_frame(dict(attrs)))
+    monkeypatch.setattr(core, "_obr_window_end", lambda periods: "2025Q2")
+    assert core.obr_shock("CGG", 1250.0, periods=2)["imports_note"] == note
+    attrs.clear()
+    assert "imports_note" not in core.obr_shock("CGG", 1250.0, periods=2)
 
 
 def test_obr_shock_price_passthrough_is_forwarded_and_labelled(monkeypatch):

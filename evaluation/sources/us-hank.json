@@ -1,0 +1,202 @@
+{
+ "schema": 1,
+ "model_id": "us-hank",
+ "generator": "scripts/build_evaluation.py",
+ "data_vintage": "none: calibrated model with no data vintage (sequence-jacobian 1.0.0, production grids)",
+ "checks": [
+  {
+   "id": "beta_calibrated",
+   "role": "held_out",
+   "value": 0.9762739,
+   "unit": "quarterly discount factor",
+   "interval": null,
+   "benchmark": {
+    "kind": "point",
+    "value": 0.976,
+    "low": null,
+    "high": null,
+    "source": "Auclert, Bardoczy, Rognlie and Straub (2021), Econometrica",
+    "locator": "Table B.III, appendix p. 10",
+    "url": "https://econometricsociety.org/publications/econometrica/2021/09/01/using-sequence-space-jacobian-solve-and-estimate-heterogeneous/supp/ecta200326-sup-0001-onlineappendix.pdf",
+    "quote": "Discount factor 0.976",
+    "opened": "2026-12-24",
+    "approx": false,
+    "printed": "0.976"
+   },
+   "evidence": {
+    "path": "scripts/build_evaluation.py",
+    "test": "tests/test_steady_state.py::test_internally_calibrated_parameters_match_published_table"
+   },
+   "note": "Solved numerically so that the asset market clears at a 1.25% quarterly real rate, which is an input. The solver starts at the published value, 0.976. It tests the household block; it says nothing about whether the model fits US data."
+  },
+  {
+   "id": "chi1_calibrated",
+   "role": "held_out",
+   "value": 6.4164196,
+   "unit": "portfolio adjustment cost scale, model units",
+   "interval": null,
+   "benchmark": {
+    "kind": "point",
+    "value": 6.416,
+    "low": null,
+    "high": null,
+    "source": "Auclert, Bardoczy, Rognlie and Straub (2021), Econometrica",
+    "locator": "Table B.III, appendix p. 10",
+    "url": "https://econometricsociety.org/publications/econometrica/2021/09/01/using-sequence-space-jacobian-solve-and-estimate-heterogeneous/supp/ecta200326-sup-0001-onlineappendix.pdf",
+    "quote": "Portfolio adj. cost scale 6.416",
+    "opened": "2026-12-24",
+    "approx": false,
+    "printed": "6.416"
+   },
+   "evidence": {
+    "path": "scripts/build_evaluation.py",
+    "test": "tests/test_steady_state.py::test_internally_calibrated_parameters_match_published_table"
+   },
+   "note": "Solved numerically so that liquid assets equal 1.04 of quarterly output. The solver starts at 6.5, not at the published value. The match holds on the paper's grid only: with the grids doubled the same targets need 6.658. A replication check, not evidence about US portfolios."
+  },
+  {
+   "id": "impact_consumption_paper",
+   "role": "held_out",
+   "value": 0.86433527,
+   "unit": "change in consumption on impact, % of steady-state output, linear solution",
+   "interval": null,
+   "benchmark": {
+    "kind": "point",
+    "value": 0.86,
+    "low": null,
+    "high": null,
+    "source": "Auclert, Bardoczy, Rognlie and Straub (2021), Econometrica",
+    "locator": "Figure 7(a) and text, pp. 2404-2405",
+    "url": "https://par.nsf.gov/servlets/purl/10310133",
+    "quote": "0.81% on impact, rather than 0.86%",
+    "opened": "2026-12-24",
+    "approx": false
+   },
+   "evidence": {
+    "path": "scripts/build_evaluation.py",
+    "test": "tests/test_published_magnitude.py::test_econometrica_impact_consumption_under_both_unit_readings"
+   },
+   "note": "Shock: -5pp to the Taylor rule, quarterly persistence 0.6, read as annualised (-1.25pp a quarter). THE UNITS ARE NOT SETTLED by the sources opened. The figure axis says \"% deviation from ss\". Output reading (100 times the level change, steady-state output equal to 1): the model gives 0.864 against 0.86. Consumption reading (% of steady-state consumption, the literal one): the model gives 1.485, about 73% above 0.86 but within 2% of the 1.46 in the NBER working paper (w26123, quoted here since November 2026, not reopened). Neither version states its unit. The output reading was picked because it matches, so it is not independent evidence. See docs/VALIDATION.md. Consumption on impact only."
+  },
+  {
+   "id": "spending_multiplier_impact",
+   "role": "held_out",
+   "value": 0.17525913,
+   "unit": "change in output per unit of spending on impact, linear solution",
+   "interval": null,
+   "benchmark": {
+    "kind": "range",
+    "value": null,
+    "low": 0.6,
+    "high": 1.0,
+    "source": "Ramey (2019), Journal of Economic Perspectives 33(2)",
+    "locator": "Abstract, p. 89",
+    "url": "https://www.aeaweb.org/articles?id=10.1257/jep.33.2.89",
+    "quote": "a fairly narrow range, 0.6 to 1 for spending multipliers",
+    "opened": "2026-12-24",
+    "approx": false
+   },
+   "evidence": {
+    "path": "scripts/build_evaluation.py",
+    "test": "tests/test_scenarios.py::test_spending_tax_path_and_multiplier_are_pinned"
+   },
+   "note": "Spending up 1% of quarterly GDP, persistence 0.8, paid for in full each quarter by a tax on labour. NOT LIKE FOR LIKE: Ramey's estimates are mostly cumulative over 0 to 20 quarters and mix ways of paying. The model's 20-quarter cumulative multiplier is -0.015; the nonlinear impact multiplier is 0.251. All are below the range. Main reason, checked by a counterfactual: the labour tax raises the wage unions set, inflation rises and the Taylor rule raises the real rate from the next quarter. With the tax kept out of wage setting the impact multiplier is 0.68 (tests/test_spending_mechanism.py)."
+  },
+  {
+   "id": "mpc_500_quarterly",
+   "role": "held_out",
+   "value": 0.10397092,
+   "unit": "share of a $500 per household windfall consumed in the quarter",
+   "interval": null,
+   "benchmark": {
+    "kind": "range",
+    "value": null,
+    "low": 0.15,
+    "high": 0.25,
+    "source": "Earlier rebate studies as summarised in Borusyak, Jaravel and Spiess (2024)",
+    "locator": "arXiv:2108.12419, pp. 5 and 32",
+    "url": "https://arxiv.org/pdf/2108.12419",
+    "quote": "quarterly MPX for nondurable expenditure range from 15-25%",
+    "opened": "2026-12-24",
+    "approx": false
+   },
+   "evidence": {
+    "path": "scripts/build_evaluation.py",
+    "test": "tests/test_refined_mpc.py::test_refined_rebate_mpcs_are_pinned_and_still_below_the_literature"
+   },
+   "note": "Unexpected liquid windfall at steady-state prices, on a refined liquid grid. Dollars are scaled by US GDP of $31tn and 133m households. The range is the one this repository already used. The same paper's own estimates are lower: 8-11% for nondurables, and a model-consistent MPC of 7.8-11.4% (Table 3, p. 33), which would contain this value. The evidence is disputed. Reason for the low value: half of households are at the liquid borrowing limit, but most hold illiquid wealth and put most of a rebate there, because small portfolio changes cost almost nothing. That split comes from a test with a $1,000 rebate, not $500 (tests/test_refined_mpc.py). Not recalibrated."
+  },
+  {
+   "id": "grid_refinement_max_change",
+   "role": "internal_check",
+   "value": 0.05877617,
+   "unit": "largest relative change in the impact responses of output, consumption and investment, three reference shocks",
+   "interval": null,
+   "benchmark": {
+    "kind": "none",
+    "value": null,
+    "low": null,
+    "high": null,
+    "source": null,
+    "locator": null,
+    "url": null,
+    "quote": null,
+    "opened": null,
+    "approx": false
+   },
+   "evidence": {
+    "path": "results/grid_refinement.json",
+    "test": "tests/test_grid_refinement.py::test_impact_responses_move_by_less_than_one_percent"
+   },
+   "note": "MISSES THE 1% TARGET. The largest change is output after a spending rise, where the response itself is small. Largest change after a monetary shock: 0.020; after a productivity shock: 0.011. The illiquid-asset grid causes most of it: doubling that alone gives 0.057 (liquid grid alone: 0.027). This is the effect of one doubling, not the distance from a converged answer. As a rough extrapolation, the two illiquid-grid steps put the converged multiplier about 9% below 0.175. The grid is the one in the paper, so it was not changed. The steady state is recalibrated to the same targets on each grid. The three income states are kept."
+  },
+  {
+   "id": "linear_vs_nonlinear_output",
+   "role": "internal_check",
+   "value": 0.30113251,
+   "unit": "gap between linear and nonlinear impact output, share of the nonlinear response, larger of two reference shocks",
+   "interval": null,
+   "benchmark": {
+    "kind": "none",
+    "value": null,
+    "low": null,
+    "high": null,
+    "source": null,
+    "locator": null,
+    "url": null,
+    "quote": null,
+    "opened": null,
+    "approx": false
+   },
+   "evidence": {
+    "path": "scripts/build_evaluation.py",
+    "test": "tests/test_scenarios.py::test_spending_multiplier_is_strongly_nonlinear_at_1pct_of_gdp"
+   },
+   "note": "Spending up 1% of GDP (persistence 0.8): 0.301. Monetary easing of 25bp a quarter (persistence 0.61): 0.036. model.shock is linear, so it gives a spending multiplier of 0.175 where the nonlinear model gives 0.251. In one earlier run at 2% of GDP the nonlinear solve did not converge (docs/SHOCKS.md)."
+  },
+  {
+   "id": "steady_state_targets",
+   "role": "calibration_target",
+   "value": 1e-10,
+   "unit": "largest relative miss across the targets (floor 1e-10)",
+   "interval": null,
+   "benchmark": {
+    "kind": "none",
+    "value": null,
+    "low": null,
+    "high": null,
+    "source": null,
+    "locator": null,
+    "url": null,
+    "quote": null,
+    "opened": null,
+    "approx": false
+   },
+   "evidence": {
+    "path": "scripts/build_evaluation.py",
+    "test": "tests/test_steady_state.py::test_wealth_targets"
+   },
+   "note": "Quarterly output 1, capital 10, real rate 1.25% a quarter, total wealth 14, government bonds 2.8, spending 0.2 and liquid assets 1.04. All are inputs, so hitting them proves nothing."
+  }
+ ]
+}

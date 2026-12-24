@@ -297,7 +297,7 @@ def list_reform_variables() -> list[dict]:
 def frbus_shock(
     var: str,
     shock: float,
-    start: str = "2026Q1",
+    start: str = "2026Q3",
     periods: int = 1,
     horizon: int = 20,
     policy_rule: str = "inertial_taylor",
@@ -333,7 +333,11 @@ def frbus_shock(
             levers are in LOG POINTS OF QUARTERLY GROWTH (0.01 ~ a 1% higher
             level), NOT billions of dollars — passing a dollar-sized number
             there diverges the solver and returns an error.
-        start: First shocked quarter, e.g. '2026Q1' (default).
+        start: First shocked quarter, e.g. '2026Q3' (default, the
+            first projected quarter of the October 2026 LONGBASE). Some
+            responses depend on it: the unemployment peak after a 100bp
+            tightening is 1.28 times the Board's from 2026Q3 and 1.04 times
+            on the Board's own 2020Q1 start.
         periods: Quarters the shock is held from `start` (default 1 = a
             single-quarter impulse, matching the Fed's demo).
         horizon: Quarters simulated and reported (default 20 = 5 years).
@@ -424,8 +428,8 @@ def hank_shock(
             QUARTERLY nominal Taylor rule, not in the policy rate: the rule
             also responds to the inflation the shock causes, so the quarterly
             policy rate falls only about 13bp on impact for -0.0025 at
-            persistence 0.61 (us-hank-model #18) and RISES about 25bp at
-            the default 0.9 (us-hank-model #22; see persistence). -0.0025 is
+            the default persistence of 0.61 (us-hank-model #18) and RISES
+            about 25bp at 0.9 (us-hank-model #22; see persistence). -0.0025 is
             a 25bp-per-quarter intercept shift, about 100bp annualised; for a
             25bp annualised intercept shift use -0.000625. fiscal_spending is a level
             change in G (steady-state Y = 1, so 0.01 = 1% of GDP);
@@ -436,12 +440,14 @@ def hank_shock(
         persistence: AR(1) decay of the shock path size * persistence**t
             (must be in [0, 1)). REQUIRED for fiscal_spending, which has no
             default because the spending multiplier depends on it (impact
-            multiplier 0.175 at 0.8, 0.075 at 0.9); quote it with any
-            multiplier. Defaults to 0.9 for monetary and productivity.
-            At 0.9, above the two_asset sign change at about 0.75, a
+            multiplier 0.175 at 0.8, 0.075 at 0.9; this tool is linear, and
+            the nonlinear model gives 0.251 at 0.8; one doubling of the
+            household grids moves the 0.175 by 5.9%); quote it with any
+            multiplier. Defaults to 0.61 for monetary and 0.9 for
+            productivity. Above about 0.75 in two_asset, for example at 0.9, a
             negative monetary size (an easing) raises the policy rate i on
-            impact while the ex-ante real rate falls and output rises; use
-            about 0.61 for a falling policy rate (us-hank-model #22).
+            impact while the ex-ante real rate falls and output rises
+            (us-hank-model #22).
         horizon: Quarters reported (default 20 = 5 years; max 300).
         variant: 'two_asset' (default — the paper model) or 'one_asset' (fast
             no-capital variant: monetary/productivity only, no investment
@@ -494,7 +500,7 @@ def frbus_shock_incidence(
     var: str,
     shock: float,
     year: int = 2027,
-    start: str = "2026Q1",
+    start: str = "2026Q3",
     periods: int = 1,
     horizon: int = 20,
     policy_rule: str = "inertial_taylor",

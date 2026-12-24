@@ -66,7 +66,7 @@ def test_validator_catches_a_number_without_units():
 def test_hank_inflation_is_annualised_on_the_page():
     cell = DATA["questions"][0]["cells"][3]
     assert cell["model"] == "us-hank" and cell["path"]["inflation_scale"] == 4
-    # Quarterly impact −0.3356pp × 4 = −1.34pp annual: the headline and the
+    # Quarterly impact −0.0789pp × 4 = −0.32pp annual: the headline and the
     # stored path agree.
     assert round(cell["path"]["inflation"][0] * 4, 2) == cell["inflation"]["value"]
 
@@ -88,7 +88,7 @@ def test_monetary_caveat_is_on_the_page_not_folded():
 def test_failures_and_flags_are_plain():
     # Every row's solver flag is printed as stored, so a non-converged solve
     # can never be hidden. (This asserted the literal "converged: false" while
-    # the OBR rows were run at e4d7faa; from 0e44ec8 on, and at the current pin 05f34fb, every quarter converges.)
+    # the OBR rows were run at e4d7faa; from 0e44ec8 on, and at the current pin 8c1c149, every quarter converges.)
     import html as _html
     solvers = [c["solver"] for q in DATA["questions"] for c in q["cells"] if c.get("solver")]
     assert solvers
@@ -152,8 +152,8 @@ def test_every_fact_moves_to_details_not_out():
             for key in ("gdp", "inflation"):
                 if cell.get(key):
                     assert cell[key]["units"] in section
-    # 731 accepted of 10,000 (ESS 333.3): boe_var results/summary.md at bd77c88, unchanged since 17f5d82 (was 765 at c827ab8).
-    # results/sense_check.md at bd77c88 describes that run; its 186-draw version is replaced.
+    # 731 accepted of 10,000 (ESS 302.4 with the corrected weights): boe_var
+    # results/irf_reference.json and results/summary.md at 93d4a93.
     assert "186 accepted draws" not in text and "731 accepted" in text
 
 

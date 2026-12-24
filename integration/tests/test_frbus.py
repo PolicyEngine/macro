@@ -189,9 +189,9 @@ def test_tracking_invariant_holds_after_init_trac():
 @pytest.mark.slow
 @requires_frbus
 def test_monetary_tightening_has_the_documented_signs_and_magnitudes():
-    """VALIDATION.md Test 3: 100bp rffintay_aerr shock in 2026Q1.
+    """VALIDATION.md Test 3: 100bp rffintay_aerr shock in 2026Q3.
 
-    Documented: rff +1.00pp on impact, xgdp trough -0.56%, lur peak +0.28pp,
+    Documented: rff +1.00pp on impact, xgdp trough -0.55%, lur peak +0.28pp,
     picxfe trough -0.034pp. Asserted with wide bands (roughly +/-40% on the
     real-side magnitudes) so a LONGBASE re-vintage does not break the build,
     while a sign flip, a decoupled lever or an order-of-magnitude error does.
@@ -204,7 +204,7 @@ def test_monetary_tightening_has_the_documented_signs_and_magnitudes():
 
     # Impact: the shock is a 100bp tightening and must show up as one.
     impact = res["results"][0]
-    assert impact["period"] == "2026Q1"
+    assert impact["period"] == "2026Q3"
     assert 0.9 < impact["rff"] < 1.1
 
     # Monetary tightening contracts output and raises unemployment.
@@ -212,16 +212,16 @@ def test_monetary_tightening_has_the_documented_signs_and_magnitudes():
     lur = [r["lur"] for r in res["results"]]
     picxfe = [r["picxfe"] for r in res["results"]]
 
-    assert -0.85 < min(gdp) < -0.30, f"xgdp trough {min(gdp)} (expected ~-0.56%)"
+    assert -0.85 < min(gdp) < -0.30, f"xgdp trough {min(gdp)} (expected ~-0.55%)"
     assert 0.15 < max(lur) < 0.40, f"lur peak {max(lur)} (expected ~+0.28pp)"
     assert min(picxfe) < 0, "core inflation must fall after a tightening"
     assert abs(min(picxfe)) < 0.5, "inflation response is implausibly large"
 
     # The trough is a lagged response, not an impact effect: FRB/US puts it
-    # around 2027Q4. Anything in the first year would mean the propagation
+    # around 2028Q2. Anything in the first year would mean the propagation
     # dynamics are wrong even if the peak magnitude happened to look right.
     trough_period = res["peaks"]["xgdp"]["period"]
-    assert trough_period.startswith(("2027", "2028")), trough_period
+    assert trough_period.startswith("2028"), trough_period
     assert res["peaks"]["xgdp"]["value"] == pytest.approx(min(gdp))
 
 
@@ -343,8 +343,7 @@ def test_every_stacking_lever_says_so_and_poil_has_real_units():
 
 # Levers whose own equation carries the shock forward, so holding the
 # add-error for several quarters builds the move up. Measured at us-frb-model
-# 162cfe6 (October 2026 LONGBASE), shock from 2026Q1, and unchanged at the
-# current pin 9d9cb08 (same package source and data), where the same table is
+# fbc39f7 (October 2026 LONGBASE), shock from 2026Q3, where the same table is
 # in VALIDATION.md and pinned by tests/test_lever_units.py (us-frb-model #28).
 _FRBUS_STACKING = {
     # lever: (own variable, shock, policy rule, own variable in the fourth
@@ -378,20 +377,21 @@ def test_stacking_text_matches_which_levers_stack():
     # the level is 1% higher "after one period" and stop there.
     assert "keeps building" in index["ebfi_aerr"]["units"]
     # The figures us-frb-model #28's VALIDATION.md table prints, to its
-    # decimals: egfe is 4.5% of real GDP in 2026Q1, and the one-quarter
+    # decimals: egfe is 4.5% of real GDP in 2026Q3, and the one-quarter
     # responses are quoted in q4 (the fourth quarter), as that table does.
     assert "~4.5% of real GDP" in index["egfe_aerr"]["units"]
     assert "0.045% of GDP" in index["egfe_aerr"]["units"]
     assert "trci 2.95pp" in index["trci_aerr"]["units"]
     assert "BFI 5.95%" in index["ebfi_aerr"]["units"]
-    assert "1.79% in the fourth quarter" in index["ebfi_aerr"]["units"]
-    assert "1.01% in the fourth quarter" in index["ecnia_aerr"]["units"]
+    assert "1.80% in the fourth quarter" in index["ebfi_aerr"]["units"]
+    assert "1.00% in the fourth quarter" in index["ecnia_aerr"]["units"]
 
 
 @pytest.mark.slow
 def test_stacking_text_matches_the_installed_model():
     """The figures the units strings quote, against a real solve."""
     pytest.importorskip("frbus")
+    import pandas as pd
 
     def own_path(var, own, shock, periods, rule=None):
         kwargs = {"policy_rule": rule} if rule else {}
@@ -406,28 +406,36 @@ def test_stacking_text_matches_the_installed_model():
     taylor = own_path("rfftay_aerr", "rff", 1.0, 4, "taylor")
     assert taylor[0] == pytest.approx(1.0, abs=0.01)
     assert max(taylor) < 1.01, taylor
-    assert taylor[1:4] == pytest.approx([0.82, 0.71, 0.55], abs=0.01)
+    assert taylor[1:4] == pytest.approx([0.81, 0.71, 0.55], abs=0.01)
 
     oil = own_path("poil_aerr", "poil", 10.0, 4)
-    # Reported as a % of the baseline price, which differs by quarter; held
-    # in dollars, it never builds up.
-    assert max(oil[:4]) == oil[0] and min(oil[:4]) > 0.6 * oil[0], oil
+    # Reported as a % of the baseline price, which falls over these quarters,
+    # so the percentage rises while the shock itself does not. In dollars it
+    # is the $10 that was added, in every shocked quarter, and then gone.
+    start = pd.Period(core.FRBUS_DEFAULT_START, freq="Q")
+    _, base = core._frbus_baseline("inertial_taylor", str(start), str(start + 7))
+    price = base.loc[start:start + 7, "poil"]
+    dollars = [pct / 100 * p for pct, p in zip(oil, price, strict=True)]
+    assert dollars[:4] == pytest.approx([10.0] * 4, abs=0.02), dollars
+    assert dollars[4:] == pytest.approx([0.0] * 4, abs=0.02), dollars
+    assert "$101" in core._FRBUS_VAR_INDEX["poil_aerr"]["units"]
+    assert price.iloc[0] == pytest.approx(101, abs=0.5)
 
     # One shocked quarter: index 0 is the shocked quarter (q1) and index 3
     # is q4, the column us-frb-model #28's table reports.
     bfi = own_path("ebfi_aerr", "ebfi", 0.01, 1)
     assert bfi[0] == pytest.approx(1.0, abs=0.02)
-    assert bfi[3] == pytest.approx(1.79, abs=0.02) and bfi[4] > bfi[3]
+    assert bfi[3] == pytest.approx(1.80, abs=0.02) and bfi[4] > bfi[3]
 
     cons = own_path("ecnia_aerr", "ecnia", 0.01, 1)
     assert cons[0] == pytest.approx(1.06, abs=0.01)
-    assert cons[3] == pytest.approx(1.01, abs=0.01)
+    assert cons[3] == pytest.approx(1.00, abs=0.01)
 
 
 def _fake_frbus(monkeypatch):
     import pandas as pd
 
-    idx = pd.period_range("2026Q1", periods=8, freq="Q")
+    idx = pd.period_range(core.FRBUS_DEFAULT_START, periods=8, freq="Q")
     cols = list(core.FRBUS_HEADLINE) + ["trp", "trp_aerr", "zz", "zz_aerr"]
     base = pd.DataFrame(1.0, index=idx, columns=cols)
     base[["trp_aerr", "zz_aerr"]] = 0.0

@@ -76,9 +76,15 @@ def test_fiscal_spending_requires_an_explicit_persistence():
 
 
 def test_other_kinds_keep_the_default_persistence():
-    assert core._hank_persistence("monetary", None) == core.HANK_DEFAULT_PERSISTENCE
+    assert core._hank_persistence("monetary", None) == 0.61
     assert core._hank_persistence("productivity", None) == 0.9
     assert core._hank_persistence("fiscal_spending", 0.8) == 0.8
+
+
+def test_monetary_default_is_the_models_reference_persistence():
+    us_hank = pytest.importorskip("us_hank")
+    assert (core.HANK_DEFAULT_PERSISTENCE["monetary"]
+            == us_hank.REFERENCE_MONETARY_PERSISTENCE)
 
 
 def test_unknown_variant_is_rejected():
@@ -331,19 +337,20 @@ def test_monetary_and_tfp_units_are_stated_per_quarter_and_in_tfp_terms():
     assert "annualised" in doc
 
 
-def test_monetary_text_says_the_policy_rate_rises_at_the_default_persistence():
+def test_monetary_text_says_when_an_easing_raises_the_policy_rate():
     """us-hank-model #22: above a persistence of about 0.75 a two_asset
-    easing raises the policy rate on impact. The default is 0.9, so the
-    catalogue and the tool docstring must say so, and must not still call
-    the response at 0.9 unpinned."""
+    easing raises the policy rate on impact. The default is 0.61 since 24 Dec
+    2026, below that point, but a caller can still ask for 0.9, so the
+    catalogue and the tool docstring must keep saying so, and must not still
+    call the response at 0.9 unpinned."""
     from policyengine_macro import mcp_server
 
-    assert core.HANK_DEFAULT_PERSISTENCE == 0.9
+    assert core.HANK_DEFAULT_PERSISTENCE == {"monetary": 0.61, "productivity": 0.9}
     units = " ".join(core._HANK_KIND_INDEX["monetary"]["units"].split())
     doc = " ".join(mcp_server.hank_shock.__doc__.split())
     for text in (units, doc):
         assert "us-hank-model #22" in text
-        assert "0.75" in text and "0.61" in text
+        assert "0.75" in text and "0.61" in text and "0.9" in text
         assert "ex-ante real rate falls" in text
     assert "RAISES the policy rate" in units
     assert "raises the policy rate" in doc
