@@ -150,6 +150,7 @@ CAPABILITIES = _module(
 TOOL_SURFACE = _module(
     "topics_tool_surface", ROOT / "integration" / "tests" / "tool_surface.py"
 )
+STALE = _module("data_stale", ROOT / "data" / "stale.py")
 MODELS = CAPABILITIES.MODELS
 GOLDEN_TOOLS = TOOL_SURFACE.GOLDEN_TOOLS
 CLI_SOURCE = (
@@ -3234,7 +3235,7 @@ def page(topic: dict) -> str:
   </section>
 
 {subnav(topic["country"], slug)}
-
+{STALE.block(topic["series"], PUBLIC_LABELS)}
 {band("stands", "01", "where it stands", topic.get("stands_sub", "Latest readings from the stored snapshot."), stands_main)}
 
 {band("model", "02", "what the models see", topic.get("model_sub", "The model view, with its limits beside it."), topic["model"](), alt=True)}
@@ -3444,6 +3445,9 @@ def rendered() -> list[tuple[Path, str]]:
             data_hub, entry["directory_marker"], directory_block(country)
         )
         data_hub = replace(data_hub, entry["nav_marker"], subnav(country, "data"))
+        if country == "uk":
+            every = dict.fromkeys(name for topic in topics_for("uk") for name in topic["series"])
+            data_hub = replace(data_hub, "economy-stale", STALE.block(tuple(every), PUBLIC_LABELS))
         if country == "us":
             data_hub = replace(data_hub, "us-economy-gaps", us_public_finance_gap())
             data_hub = replace(

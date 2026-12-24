@@ -10,6 +10,11 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### Chart sources and a stale-data notice
+
+- Every generated model chart, the homepage fan and the SVAR outlook now link their source file, and the model repository's file at the pinned commit where there is one (#291). `SOURCES` in `validation/figures/make_charts.py` writes the lines and the table in its README.
+- `/economy` and the UK topic pages show a notice when an announced ONS release date has passed and the store has no newer snapshot (#292, item 3). It does not cover Bank of England or US series, which have no announced date in the store.
+
 ### Evaluation page
 
 - New page at `/evaluation`, in the header between Models and Use. `evaluation/build.py` works out each verdict from `evaluation/registry.json` and the copied files in `evaluation/sources/`, and stops if a file is missing or breaks the contract. `/models` and each validation tab link to it.

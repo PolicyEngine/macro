@@ -186,7 +186,9 @@ def build() -> str:
               '<li><span class="hf-sw hf-sw-90" aria-hidden="true"></span>90% band</li></ul>'
               '<p class="hf-key-note">Bands re-calibrated for measured under-coverage, as on '
               '<a href="/forecasts#open">Forecasts</a>.</p></div>')
-    return "\n".join([MARK_OPEN, chartkit.attach_plot(fig, spec), legend, HERO_PLOT_CSS,
+    round_id = json.loads(SRC.read_text())["source_round"]
+    source = chartkit.file_source((f"forecasts/rounds/{round_id}/boe-svar.json", "forecasts/band_calibration.json"))
+    return "\n".join([MARK_OPEN, chartkit.attach_plot(fig, spec), legend, source, HERO_PLOT_CSS,
                        chartkit.plot_scripts(), MARK_CLOSE])
 
 

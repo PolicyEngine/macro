@@ -42,22 +42,46 @@ audit line by line, which is the point of the page.
 
 ## Where the numbers come from
 
-| Chart (`data-chart`) | Owning page | Plots | Source |
-| --- | --- | --- | --- |
-| `pe-costing` | `pe/index.html` | 1pp basic-rate rise: PolicyEngine static costing vs HMRC ready reckoner (the same two groups as `obr-reform`, framed as the microsimulation's own independent check) | `chart_data.json` (`obr_reform`) — one committed source, rendered on two pages |
-| `obr-anchored` | `obr/validation` | Quarterly % deviation of the anchored emulator from the March-2026 EFO, 2025Q1–2027Q4, for real GDP and consumption | Computed from `papers/obr-macro/figures/fig_anchored_data.csv` (`*_model` vs `*_efo` levels) |
-| `obr-reform` | `obr/validation` | 1pp basic-rate rise: PolicyEngine static costing vs HMRC ready reckoner, 2026–27 and 2028–29 | `chart_data.json` → `papers/obr-macro/sections/comparison.tex`, table `tab:comparison` panel B |
-| `obr-computed-share` | `obr/validation` | Two stacked bars separating scorecard variables the model actually computes from passthroughs held at the OBR published value | `chart_data.json` (`obr_computed_share`) |
-| `obr-freerun` | `obr/validation` | Free-running vs anchored emulator real GDP levels against the EFO path | `papers/obr-macro/figures/fig_free_running_data.csv` and `fig_anchored_data.csv` |
-| `obr-outturn` | `obr/validation` | Grouped bars: quarter-on-quarter real GDP growth from the emulator, the EFO, and the ONS outturn | `papers/obr-macro/figures/fig_outturn_data.csv` (emulator and EFO, November 2025 EFO study); ONS outturn from the vintage file pinned in `chart_data.json` (`obr_outturn`) |
-| `svar-fevd` | `svar/validation` | Global-shock FEVD shares at the 1-year horizon, ours vs the paper, for UK GDP and CPI | `papers/boe-svar/figures/comparison_numbers.json` |
-| `svar-fan` | `svar/validation` | Median and 68% forecast fans from the frozen 2024Q2 edge for UK GDP and CPI, with ONS outturns overlaid | `papers/boe-svar/figures/figure_numbers.json` |
-| `svar-coverage` | `svar/validation` | Empirical 68/90% band coverage across 50 rolling origins, by horizon | `papers/boe-svar/figures/coverage_evaluation.json` (copied from boe-var-model `results/coverage_evaluation.json` after #24; `make_coverage.py` is the earlier in-repo recipe) |
-| `svar-skill-all` | `svar/validation` | Rolling-origin RMSE ratios vs the benchmark for every variable–horizon pair, with significance | `papers/boe-svar/figures/rolling_evaluation.json` |
-| `svar-winrate` | `svar/validation` | Per-horizon counts of variables where the SVAR beats the benchmark, split by significance | `papers/boe-svar/figures/rolling_evaluation.json` |
-| `frbus-residuals` | `frb-us/validation` | Max absolute residuals against the Fed's `pyfrbus`, log scale | `chart_data.json` → `papers/frb-us/sections/validation.tex`, tables `tab:tracking` and `tab:refnoise` |
-| `hank-targets` | `us-hank/validation` | Hosted two-asset steady state against the ABRS (2021) published calibration targets | `papers/us-hank/figures/replication.json` |
-| `define-emissions` | `define/validation` | S1 baseline total UK emissions at the manual's benchmark years: the cached pinned run of upstream commit `846081a` against the manual's published Table 4 | `data/define_emissions_divergence.csv` (recorded in the define-uk-model repository's `VALIDATION.md`, target 1b) |
+| Chart (`data-chart`) | Owning page | Plots |
+| --- | --- | --- |
+| `pe-costing` | `pe/index.html` | 1pp basic-rate rise: PolicyEngine static costing vs HMRC ready reckoner (the same two groups as `obr-reform`, framed as the microsimulation's own independent check) |
+| `obr-anchored` | `obr/validation` | Quarterly % deviation of the anchored emulator from the March-2026 EFO, 2025Q1–2027Q4, for real GDP and consumption |
+| `obr-reform` | `obr/validation` | 1pp basic-rate rise: PolicyEngine static costing vs HMRC ready reckoner, 2026–27 and 2028–29 |
+| `obr-computed-share` | `obr/validation` | Two stacked bars separating scorecard variables the model actually computes from passthroughs held at the OBR published value |
+| `obr-freerun` | `obr/validation` | Free-running vs anchored emulator real GDP levels against the EFO path |
+| `obr-outturn` | `obr/validation` | Grouped bars: quarter-on-quarter real GDP growth from the emulator, the EFO, and the ONS outturn |
+| `svar-fevd` | `svar/validation` | Global-shock FEVD shares at the 1-year horizon, ours vs the paper, for UK GDP and CPI |
+| `svar-fan` | `svar/validation` | Median and 68% forecast fans from the frozen 2024Q2 edge for UK GDP and CPI, with ONS outturns overlaid |
+| `svar-coverage` | `svar/validation` | Empirical 68/90% band coverage across 50 rolling origins, by horizon |
+| `svar-skill-all` | `svar/validation` | Rolling-origin RMSE ratios vs the benchmark for every variable–horizon pair, with significance |
+| `svar-winrate` | `svar/validation` | Per-horizon counts of variables where the SVAR beats the benchmark, split by significance |
+| `frbus-residuals` | `frb-us/validation` | Max absolute residuals against the Fed's `pyfrbus`, log scale |
+| `hank-targets` | `us-hank/validation` | Hosted two-asset steady state against the ABRS (2021) published calibration targets |
+| `define-emissions` | `define/validation` | S1 baseline total UK emissions at the manual's benchmark years: the cached pinned run of upstream commit `846081a` against the manual's published Table 4 |
+
+The table below is written by `make_charts.py` from its `SOURCES`, which also writes
+the source line under each chart. `--check` fails if either is out of date. A file in
+a model repository is linked at the commit in `integration/pyproject.toml`: after a
+re-pin, check that it still holds the plotted numbers.
+
+<!-- chart-sources:begin -->
+| Chart | Files here | File in the model repository, at the pin |
+| --- | --- | --- |
+| `pe-costing` | `papers/pe-microsim/figures/basic_rate_costing.json`, `validation/figures/chart_data.json` | none |
+| `obr-anchored` | `papers/obr-macro/figures/fig_anchored_data.csv` | `obr-macroeconomic-model`: `results/site_figures.json` |
+| `obr-reform` | `papers/pe-microsim/figures/basic_rate_costing.json`, `validation/figures/chart_data.json` | none |
+| `obr-computed-share` | `validation/figures/chart_data.json` | `obr-macroeconomic-model`: `docs/calibration_scorecard.md` |
+| `obr-freerun` | `papers/obr-macro/figures/fig_free_running_data.csv`, `papers/obr-macro/figures/fig_anchored_data.csv` | `obr-macroeconomic-model`: `docs/calibration_scorecard.md` |
+| `obr-outturn` | `papers/obr-macro/figures/fig_outturn_data.csv`, `data/vintages/ons/uk_gdp_cvm/2026-11-16.json` | none |
+| `svar-fevd` | `papers/boe-svar/figures/comparison_numbers.json` | `boe-var-model`: `results/summary.md` |
+| `svar-fan` | `papers/boe-svar/figures/figure_numbers.json` | none |
+| `svar-coverage` | `papers/boe-svar/figures/coverage_evaluation.json` | `boe-var-model`: `results/coverage_evaluation.json` |
+| `svar-skill-all` | `papers/boe-svar/figures/rolling_evaluation.json` | `boe-var-model`: `results/rolling_evaluation.json` |
+| `svar-winrate` | `papers/boe-svar/figures/rolling_evaluation.json` | `boe-var-model`: `results/rolling_evaluation.json` |
+| `frbus-residuals` | `validation/figures/chart_data.json` | `us-frb-model`: `VALIDATION.md` |
+| `hank-targets` | `papers/us-hank/figures/replication.json` | `us-hank-model`: `docs/VALIDATION.md` |
+| `define-emissions` | `validation/figures/data/define_emissions_divergence.csv` | none |
+<!-- chart-sources:end -->
 
 Most charts read committed machine-readable data directly. The others plot
 numbers that exist in the project only as LaTeX table cells; those are

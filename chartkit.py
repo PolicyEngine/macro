@@ -202,6 +202,34 @@ def source_block(source: str, short: str | None = None) -> str:
     )
 
 
+def file_source(local: tuple[str, ...], upstream: tuple[str, str, str] | None = None, note: str = "") -> str:
+    """The source line of a chart drawn from committed files, every file a link.
+
+    ``local`` are paths in this repository, which the site serves. ``upstream``
+    is (repository, commit, path) for the model repository's own copy, linked at
+    that commit. ``note`` is HTML that opens behind the usual disclosure.
+    """
+    links = [f'<a href="/{path}">{path.rsplit("/", 1)[1]}</a>' for path in local]
+    if upstream:
+        repo, commit, path = upstream
+        links.append(f'<a href="https://github.com/{repo}/blob/{commit}/{path}">'
+                     f'{repo.rsplit("/", 1)[1]} at {commit[:7]}</a>')
+    line = (f'<p class="vc-src-line">{_INFO_ICON}<span style="min-width:0;flex:1;overflow-wrap:anywhere">'
+            f'Source: {" · ".join(links)}</span></p>')
+    if not note:
+        return line
+    return (f'{line}\n<details class="vc-src"><summary>Source details</summary>\n'
+            f'<p class="vc-source">{note}</p>\n</details>')
+
+
+def add_source(fig: str, block: str) -> str:
+    """Print a source block as the last lines of a finished figure() block."""
+    end = f"</div>{END}"
+    if not fig.endswith(end):
+        raise ValueError("add_source() needs a finished figure() block")
+    return f"{fig[:-len(end)]}{block}\n{end}"
+
+
 _DETAILS_WRAP = re.compile(r"^\s*<details[^>]*>\s*<summary>.*?</summary>\s*(.*?)\s*</details>\s*$", re.S)
 _SRC_FOOT = re.compile(
     r'(<p class="vc-src-line">.*?</p>)\n<details class="vc-src"><summary>Source details</summary>\n'
