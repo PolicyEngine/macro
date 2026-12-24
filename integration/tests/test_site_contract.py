@@ -218,6 +218,19 @@ def _model_card(page: str) -> str:
     return card.group(1)
 
 
+def test_frbus_paper_landing_quotes_the_current_results():
+    """The "What moved since" line gives the pinned run's multiplier and
+    unemployment peak, so it must follow the evaluation source file."""
+    source = json.loads(_read("evaluation/sources/frb-us.json"))
+    value = {check["id"]: check["value"] for check in source["checks"]}
+    page = _read("papers/frb-us/index.html")
+    moved = re.search(r"What moved since\..*?</li>", page, re.S).group(0)
+    assert (
+        f"multiplier is {value['purchases_multiplier_ramey']:.2f} (paper" in moved
+        and f"unemployment peak +{value['tightening_100bp_unemployment']:.2f}pp (paper" in moved
+    )
+
+
 def test_model_cards_quote_the_capability_registry():
     """Every model Overview carries one model card (DESIGN.md §4.13): the same
     markup and field order on all seven, a Status row that quotes the
