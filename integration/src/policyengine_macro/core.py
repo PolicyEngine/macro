@@ -1933,7 +1933,13 @@ def svar_forecast(horizons: int = 12,
     n_paths = 5
     for i, (d, _B) in enumerate(est["pairs"]):
         for _ in range(n_paths):
-            path = forecast.sample_forecast(d, y_full, horizons=horizons, rng=rng)
+            # Every path is drawn for the longest horizon and then cut. The
+            # paths share one random stream, so drawing only the horizon asked
+            # for gave each path different shocks at each horizon, and a
+            # quarter's figure changed with the number of quarters requested.
+            path = forecast.sample_forecast(
+                d, y_full, horizons=_SVAR_MAX_HORIZONS, rng=rng
+            )[:horizons]
             yoy_paths.append(forecast.yoy(np.vstack([tail, path])))
             pw.append(est["weights"][i])
     bands = analysis.aggregate(yoy_paths, weights=np.asarray(pw))
