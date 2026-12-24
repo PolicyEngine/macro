@@ -4,13 +4,13 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>DEFINE-UK ecological stock-flow model — PolicyEngine Macro</title>
-<meta name="description" content="An adapter for DEFINE-UK, the ecological stock-flow consistent model of the UK by George and Dafermos (SOAS). Experimental: the baseline macro block matches the manual within every gate, two by only 0.01pp; scenario deltas are design-gated and anchored to the paper — deltas only, never levels." />
+<meta name="description" content="An adapter for DEFINE-UK, the ecological stock-flow consistent model of the UK by George and Dafermos (SOAS). Experimental: four of the published baseline's macro rows pass, two by only 0.01pp; trade shares, power and emissions diverge; scenario deltas are design-gated and anchored to the paper — deltas only, never levels." />
 <link rel="canonical" href="https://policyengine-macro.vercel.app/define" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://policyengine-macro.vercel.app/define" />
 <meta property="og:site_name" content="PolicyEngine Macro" />
 <meta property="og:title" content="DEFINE-UK ecological stock-flow model — PolicyEngine Macro" />
-<meta property="og:description" content="An adapter for DEFINE-UK, the ecological stock-flow consistent model of the UK. Experimental: baseline macro block matches the manual within every gate, two by only 0.01pp; scenario deltas design-gated and anchored — deltas only, never levels." />
+<meta property="og:description" content="An adapter for DEFINE-UK, the ecological stock-flow consistent model of the UK. Experimental: four of the published baseline's macro rows pass, two by only 0.01pp; trade shares, power and emissions diverge; scenario deltas design-gated and anchored — deltas only, never levels." />
 <meta property="og:image" content="https://policyengine-macro.vercel.app/assets/og-image.png" />
 <meta property="og:image:alt" content="PolicyEngine Macro — open economic models for the UK and US" />
 <meta name="twitter:card" content="summary_large_image" />
@@ -124,11 +124,11 @@
     <div class="band-head" data-icon="shield"><h2>How far to trust it</h2>
       <p class="section-intro">Three checks, weakest included; each opens its evidence.</p></div>
     <ul class="proof-list">
-      <li class="proof-row" data-result="partial"><a class="proof-link" href="/define/validation#gates"><span class="proof-check">Baseline macro block<small>Manual v1.1 Table&nbsp;4, 2025/2030/2040</small></span><span class="proof-num">inside every gate (the gates were set after the run); two by only 0.01pp</span><span class="chip">partial</span></a></li>
+      <li class="proof-row" data-result="partial"><a class="proof-link" href="/define/validation#gates"><span class="proof-check">Four baseline macro rows<small>Population, labour force, unemployment and growth; manual v1.1 Table&nbsp;4, 2025/2030/2040</small></span><span class="proof-num">inside every gate (the gates were set after the run); two by only 0.01pp</span><span class="chip">partial</span></a></li>
       <li class="proof-row" data-result="fail"><a class="proof-link" href="/define/validation#calibration"><span class="proof-check">Baseline vs outturns<small>ONS 2025 growth; levels never served</small></span><span class="proof-num">4.66% vs 1.31%</span><span class="chip">fail</span></a></li>
       <li class="proof-row" data-result="none"><a class="proof-link" href="/define/validation#clean-room"><span class="proof-check">Clean-room reimplementation<small>Nominal GDP gap to the upstream run, with world demand growth fitted to that run and with the manual&rsquo;s printed rate; internal check, milestone 2 open; outside the 0.2% gate with the manual&rsquo;s rate</small></span><span class="proof-num">0.195% fitted, 3.396% printed</span><span class="chip">no verdict</span></a></li>
     </ul>
-    <p class="proof-more">The macro block matches Table&nbsp;4 within every gate (the 2025 growth gate was set at that miss); 2025 growth (&minus;0.30pp, gate &plusmn;0.31) and 2040 unemployment (&minus;0.19pp, gate &plusmn;0.2) clear by only 0.01pp.</p>
+    <p class="proof-more">Population, labour force, unemployment and growth pass their Table&nbsp;4 gates (2025 growth only because the gate was set at that miss); imports and exports as shares of GDP diverge. 2025 growth (&minus;0.30pp, gate &plusmn;0.31) and 2040 unemployment (&minus;0.19pp, gate &plusmn;0.2) clear by only 0.01pp.</p>
     <p class="proof-more"><strong>Deltas only, never levels.</strong> No published v1.1 scenario result exists to check a delta against (<a href="/define/validation#ceiling">the ceiling</a>).</p>
     <p class="proof-more"><a href="/define/validation">Full scorecard and limits <span aria-hidden="true">&rarr;</span></a></p>
   </section>
@@ -177,7 +177,7 @@ r = scenarios.run_scenario(<span class="kw">"green_public_investment"</span>)
       <div><dt>Access</dt><dd>Local CLI and Python package; hosted tools return run instructions, never results (<a href="/define/code">Code</a>)</dd></div>
       <div><dt>Runtime</dt><dd>Instant from the cached upstream run; a fresh run needs local R</dd></div>
       <div class="model-card-wide"><dt>Joins the microsimulation</dt><dd>Household income deltas become a UK earnings overlay (<a href="#pe-bridge">the join above</a>, experimental)</dd></div>
-      <div class="model-card-wide"><dt>Status</dt><dd>Partial replication of the DEFINE-UK manual: baseline macro block matches Table 4 inside every gate, two by only 0.01pp (the 2025 growth gate was set at that miss); scenario deltas gated on the pinned oracle run, the published scenario definitions, and two paper anchors (no numeric v1.1 scenario results are published); experimental; unlicensed upstream is never hosted, so hosted calls return run instructions</dd></div>
+      <div class="model-card-wide"><dt>Status</dt><dd>Partial replication of the DEFINE-UK manual: four of Table 4's baseline macro rows (population, labour force, unemployment, growth) pass their gates, two by only 0.01pp (the 2025 growth gate was set at that miss); trade shares, power and emissions diverge; scenario deltas gated on the pinned oracle run, the published scenario definitions, and two paper anchors (no numeric v1.1 scenario results are published); experimental; unlicensed upstream is never hosted, so hosted calls return run instructions</dd></div>
       <div class="model-card-wide"><dt>Cannot answer</dt><dd>Reform scoring (no statute mapping); forecasts or baseline levels (deltas only)</dd></div>
     </dl>
     

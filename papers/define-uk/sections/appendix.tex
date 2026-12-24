@@ -5,7 +5,7 @@
 \section{The published baseline table}
 \label{app:table4}
 
-Table~\ref{tab:table4} reproduces the manual's Table~4 \citep[p.~50]{georgedafermos2026manual} in full, since it is the only published numeric result this replication has to work with and only its first four rows plus emissions are gated. Its note reads: ``All quarterly values are annualised and the mean and standard deviation are calculated from 2025-2040.'' It does not state \emph{which} annualisation, which is the unresolved convention behind the 2025 growth gap of Section~\ref{sec:target1a}.
+Table~\ref{tab:table4} reproduces the manual's Table~4 \citep[p.~50]{georgedafermos2026manual} in full, since it is the only published numeric result this replication has to work with. Its note reads: ``All quarterly values are annualised and the mean and standard deviation are calculated from 2025-2040.'' It does not state \emph{which} annualisation, but no single convention explains the 2025 growth gap of Section~\ref{sec:target1a}.
 
 \begin{table}[h]
 \centering
@@ -34,13 +34,13 @@ Real effective exchange rate (index, 2022 $=$ 1) & 1.00 & 1.00 & 0.98 & 0.99 & 0
 \bottomrule
 \end{tabular}
 \par\smallskip
-\parbox{0.95\textwidth}{\footnotesize \emph{Notes:} ``Population'' is the population aged 16 and over, not total population. Rows 1--4 are the macro block of target 1a (Section~\ref{sec:target1a}); row 6 is target 1b (Section~\ref{sec:target1b}). The remaining nine rows are published but not gated: no tolerance has been set for them and no verdict is claimed on them here.}
+\parbox{0.95\textwidth}{\footnotesize \emph{Notes:} ``Population'' is the population aged 16 and over, not total population. Rows 1--4 are target 1a (Section~\ref{sec:target1a}); row 6 is target 1b (Section~\ref{sec:target1b}). The remaining ten rows are not replication targets. The adapter's \texttt{validation/table4\_scorecard.csv} (16 November 2026) gives each a verdict: the emission price, NFC default rate and exchange rate match within the tolerances set there; NFC credit rationing matches in 2025 and 2030 only; the non-fossil share, both power-sector rows, imports and exports diverge; green investment is not comparable, because the table does not define it.}
 \end{table}
 
 \section{The thirteen gap records}
 \label{app:gaps}
 
-Table~\ref{tab:gaps} lists every machine-readable gap record carried by the clean-room reimplementation as of 12 August 2026. Each is pinned by a test that fails if the situation changes --- including if the DEFINE team publishes a value for a defaulted parameter.
+Table~\ref{tab:gaps} lists the machine-readable gap records carried by the clean-room reimplementation as of 12 August 2026, when it covered \S3.2, \S3.3.1 and \S3.3.2. Each is pinned by a test that fails if the situation changes --- including if the DEFINE team publishes a value for a defaulted parameter.
 
 \begin{table}[h]
 \centering
@@ -59,7 +59,7 @@ Section & Record & What it records \\
 \S3.3.2 & power-sector depreciation rate & Seven equations use one rate; Table~6 tabulates only the two split rates, which are equal, so the identification is unambiguous and the rate is seeded from them. If a revision ever splits them, two equations need rewriting rather than reseeding. \\
 \S3.3.2 & intercept of Eq.~(96) & Not in Table~5. The table carries the two intercepts of a \emph{split} investment rule that v1.1's body replaced, and neither can be substituted without guessing which. Defaulted to 0.0; a steady-state reading of Table~6 implies about 0.0210, recorded and deliberately not used. \\
 \S3.3.2 & Eq.~(99) split parameters and profit rates & Two logistic parameters untabulated and two \emph{variables} --- the fossil and non-fossil capital profit rates --- never defined anywhere in the manual. All four defaulted to 0.0, which forces a 50:50 green/fossil investment split against the 69:31 Table~6 implies. The largest hole in the section, since this split is what steers investment green. \\
-\S3.3.2 & Eq.~(138) credit-rationing slopes & Three of four slopes untabulated. The NFC equation has identical structure and its slopes \emph{are} tabulated, and Table~5 reuses NFC values for the power sector in at least nine other places --- but reusing them here would be our inference, not the manual's instruction, and it does not reproduce Table~6 anyway. Defaulted to 0.0. \\
+\S3.3.2 & Eq.~(138) credit-rationing slopes & All three slopes untabulated; only the intercept is given. The NFC equation has identical structure and its slopes \emph{are} tabulated, and Table~5 reuses NFC values for the power sector in at least nine other places --- but reusing them here would be our inference, not the manual's instruction, and it does not reproduce Table~6 anyway. Defaulted to 0.0. \\
 \S3.3.2 & government non-fossil capital & Eq.~(86) puts it in a denominator; Table~6 does not tabulate it. Measured to be zero in the baseline twice over, via Eq.~(86) and via \S3.1's Eq.~(5). It is a scenario instrument. \\
 \S3.3.2 & forward-looking switches & Eqs.~(88)--(89) introduce four quantities \S5 never tabulates (ban period, credibility, planning horizon, hyperbolic discount); the manual gives only bounds. Treated as scenario switches with an inert baseline. \\
 \S3.3.2 & expected capital path & \emph{Our choice, not a manual defect.} Eq.~(89) averages expected utilisation over the planning horizon, but the manual never says what capital stock the sector expects to hold, and the model carries no forecast of it. Real capital and electricity demand are held at current values; inert whenever credibility is zero. \\
@@ -73,7 +73,7 @@ Section & Record & What it records \\
 \section{Run record}
 \label{app:runrecord}
 
-Every entry below is dated and held in the adapter's \texttt{VALIDATION.md}. Changing any pinned reference number requires editing the committed reference artifact deliberately and adding an entry here --- never editing a test.
+Every entry below is dated and held in the adapter's \texttt{VALIDATION.md} or \texttt{REIMPLEMENTATION.md}. Changing any pinned reference number requires editing the committed reference artifact deliberately and adding an entry here --- never editing a test.
 
 \footnotesize
 \begin{longtable}{@{}l>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.53\textwidth}@{}}
@@ -90,7 +90,7 @@ Date & Basis & Result \\
 \endfoot
 2026-08-01 & \texttt{846081a}, R 4.3.0 & Full upstream notebook renders end to end, unmodified, with an \texttt{rstudioapi} shim the only accommodation. 151 output files. \textbf{Execution is not validation}: no comparison against published figures yet, so every target remains pending. \\
 \addlinespace
-2026-08-04 & \texttt{846081a}, cached run & Table~4 replication run. Macro block passes (population and labour force exact to 0.01\,m; growth exact at 2030/2040, $-0.30$\,pp at 2025; unemployment within 0.2\,pp; 2025--40 means and standard deviations match). Emissions diverge as target 1b records. \\
+2026-08-04 & \texttt{846081a}, cached run & Table~4 replication run. Macro block passes (population and labour force exact to 0.01\,m; growth exact at 2030/2040, $-0.30$\,pp at 2025; unemployment within 0.2\,pp; 2025--40 means and standard deviations match). Emissions diverge as target 1b records. \emph{Correction, 24 December 2026:} the pass covers four rows only (population, labour force, unemployment and growth); imports and exports diverge. Growth is exact at 2030 and 0.06\,pp off at 2040, and its mean and standard deviation do not match (2.40 and 0.62 against 2.35 and 0.71). \\
 \addlinespace
 2026-08-04 & clean-room, manual only & \textbf{Milestone 1 PASS.} \S2.2 matrices and \S5 Tables~5--6 transcribed in full; every Table~1/2 row and column identity holds on the \S5 initial values at the manual's four-significant-figure printing precision. The rest-of-world lending inconsistency pinned exactly. \\
 \addlinespace
@@ -98,7 +98,7 @@ Date & Basis & Result \\
 \addlinespace
 2026-08-05 & \texttt{846081a}, cached run & \textbf{Targets 2 and 3 closed at the achievable ceiling}; scenario-design gate added with the two FMM 2023 anchors; external comparator table computed and committed; the 1.78 multiplier computed, replacing the unusable upstream multiplier table; published sources catalogued. \\
 \addlinespace
-2026-08-11 & clean-room, manual only & \S3.2, \S3.3.1 and \S3.3.2 landed: 118 contiguous equations, Eqs.~(21)--(138). \S3.3.3 and the oracle gate outstanding, so \textbf{milestone 2 is not passed}. \\
+2026-08-12 & clean-room, manual only & \S3.2, \S3.3.1 and \S3.3.2 landed: 118 contiguous equations, Eqs.~(21)--(138). \S3.3.3 and the oracle gate outstanding, so \textbf{milestone 2 is not passed}. \\
 \addlinespace
 2026-08-12 & audit, manual + committed artifacts & All 661 transcribed \S5 values re-checked against the manual page each source comment names; every pinned discrepancy recomputed independently of the sector modules. All arithmetic reproduced. Four findings re-characterised as first-period jumps, one claim withdrawn outright, five discrepancies unified into one deflator finding, one new gap found. Suite: 236 passed, 59 skipped. \\
 \addlinespace
@@ -112,8 +112,10 @@ Date & Basis & Result \\
 \addlinespace
 2026-11-17 & \texttt{846081a}, cached run & \textbf{Results review.} The multiplier is back-loaded: 0.47 after one year from the 2027Q1 policy start, 0.79 to 2031, 1.40 to 2034 and 2.25 to 2040; 2.30 also includes 4.8 of pre-policy GDP delta. The caveat that it sits above published estimates is reversed. The IMF comparator \citep{batini2021} is reinstated. \\
 \addlinespace
+2026-11-18 & \texttt{846081a}, cached run & \textbf{Headline multiplier window moved to the policy start}: 2.25 (205.1 over 91.2, nominal), with 1.75 per pound of all non-wage spending (205.1 over 117.0). The full-simulation figures, 2.30 and 1.78, are unchanged. \\
+\addlinespace
 2026-12-24 & \texttt{846081a}, cached run & Clean-room gaps re-measured at define-uk-model \texttt{0ae2cf0}: nominal GDP is up to 1.232 per cent from the upstream run over 2023--2040 with world demand growth fitted to that run (3.437 per cent with the manual's printed factor of 1.007), real GDP up to 1.402 per cent and emissions up to 9.23 per cent. \textbf{Milestone 2 is not passed.} \\
 \addlinespace
-2026-12-24 & \texttt{846081a}, cached run & Re-measured at define-uk-model \texttt{b9ef7b9}, after the producer mark-up is lagged as the run does it, fuel prices and government investment follow the model's own price level, and world price growth is derived from its own column: nominal GDP is up to 0.297 per cent from the upstream run over 2023--2040, real GDP up to 0.562 per cent and emissions up to 8.75 per cent, with world demand growth fitted to that run (3.306, 1.811 and 7.69 per cent with the manual's printed factor of 1.007). \textbf{Milestone 2 is not passed} on either GDP measure. The lower ends given for the 2.25 and 1.78 multipliers are withdrawn. \\
+2026-12-24 & \texttt{846081a}, cached run & Re-measured at define-uk-model \texttt{b9ef7b9}, after the producer mark-up is lagged as the run does it, fuel prices and government investment follow the model's own price level, and world price growth is derived from its own column: nominal GDP is up to 0.297 per cent from the upstream run over 2023--2040, real GDP up to 0.562 per cent and emissions up to 8.75 per cent, with world demand growth fitted to that run (3.306, 1.811 and 7.69 per cent with the manual's printed factor of 1.007). \textbf{Milestone 2 is not passed} on either GDP measure. The lower ends given for the 2.25 and 1.75 multipliers are withdrawn. \\
 2026-12-24 & \texttt{846081a}, cached run & Re-measured at define-uk-model \texttt{93698e4}, after generation costs and the fossil depreciation rate follow the forms found in the run's outputs: nominal GDP is up to 0.195 per cent from the upstream run over 2023--2040, real GDP up to 0.068 per cent and emissions up to 0.48 per cent, with world demand growth fitted to that run (3.396, 1.315 and 1.19 per cent with the manual's printed factor of 1.007). \textbf{Milestone 2 is open.} With the fitted rate both GDP measures are inside 0.2 per cent on this internal check, nominal GDP only just. It is not a held-out pass, because the equation forms come from the run they are compared with, and with the printed factor both are outside. This supersedes the entry above. \\
 \end{longtable}

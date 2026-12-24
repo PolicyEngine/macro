@@ -135,10 +135,11 @@ results["gov_taylor"] = dev(sim_g_tay, base)
 # Flipping dmpintay->0 / dmpex->1 *after* tracking leaves the wedge between
 # the inertial-Taylor rule's own value and the actual funds rate sitting in
 # the rff block's add-factor, so it keeps being subtracted. The funds rate
-# then settles 0.07-0.12pp BELOW its own rfffix target — an unintended
-# monetary easing stacked on the fiscal stimulus, which inflated the year-2
-# multiplier from 0.90 to 0.99. A pegged run whose rate moves is not pegged,
-# and the assertion below is the cheap check that says so.
+# then runs 0.06-0.12pp BELOW its own rfffix target during the spending
+# window — an unintended monetary easing stacked on the fiscal stimulus,
+# which inflated the year-2 multiplier from 0.90 to 0.99. A pegged run whose
+# rate moves is not pegged, and the assertion below is the cheap check that
+# says so.
 fixdata = data.copy()
 fixdata.loc[START:END40, "dmpintay"] = 0
 fixdata.loc[START:END40, "dmpex"] = 1

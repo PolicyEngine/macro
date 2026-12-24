@@ -10,6 +10,16 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### Numbers audit of the working papers
+
+- **All four papers.** Each figure about our own results was traced to a committed file. Stale and contradictory ones are corrected, and figures kept from older runs are dated. New tests (`tests/test_paper_numbers_*.py`) tie the headline figures to the result files. No model result changes.
+- **OBR.** The validation section, scorecard, government-consumption and corporation-tax experiments and the income tax ratio move to the October 2026 baseline. The +2pp corporation-tax figures are withdrawn: they came from a run made before a fault in the closure was fixed. The income tax ratio was given as both 0.34 and 0.37 after twelve quarters; it is 0.37 of nominal GDP per pound raised. The conclusion no longer says the tax effects have the size the official conventions imply: per pound raised they are about half the OBR's 0.3 in the first year.
+- **BoE SVAR.** The PDF is rebuilt on the run of 24 December 2026: global shocks explain 49.9% of UK CPI variance, and the domestic share, 25.3% against about 40%, is the open gap. The text on the 2021–23 inflation surge now matches its own figure: global shocks are about half of the peak, not nearly all of it. The paper and `/svar/validation` now say that the test suite's UK CPI check, on its own statistic, is above its 30–60% band with enough draws (62.2%).
+- **DEFINE-UK and FRB/US.** Headline figures were right. Side statements that contradicted the results or each other are fixed.
+- **DEFINE-UK pages.** The site said the whole macro block matched Table 4. Four rows pass their gates (population, labour force, unemployment and growth); imports and exports as shares of GDP, the power rows and emissions diverge. No verdict changes.
+- **FRB/US pages.** The year-1 purchases multiplier on the October 2026 data is 0.74 on `/papers/frb-us` and in the `/frb-us/validation` scorecard, not the superseded 0.75.
+- **Paper pages.** The BoE and OBR pages say which parts of each PDF come from older runs.
+
 ### The OBR spending benchmark is the November 2023 figure
 
 - **Evaluation rules.** `gov_consumption_multiplier_y1` is measured against 0.45 (public services, year 0, "Dynamic scoring of policy measures in OBR forecasts", 9 November 2023), the figure the OBR says it currently uses, instead of 0.6 (July 2015). It was changed after our result, 1.018, was known. The row failed before and fails now, by more. The income tax row keeps 0.3 but now cites the same article. The tolerances and every other row stay the same.
@@ -31,7 +41,7 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 - **Hosted image.** mcp, starlette, sse-starlette and uvicorn are pinned to the versions the live image ran with from 14 to 24 December. A rebuild can no longer move them. The drift check and the deployment validation now queue behind each other.
 - **Hosted jobs.** The job limit goes from 30 to 60 minutes: a cold HANK incidence run took about 26.
 - **Slow tests.** Ten FRB/US tests were skipping in every CI job, the nightly one included, because the check looked for an old kind of install. They now run, and where the models are required a missing one fails instead of skipping. `integration-slow.yml` runs the whole integration suite with the slow tests at the pinned commits, weekly and on demand. Pull requests do not run it unless they change that file.
-- **BoE working paper.** The PDF is not rebuilt. Its page now lists the superseded figures and the current ones.
+- **BoE working paper.** The PDF was not rebuilt in this change; its page listed the superseded figures. It has since been rebuilt (see the numbers audit above).
 
 ### Re-pin all five models to their 24 Dec commits, and fill the evaluation page
 

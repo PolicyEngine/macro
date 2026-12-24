@@ -1,7 +1,7 @@
 \section{Implementation}
 \label{sec:implementation}
 
-The package (\texttt{frbus}) is roughly 700 lines of Python over \texttt{numpy}, \texttt{scipy}, \texttt{sympy} and \texttt{pandas}, organised as a pipeline from the Fed's published artefacts to a compiled per-period solver. The public API mirrors the essentials of the Fed's \texttt{pyfrbus}: \texttt{Frbus(path)}, \texttt{.init\_trac(start, end, data)}, \texttt{.solve(start, end, data)} and \texttt{.exogenize([...])}, so that the Fed's demo programs translate line-for-line.
+The package (\texttt{frbus}) was roughly 700 lines of Python at its first release in July 2026, and is roughly 1{,}000 at the version this paper describes (commit \texttt{2508a2d}, 12~August~2026; Section~\ref{sec:limitations}), over \texttt{numpy}, \texttt{scipy}, \texttt{sympy} and \texttt{pandas}, organised as a pipeline from the Fed's published artefacts to a compiled per-period solver. The public API mirrors the essentials of the Fed's \texttt{pyfrbus}: \texttt{Frbus(path)}, \texttt{.init\_trac(start, end, data)}, \texttt{.solve(start, end, data)} and \texttt{.exogenize([...])}, so that the Fed's demo programs translate line-for-line.
 
 \subsection{The XML model schema}
 \label{sec:xml}
@@ -71,7 +71,7 @@ Per solved quarter & $\approx$3.6\,ms \\
 
 The implementation follows \texttt{pyfrbus} semantics exactly but departs from it in engineering terms:
 \begin{itemize}
-  \item \textbf{Modern dependencies.} No pin of \texttt{sympy} 1.3, no \texttt{scikit-umfpack}/\texttt{symengine} requirement, no pre-2.0 \texttt{pandas}; the package installs on current Python (3.10+) with wheels only. Sparse solves use \texttt{scipy}'s bundled SuperLU rather than UMFPACK.
+  \item \textbf{Modern dependencies.} No pin of \texttt{sympy} 1.3, no \texttt{scikit-umfpack}/\texttt{symengine} requirement, no pre-2.0 \texttt{pandas}; the package installs on current Python (3.10+ at the version described here) with wheels only. Sparse solves use \texttt{scipy}'s bundled SuperLU rather than UMFPACK.
   \item \textbf{Single-block Newton.} \texttt{pyfrbus} decomposes each period's system into recursive and simultaneous blocks (Section~\ref{sec:blocks}) and solves them in sequence; this implementation solves the full simultaneous system in one Newton iteration loop. Both solve the same $F(x)=0$, and Section~\ref{sec:validation} confirms the solutions agree to solver tolerance.
-  \item \textbf{Scope.} MCE (rational-expectations) equation variants are not implemented --- \texttt{Frbus(path, mce=...)} raises \texttt{NotImplementedError} --- and the \texttt{mcontrol} trajectory-matching utility and stochastic simulations are likewise out of scope. The VAR model, add-factoring, exogenisation and shock simulation are complete.
+  \item \textbf{Scope.} MCE (rational-expectations) equation variants are not implemented --- \texttt{Frbus(path, mce=...)} raises \texttt{NotImplementedError} --- and the \texttt{mcontrol} trajectory-matching utility is likewise out of scope. A stochastic-simulation driver exists but is not used for any result here (Appendix~\ref{app:stochastic}). The VAR model, add-factoring, exogenisation and shock simulation are complete.
 \end{itemize}
