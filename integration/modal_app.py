@@ -40,6 +40,9 @@ COST PROFILE
   score (~10-40s warm) costs order $0.002-0.01; a default forecast
   (draws=500) similar; summary/list calls are sub-cent noise. Idle cost is
   exactly $0.
+- Models run in one separate process per container (model_process.py), so the
+  web process can always read requests. Same container, same rate: the 21-call
+  load test peaked at about 2GB for both processes together.
 - max_containers=3 -> hard spend cap against abuse/fan-out.
 - timeout=600 -> allows high-draw forecasts (e.g. draws=6000) and the
   first-ever population data download (~125MB + dataset build) to finish.
@@ -393,7 +396,7 @@ def serve():
     if "HUGGING_FACE_TOKEN" not in os.environ and os.environ.get("HF_TOKEN"):
         os.environ["HUGGING_FACE_TOKEN"] = os.environ["HF_TOKEN"]
 
-    from policyengine_macro import core, jobs
+    from policyengine_macro import jobs
     from policyengine_macro.mcp_server import mcp
 
     # Wire the job tools to Modal. Done here rather than at import time so the
@@ -411,12 +414,10 @@ def serve():
 
     jobs.set_backend(_spawn, _poll)
 
-    # Warm the cheap in-process cache (parses committed results/*.md only —
-    # NOT a model estimation, which would make cold starts take minutes).
-    try:
-        core.svar_summary()
-    except Exception:
-        pass
+    # Models run in their own process, so this one can always read requests.
+    from policyengine_macro.model_process import run_models_in_own_process
+
+    run_models_in_own_process(mcp)
 
     # Stateless streamable HTTP: no session pinning, safe across autoscaled
     # containers and reconnecting clients.
