@@ -72,15 +72,15 @@ re-pin, check that it still holds the plotted numbers.
 | `obr-reform` | `papers/pe-microsim/figures/basic_rate_costing.json`, `validation/figures/chart_data.json` | none |
 | `obr-computed-share` | `validation/figures/chart_data.json` | `obr-macroeconomic-model`: `docs/calibration_scorecard.md` |
 | `obr-freerun` | `papers/obr-macro/figures/fig_free_running_data.csv`, `papers/obr-macro/figures/fig_anchored_data.csv` | `obr-macroeconomic-model`: `docs/calibration_scorecard.md` |
-| `obr-outturn` | `papers/obr-macro/figures/fig_outturn_data.csv`, `data/vintages/ons/uk_gdp_cvm/2026-11-16.json` | none |
-| `svar-fevd` | `papers/boe-svar/figures/comparison_numbers.json` | `boe-var-model`: `results/summary.md` |
-| `svar-fan` | `papers/boe-svar/figures/figure_numbers.json` | none |
+| `obr-outturn` | `papers/obr-macro/figures/fig_outturn_data.csv`, `data/vintages/ons/uk_gdp_cvm/2026-11-16.json`, `validation/figures/chart_data.json` | none |
+| `svar-fevd` | `papers/boe-svar/figures/comparison_numbers.json`, `papers/boe-svar/figures/figure_numbers.json` | `boe-var-model`: `results/summary.md` |
+| `svar-fan` | `papers/boe-svar/figures/figure_numbers.json`, `papers/boe-svar/figures/make_figures.py` | none |
 | `svar-coverage` | `papers/boe-svar/figures/coverage_evaluation.json` | `boe-var-model`: `results/coverage_evaluation.json` |
 | `svar-skill-all` | `papers/boe-svar/figures/rolling_evaluation.json` | `boe-var-model`: `results/rolling_evaluation.json` |
 | `svar-winrate` | `papers/boe-svar/figures/rolling_evaluation.json` | `boe-var-model`: `results/rolling_evaluation.json` |
 | `frbus-residuals` | `validation/figures/chart_data.json` | `us-frb-model`: `VALIDATION.md` |
 | `hank-targets` | `papers/us-hank/figures/replication.json` | `us-hank-model`: `docs/VALIDATION.md` |
-| `define-emissions` | `validation/figures/data/define_emissions_divergence.csv` | none |
+| `define-emissions` | `validation/figures/data/define_emissions_divergence.csv`, `validation/figures/chart_data.json` | none |
 <!-- chart-sources:end -->
 
 Most charts read committed machine-readable data directly. The others plot

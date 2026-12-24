@@ -1379,18 +1379,26 @@ SOURCES = {
                     ("obr", "docs/calibration_scorecard.md"),
                     "The CSVs hold the quarterly paths. The scorecard holds the free-running average gap."),
     "obr-computed-share": ((TRANSCRIBED,), ("obr", "docs/calibration_scorecard.md"), ""),
-    "obr-outturn": ((OBR + "fig_outturn_data.csv", "{ons_vintage}"), None,
-                    "Emulator and EFO: the first file. ONS outturns: the pinned vintage file. The paper scored "
+    "obr-outturn": ((OBR + "fig_outturn_data.csv", "{ons_vintage}", TRANSCRIBED), None,
+                    "Emulator and EFO: the first file. ONS outturns: the pinned vintage file, which "
+                    "<code>chart_data.json</code> names. The paper scored "
                     "against the 14 May 2026 first estimate (0.1, 0.2, 0.2 and 0.6)."),
-    "svar-fevd": ((SVAR + "comparison_numbers.json",), ("svar", "results/summary.md"), ""),
-    "svar-fan": ((SVAR + "figure_numbers.json",), None, ""),
+    "svar-fevd": ((SVAR + "comparison_numbers.json", SVAR + "figure_numbers.json"), ("svar", "results/summary.md"),
+                  "The bars come from <code>comparison_numbers.json</code>. The chart&rsquo;s text description also "
+                  "quotes the smaller run in <code>figure_numbers.json</code>."),
+    "svar-fan": ((SVAR + "figure_numbers.json", SVAR + "make_figures.py"), None,
+                 "Medians and bands: <code>figure_numbers.json</code>. ONS outturns: the <code>outturn_gdp</code> and "
+                 "<code>outturn_cpi</code> lists in <code>make_figures.py</code>."),
     "svar-coverage": ((SVAR + "coverage_evaluation.json",), ("svar", "results/coverage_evaluation.json"), ""),
     "svar-skill-all": ((SVAR + "rolling_evaluation.json",), ("svar", "results/rolling_evaluation.json"),
                        "Shares of squared error by origin: <code>worst_origin_mse_share.drift</code>."),
     "svar-winrate": ((SVAR + "rolling_evaluation.json",), ("svar", "results/rolling_evaluation.json"), ""),
     "frbus-residuals": ((TRANSCRIBED,), ("frb-us", "VALIDATION.md"), ""),
     "hank-targets": (("papers/us-hank/figures/replication.json",), ("us-hank", "docs/VALIDATION.md"), ""),
-    "define-emissions": (("validation/figures/data/define_emissions_divergence.csv",), None, ""),
+    "define-emissions": (("validation/figures/data/define_emissions_divergence.csv", TRANSCRIBED), None,
+                         "The CSV holds the levels, rounded to whole MtCO<sub>2</sub>e. The percentages are the gated "
+                         "ratios in <code>chart_data.json</code>. Worked out from the rounded levels they are "
+                         "&minus;3.4%, &minus;10.2% and &minus;23.1%."),
 }
 README = HERE / "README.md"
 README_RE = re.compile(r"(<!-- chart-sources:begin -->\n).*?(<!-- chart-sources:end -->)", re.S)
