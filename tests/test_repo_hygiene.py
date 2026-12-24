@@ -207,6 +207,28 @@ def test_model_extra_pins_every_git_dependency_to_a_commit_sha(repo_root):
 
 # --------------------------------------------------------------- 4. readme
 
+def test_workflows_name_no_model_repository(repo_root):
+    """CI must install the models we deploy. A workflow that names a model
+    repository installs its main branch, or holds a second copy of the pin
+    that can go stale: use the ``models`` extra or
+    integration/drift/pinned_requirements.py instead. Comments are ignored."""
+    pyproject = (repo_root / "integration" / "pyproject.toml").read_text()
+    repositories = set(re.findall(r"github\.com/(PolicyEngine/[\w.-]+)@", pyproject))
+    assert {"PolicyEngine/obr-macroeconomic-model", "PolicyEngine/boe-var-model"} <= repositories
+    workflows = sorted((repo_root / ".github" / "workflows").glob("*.y*ml"))
+    named = [
+        f"{path.name}:{number}: {line.strip()}"
+        for path in workflows
+        for number, line in enumerate(path.read_text().splitlines(), 1)
+        if not line.lstrip().startswith("#")
+        and any(name.lower() in line.lower() for name in repositories)
+    ]
+    assert not named, "\n".join(named)
+    for name in ("test-integration.yml", "publish-pypi.yml"):
+        text = (repo_root / ".github" / "workflows" / name).read_text()
+        assert "python drift/pinned_requirements.py obr-macro boe-svar > " in text, name
+
+
 def test_readme_links_to_repo_paths_that_exist(repo_root):
     """No README link points at a file or directory that is not here.
 

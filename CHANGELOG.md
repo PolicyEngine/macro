@@ -10,6 +10,10 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### CI tests the model commits we deploy
+
+- **`test-integration.yml` and `publish-pypi.yml`** installed the OBR emulator and the BoE SVAR from their main branches, not from our pins. They now read the commits from `integration/pyproject.toml` through `integration/drift/pinned_requirements.py`. A missing or malformed pin fails the job. A test fails if any workflow names a model repository.
+
 ### The hosted server says which model commits it runs
 
 - **`get_model_status`** reports `installed_commit` for the OBR emulator, BoE SVAR, FRB/US and US HANK: the commit, how it was found, or "unknown". It is read from files on the server and never from the pin. It is the commit that was checked out or downloaded at install, and does not detect files edited afterwards.
