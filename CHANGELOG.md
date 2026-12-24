@@ -10,6 +10,10 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### Evaluation page: which choices are ours
+
+- **`/evaluation`** now says that we set the benchmarks, tolerances and thresholds ourselves on 24 December 2026, with the models' values already known. Each rule that uses our own tolerance or threshold says so. `evaluation/README.md` lists the rows that lost a verdict when the benchmarks were first fixed, and the change to the random-walk rule. No rule, tolerance, role, benchmark or verdict changes.
+
 ### BoE SVAR: the prior's lag decay corrected
 
 - **Pin.** BoE SVAR `f7c43397` → `fda935e3` (boe-var-model #58). Our prior's standard deviation fell with the square of the lag. In Giannone, Lenza and Primiceri (2015) the variance does (ECB Working Paper 1494, p. 11), and the Bank's paper says it follows theirs. It was a coding mistake that shrank older quarters too hard. The tightness, 0.2, does not change. This replaces the note of 24 December that described the difference.
