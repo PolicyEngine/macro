@@ -568,9 +568,10 @@ def hank_shock_incidence(
     (w) and labor (N) IRFs, % deviations from steady state, computed from
     the GE sequence-space Jacobian — then the annual mean of the `year`
     quarters becomes a pre-tax earnings factor scaling the US population
-    microsim's employment-income inputs, policy identical on both sides.
-    Reports the automatic-stabilizer budget change (budgetary_impact_bn,
-    $bn/year), decile impacts and winner/loser counts.
+    microsim's employment-income inputs, and the model's labour tax change
+    is added to the tax on wages; all other policy is identical on both
+    sides. Reports the budget change (budgetary_impact_bn, $bn/year),
+    decile impacts and winner/loser counts.
 
     Args:
         kind / size / persistence / horizon / variant: As in hank_shock
@@ -589,12 +590,17 @@ def hank_shock_incidence(
     stylized model around the Auclert-Bardóczy-Rognlie-Straub 2021
     calibrated steady state, not a US forecast baseline); allocate job
     losses to individual households (uniform scaling — stated in
-    caveats); apply the model's financing. In HANK the labour tax rate
-    moves every period to balance the government budget (it rises after a
-    spending increase), and the overlay leaves that out: it scales pre-tax
-    earnings only. The model's tax change is reported as
-    application.labour_tax_rate_change_pp_not_applied and in the caveats,
-    and for a spending shock it can outweigh the pre-tax gain. US only.
+    caveats). US only.
+
+    Financing: in HANK a flat labour tax moves every period to balance the
+    government budget (it rises after a spending increase). Its annual-mean
+    change is applied here to all wages, next to the pre-tax earnings
+    factor, and reported as application.labour_tax_rate_change_pp. For a
+    spending shock it outweighs the pre-tax gain, so most workers lose.
+    budgetary_impact_split_bn separates that tax's revenue from the
+    automatic stabilizers; the cost of the spending itself is in neither.
+    The one_asset variant returns no tax path, so no tax is applied there
+    (the caveats say so).
 
     Returns the hank payload, the economic_assumptions factors, an
     `application` block, the microsim incidence block, and a common

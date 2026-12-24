@@ -70,8 +70,9 @@ jobs:
         run: pytest tests -q
 
   # The household tools read their number inputs by the variable types of the
-  # UK and US models, so these tests need both models. The job above skips
-  # them; here a missing model is a failure.
+  # UK and US models, and the shock-incidence joins depend on what the real US
+  # engine does with an overlay, so these tests need the models. The job above
+  # skips them; here a missing model is a failure.
   household-inputs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -87,7 +88,7 @@ jobs:
       # The [models] extra names the versions the hosted server installs.
       - name: Install with full models
         run: uv pip install --system -e ".[models]" pytest
-      - name: Household number inputs
-        run: pytest tests/test_number_inputs.py tests/test_household_number_inputs.py -q
+      - name: Household number inputs and shock incidence
+        run: pytest tests/test_number_inputs.py tests/test_household_number_inputs.py tests/test_incidence.py -v
         env:
           POLICYENGINE_MACRO_REQUIRE_PE: "1"
