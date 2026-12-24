@@ -40,11 +40,11 @@ def start_job(
     hank_shock_incidence, svar_inflation_incidence, define_scenario_incidence)
     each end in a population microsimulation, so run them as jobs under
     their own names. obr_shock (several minutes), frbus_shock and
-    hank_shock are close enough to the ceiling to fail on a cold server. A
-    forecast_uk with thousands of draws runs as tool="svar_forecast".
+    hank_shock are close enough to the ceiling to fail on a cold server. forecast_uk
+    also runs as a job, as tool="svar_forecast".
 
     Returns a job id straight away. Poll it with get_job_result. The job
-    itself has a 30-minute budget, so the 150-second ceiling stops applying.
+    itself has a 60-minute budget, so the 150-second ceiling stops applying.
 
     Running locally (stdio server or the pe-macro CLI) there is no such
     ceiling and no job backend: call the tool directly instead.
@@ -624,7 +624,7 @@ def hank_shock_incidence(
 def svar_inflation_incidence(
     year: int = 2027,
     horizons: Annotated[int, Field(ge=1, le=40)] = 12,
-    draws: Annotated[int, Field(ge=50, le=10_000)] = 2000,
+    draws: Annotated[int, Field(ge=50, le=10_000)] = core._SVAR_DEFAULT_DRAWS,
     reference: str = "obr",
     dataset: str | None = None,
 ) -> dict:
@@ -647,8 +647,8 @@ def svar_inflation_incidence(
             uprating (default 2027; must be within the SVAR horizon).
         horizons: SVAR forecast horizon in quarters (1-40; default 12 —
             must cover the year's four quarters).
-        draws: SVAR posterior draws (50-10,000; default 2000). The first
-            call estimates the SVAR — a couple of minutes cold, like
+        draws: SVAR posterior draws (50-10,000; default 10,000). The first
+            call estimates the SVAR, which takes seconds, like
             forecast_uk; results are cached in-process.
         reference: 'obr' (default) — the October 2026 EFO CPI path packaged
             with obr_macro — or 'target' — a flat 2.0%.
@@ -676,7 +676,7 @@ def svar_inflation_incidence(
 @mcp.tool()
 def forecast_uk(
     horizons: Annotated[int, Field(ge=1, le=40)] = 12,
-    draws: Annotated[int, Field(ge=50, le=10_000)] = 2000,
+    draws: Annotated[int, Field(ge=50, le=10_000)] = core._SVAR_DEFAULT_DRAWS,
 ) -> dict:
     """Forecast UK YoY GDP growth and CPI inflation with the UK SVAR model.
 
@@ -689,11 +689,10 @@ def forecast_uk(
 
     Args:
         horizons: Forecast horizon in quarters (1-40; default 12 = 3 years).
-        draws: Posterior draws (default 2000: ~147 accepted draws, ESS ~54,
-            a couple of minutes on first call, with a weak-inference warning;
-            4000 gives ~300 accepted, ESS ~117, above 100; 6000
-            gives ~430 accepted, ESS ~167, as used for archived rounds; 500
-            is faster but yields ~31 accepted, ESS ~12).
+        draws: Posterior draws (default 10,000: ~702 accepted draws, ESS ~270,
+            seconds of estimation on first call). Fewer draws give noisier
+            medians and bands: 6000 gives ESS ~167 and 2000 ~54. Below an ESS
+            of 100 the response warns and says to use the default.
             Must be between 50 and 10,000. Results are cached in-process, so
             repeated calls with the same
             (horizons, draws) are instant.
@@ -703,7 +702,7 @@ def forecast_uk(
 
 @mcp.tool()
 def latest_shocks(
-    draws: Annotated[int, Field(ge=50, le=10_000)] = 2000,
+    draws: Annotated[int, Field(ge=50, le=10_000)] = core._SVAR_DEFAULT_DRAWS,
 ) -> dict:
     """Structural-shock reading for the latest data quarter from the UK SVAR.
 
@@ -715,9 +714,8 @@ def latest_shocks(
     than 100 accepted draws or importance-weight ESS below 100).
 
     Args:
-        draws: Posterior draws (50-10,000; default 2000, ~2 minutes on first
-            call; can be raised for precision). Cached in-process, so repeat
-            calls are instant.
+        draws: Posterior draws (50-10,000; default 10,000, seconds on first
+            call). Cached in-process, so repeat calls are instant.
     """
     return core.svar_latest_shocks(draws=draws)
 

@@ -4,6 +4,8 @@ import ast
 from pathlib import Path
 import re
 
+import pytest
+
 
 INTEGRATION = Path(__file__).resolve().parents[1]
 PIN_NAMES = (
@@ -55,3 +57,26 @@ def test_modal_image_pins_the_numerical_libraries():
     text = (INTEGRATION / "modal_app.py").read_text()
     for package in ("numpy", "scipy", "pandas"):
         assert re.search(rf'"{package}==\d+\.\d+\.\d+"', text), package
+
+
+def test_modal_image_pins_the_web_server_packages():
+    """Unpinned, an image rebuild could change what serves the hosted tools."""
+    text = (INTEGRATION / "modal_app.py").read_text()
+    for package in ("mcp[cli]", "starlette", "sse-starlette", "uvicorn"):
+        assert re.search(rf'"{re.escape(package)}==\d+\.\d+\.\d+"', text), package
+
+
+
+@pytest.mark.parametrize("reason,fails", [
+    ("Skipped: could not import 'us_hank': No module named 'us_hank'", True),
+    ("Skipped: frbus with its packaged data is required", True),
+    ("Skipped: policyengine_us is not installed", True),
+    ("Skipped: define_uk not installed", False),
+    ("Skipped: oguk not installed (local-only tool; excluded from Modal image)", False),
+    ("Skipped: needs HUGGING_FACE_TOKEN for the UK population microdata", False),
+    ("Skipped: set POLICYENGINE_MACRO_REMOTE_TESTS=1 to hit the live Modal deployment", False),
+])
+def test_a_missing_model_fails_where_models_are_required(reason, fails):
+    from conftest import missing_model_skip
+
+    assert missing_model_skip(reason) is fails

@@ -88,7 +88,7 @@ def test_monetary_caveat_is_on_the_page_not_folded():
 def test_failures_and_flags_are_plain():
     # Every row's solver flag is printed as stored, so a non-converged solve
     # can never be hidden. (This asserted the literal "converged: false" while
-    # the OBR rows were run at e4d7faa; from 0e44ec8 on, and at the current pin 8c1c149, every quarter converges.)
+    # the OBR rows were run at e4d7faa; from 0e44ec8 on, and at the current pin d3d5f96, every quarter converges.)
     import html as _html
     solvers = [c["solver"] for q in DATA["questions"] for c in q["cells"] if c.get("solver")]
     assert solvers
@@ -153,7 +153,7 @@ def test_every_fact_moves_to_details_not_out():
                 if cell.get(key):
                     assert cell[key]["units"] in section
     # 731 accepted of 10,000 (ESS 302.4 with the corrected weights): boe_var
-    # results/irf_reference.json and results/summary.md at 93d4a93.
+    # results/irf_reference.json and results/summary.md at 0398056.
     assert "186 accepted draws" not in text and "731 accepted" in text
 
 

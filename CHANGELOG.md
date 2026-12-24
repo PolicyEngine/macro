@@ -14,6 +14,17 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 - The MCP server ran each tool on its event loop, so one model run stopped it from reading any other request. Tools now run in worker threads (`threaded_mcp.py`). Models still run one at a time. Tools that run no model, such as `get_job_result` and the summaries, no longer wait for one.
 - Tool names, schemas, descriptions and results are unchanged. The CLI and direct Python calls stay synchronous.
+### Hosted SVAR runs 10,000 draws, DEFINE multiplier range withdrawn, and why the OBR checks fail
+
+- **SVAR.** BoE SVAR `93d4a93f` → `03980564`: the same draws and weights, about 30 times faster. The default for `forecast_uk`, `latest_shocks` and `svar_inflation_incidence` goes from 2,000 to 10,000 posterior draws (702 accepted, ESS 270.5, against 147 and 54.1). Every path is now drawn for the longest horizon and then cut, so a quarter's figure no longer changes with the number of quarters requested. Together the two changes move the hosted medians by up to 0.15pp for GDP and 0.17pp for CPI; `/svar` shows before and after. The default is set once, in `core._SVAR_DEFAULT_DRAWS`. A cold hosted call has not been timed yet.
+- **Drift canary.** The SVAR canary now runs the 10,000-draw default against its own committed run (GDP 1.596, CPI 2.914 for 2026Q3), not against the archived 12 Nov round, which predates two model changes. Its tolerance goes from 0.1 to 0.02.
+- **DEFINE-UK.** Read at `93698e48`. The low ends 2.08 and 1.73 of the multiplier ranges are withdrawn, as in the model repository: they held the effect of an unrelated parameter difference at its 2026 level, but it grows. 2.25 (nominal) stays, with the caveat that about 0.17 of it comes from that difference in 2027–2031 alone. The clean-room model's baseline is up to 0.195% from the original run on nominal GDP, 0.068% on real GDP and 0.48% on emissions, with world demand growth fitted to that run; with the manual's printed rate the gaps are 3.396%, 1.315% and 1.19%. Its row now shows no verdict instead of a fail, because the check is internal; milestone 2 is open and not claimed.
+- **OBR.** `8c1c149a` → `d3d5f96a`: the diagnosis of the failed checks and a clearer government-investment warning. No result changes. `/obr/validation#why-checks-fail` says which missing channel explains each of the five failed checks, and `/evaluation` links to it. No default changes.
+- **Forecast rounds.** New rounds will use 10,000 draws, the hosted default, not 6,000. Archived rounds are unchanged.
+- **Hosted image.** mcp, starlette, sse-starlette and uvicorn are pinned to the versions the live image ran with from 14 to 24 December. A rebuild can no longer move them. The drift check and the deployment validation now queue behind each other.
+- **Hosted jobs.** The job limit goes from 30 to 60 minutes: a cold HANK incidence run took about 26.
+- **Slow tests.** Ten FRB/US tests were skipping in every CI job, the nightly one included, because the check looked for an old kind of install. They now run, and where the models are required a missing one fails instead of skipping. `integration-slow.yml` runs the whole integration suite with the slow tests at the pinned commits, weekly and on demand. Pull requests do not run it unless they change that file.
+- **BoE working paper.** The PDF is not rebuilt. Its page now lists the superseded figures and the current ones.
 
 ### Re-pin all five models to their 24 Dec commits, and fill the evaluation page
 

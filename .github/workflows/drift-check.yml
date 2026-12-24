@@ -34,6 +34,13 @@ jobs:
   drift:
     name: Quoted numbers vs the hosted models
     runs-on: ubuntu-latest
+    # Shared by the drift check and the deployment validation, so that they never
+    # call the hosted server at the same time. queue: max keeps every waiting
+    # run; the default would cancel one that is still waiting.
+    concurrency:
+      group: hosted-server-checks
+      cancel-in-progress: false
+      queue: max
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
