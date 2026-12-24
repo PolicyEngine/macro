@@ -10,6 +10,10 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### The OBR spending benchmark is the November 2023 figure
+
+- **Evaluation rules.** `gov_consumption_multiplier_y1` is measured against 0.45 (public services, year 0, "Dynamic scoring of policy measures in OBR forecasts", 9 November 2023), the figure the OBR says it currently uses, instead of 0.6 (July 2015). It was changed after our result, 1.018, was known. The row failed before and fails now, by more. The 10% tolerance and every other row stay the same.
+
 ### Re-pin all five models to their 24 Dec commits, and fill the evaluation page
 
 - **Pins.** OBR `05f34fb2` → `8c1c149a`, BoE SVAR `bd77c881` → `93d4a93f`, FRB/US `9d9cb08f` → `fbc39f75`, US HANK `30db9a41` → `ad50d136`, in `integration/pyproject.toml` and `integration/modal_app.py`. DEFINE-UK, which has no package pin, is read at `0ae2cf06`. `evaluation/sources/` holds each model's evaluation file at that commit.
