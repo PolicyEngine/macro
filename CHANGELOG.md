@@ -10,6 +10,11 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### Evaluation page
+
+- New page at `/evaluation`, in the header between Models and Use. `evaluation/build.py` works out each verdict from `evaluation/registry.json` and the copied files in `evaluation/sources/`, and stops if a file is missing or breaks the contract. `/models` and each validation tab link to it.
+- On a phone the header tabs are words only, so all five fit at 375px.
+
 ### Evaluation rules
 
 - `evaluation/registry.json` fixes the checks, roles and pass rules for the evaluation page, and `evaluation/README.md` the file each model repository commits. No page or number changes yet.

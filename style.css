@@ -9075,3 +9075,56 @@ header.nav > .rv-progress { position: absolute !important; left: 0; right: 0; to
 @media (max-width: 720px), (pointer: coarse) {
   main :is(.codeblock, .lp-term) > .cb-copy::before { position: static; inset: auto; }
 }
+
+/* 51. /evaluation: one index of every check (evaluation/build.py). The tables are the
+   compare page's .cmp-table; only the per-model strip and small text are new. Verdicts are
+   words in one neutral style: pass and fail are never told apart by colour (§1.4, §2.1). */
+.ev-model h3 svg { flex: none; color: var(--primary); }
+.ev-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: var(--s-4); margin: 0; padding: 0; list-style: none; }
+.ev-model { padding: var(--s-4); border: 1px solid var(--hairline); border-radius: 8px; background: var(--background); scroll-margin-top: var(--sticky-top); }
+.ev-model h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 var(--s-3); font-size: var(--fs-body); }
+.ev-tally { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 var(--s-3); }
+.ev-tally div { display: flex; flex-direction: column; }
+.ev-tally dt { font-size: var(--fs-label); color: var(--text-muted); }
+.ev-tally dd { margin: 0; font-size: var(--fs-h3); font-weight: 600; color: var(--text-strong); font-variant-numeric: tabular-nums; }
+.ev-fitted { margin: 0; font-size: var(--fs-small); line-height: 1.45; color: var(--text-body); }
+.ev-table td a .ev-sub { color: inherit; }
+.evaluation-page .callout + .ev-strip { margin-top: var(--s-4); }
+.ev-strip + .cmp-note { margin-top: var(--s-4); }
+.eval-link { margin-bottom: var(--s-3); }
+main .ev-table td, main .ev-table td a { font-size: var(--fs-small); line-height: 1.45; overflow-wrap: break-word; }
+main .ev-table .ev-sub, main .ev-table .ev-sub a { font-size: var(--fs-label); }
+main .ev-table .cmp-why { font-weight: 400; max-width: none; }
+.ev-table tbody th[scope="row"] { scroll-margin-top: var(--sticky-top); }
+.ev-table .ev-group th { padding-top: var(--s-4); font-size: var(--fs-body-sm); font-weight: 600; color: var(--text-strong); background: none; }
+.ev-sub { display: block; margin-top: 2px; font-size: var(--fs-label); line-height: 1.4; color: var(--text-muted); }
+.ev-quote { margin-top: 2px; font-size: var(--fs-label); color: var(--text-muted); }
+.ev-quote summary { cursor: pointer; color: var(--teal-700); }
+.ev-verdict { color: var(--text-strong); }
+.ev-verdict.ev-none { font-weight: 500; }
+.ev-short + .ev-short { margin-top: var(--s-4); padding-top: var(--s-4); border-top: 1px solid var(--hairline); }
+.ev-short h3 { margin: 0 0 4px; font-size: var(--fs-body); }
+.ev-short :is(p, li) { max-width: 80ch; font-size: var(--fs-body-sm); }
+.ev-short :is(p, ul) { margin: 0 0 6px; }
+@media (prefers-color-scheme: dark) { .ev-quote summary { color: var(--primary); } }
+/* Seven columns need the full card width, so the "On this page" links stay a row above the cards. */
+@media (min-width: 1100px) {
+  .evaluation-page .with-rail { display: block; }
+  .evaluation-page .page-rail { position: static; flex-flow: row wrap; gap: 6px; margin-top: var(--s-4); }
+  .evaluation-page .page-rail-title { display: none; }
+  .evaluation-page .page-rail a { padding: 5px 12px; border: 1px solid var(--hairline); border-radius: 999px; background: var(--surface-card); }
+  .evaluation-page .page-rail a[aria-current] { border-color: var(--primary); background: var(--surface-tint); }
+  main .ev-table td { min-width: 96px; }
+  main .ev-table td[data-label="Benchmark"] { min-width: 190px; }
+}
+@media (max-width: 720px) {
+  main section.band .table-scroll.tbl > table.ev-table > tbody > tr:nth-child(n) > :is(th, td) { background: none !important; }
+  main .ev-table tr.cmp-row > td[data-label="Evidence"] { grid-column: 1 / -1; border-bottom: 0; }
+  main .ev-table tr.ev-group { border: 0; margin-bottom: 0; background: none; }
+}
+/* Five header tabs on a phone: words only, so "Use" stays on screen. */
+@media (max-width: 480px) {
+  header.nav .nav-links { gap: 0; justify-content: space-between; }
+  header.nav .nav-links a svg { display: none; }
+  header.nav .nav-links a { padding: 0 6px !important; }
+}

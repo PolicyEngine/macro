@@ -191,6 +191,7 @@ python3 -m http.server 8000   # then open http://localhost:8000/
 |------|------|
 | `index.html` | the suite — idea, models, pipeline, outputs |
 | `models/` | model discovery — choose by question (`#choose`), compare all seven (`#compare`), validation evidence (`#validation`), source literature (`#evidence`), scoring (`#score`) |
+| `evaluation/` | every check on the macro models with its benchmark, rule and verdict; rules in `registry.json`, copied results in `sources/` |
 | `pe/` | model 01 — PolicyEngine tax-benefit microsimulation: household calculator, reforms, population analysis |
 | `obr/` | model 02 — the OBR macroeconometric emulator: quickstart, solver, levers, forecasting |
 | `svar/` | model 03 — the Bank of England structural VAR: the model, quickstart, outputs |
