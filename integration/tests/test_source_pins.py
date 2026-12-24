@@ -48,3 +48,10 @@ def test_modal_app_hard_codes_no_home_directory():
     that hosted tools return (frbus_summary and model_summary 'source')."""
     text = (INTEGRATION / "modal_app.py").read_text()
     assert not re.search(r"/(Users|home)/[A-Za-z0-9_.-]+", text)
+
+
+def test_modal_image_pins_the_numerical_libraries():
+    """Unpinned, an image rebuild could change numpy or scipy and move results."""
+    text = (INTEGRATION / "modal_app.py").read_text()
+    for package in ("numpy", "scipy", "pandas"):
+        assert re.search(rf'"{package}==\d+\.\d+\.\d+"', text), package

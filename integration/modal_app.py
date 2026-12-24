@@ -214,9 +214,11 @@ _FRB_PRUNE = " && ".join([
 image = (
     modal.Image.debian_slim(python_version="3.12")
     .pip_install(
-        "numpy",
-        "scipy",
-        "pandas",
+        # The versions the live image was built with on 14 Dec 2026. Unpinned,
+        # a rebuild of this layer could move a model's results.
+        "numpy==2.5.5",
+        "scipy==1.18.1",
+        "pandas==3.1.2",
         "matplotlib",
         "openpyxl",
         "requests",
