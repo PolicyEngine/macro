@@ -376,6 +376,11 @@ def run_tool_job(tool: str, arguments: dict) -> dict:
     secrets=[modal.Secret.from_name("macromod-hf")],
     volumes={CACHE_DIR: pe_data_volume},
 )
+# Tools run in worker threads, so the server keeps answering while a model runs
+# (policyengine_macro.threaded_mcp). Models still run one at a time in each
+# container, and a model call that waits for another one is still inside its own
+# HTTP request, under Modal's 150-second ceiling. Heavy calls should therefore
+# go through start_job, which has its own container and time limit.
 @modal.concurrent(max_inputs=20)
 @modal.asgi_app()
 def serve():
@@ -402,12 +407,15 @@ def serve():
 
     jobs.set_backend(_spawn, _poll)
 
-    # Warm the cheap in-process cache (parses committed results/*.md only —
-    # NOT a model estimation, which would make cold starts take minutes).
-    try:
-        core.svar_summary()
-    except Exception:
-        pass
+    # Load boe_var and frbus before the first request (a few seconds; NOT a
+    # model estimation, which would make cold starts take minutes). Their
+    # summaries can then answer while a model runs: threaded_mcp makes them
+    # wait for the model lock only until the package is loaded.
+    for warm in (core.svar_summary, core.frbus_summary):
+        try:
+            warm()
+        except Exception:
+            pass
 
     # Stateless streamable HTTP: no session pinning, safe across autoscaled
     # containers and reconnecting clients.

@@ -10,6 +10,11 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### Keep the server answering while a model runs
+
+- The MCP server ran each tool on its event loop, so one model run stopped it from reading any other request. Tools now run in worker threads (`threaded_mcp.py`). Models still run one at a time. Tools that run no model, such as `get_job_result` and the summaries, no longer wait for one.
+- Tool names, schemas, descriptions and results are unchanged. The CLI and direct Python calls stay synchronous.
+
 ### Re-pin all five models to their 24 Dec commits, and fill the evaluation page
 
 - **Pins.** OBR `05f34fb2` → `8c1c149a`, BoE SVAR `bd77c881` → `93d4a93f`, FRB/US `9d9cb08f` → `fbc39f75`, US HANK `30db9a41` → `ad50d136`, in `integration/pyproject.toml` and `integration/modal_app.py`. DEFINE-UK, which has no package pin, is read at `0ae2cf06`. `evaluation/sources/` holds each model's evaluation file at that commit.
