@@ -701,7 +701,9 @@ def body(data: dict, card: dict) -> str:
               if data["fixtures"] else "")
     rules = (f'<p class="callout callout-neutral" id="rules"><strong>The rules came after most of the results.</strong> '
              f'They were set on {set_on}, with most values already known, so they are not pre-registered. '
-             f'{link(REPO_BLOB + "/README.md", "Read the rules")}. There is no overall score.</p>\n'
+             f'{link(REPO_BLOB + "/README.md", "Read the rules")}. There is no overall score. '
+             'On 24 December 2026 the OBR spending benchmark changed from 0.6 (July 2015) to 0.45 (November 2023), '
+             'after we had seen our result. The row fails on both.</p>\n'
              '<p class="cmp-note" id="older-scale">The model pages grade more rows, on an older scale. '
              'Where the two differ, the row’s note here says why.</p>\n')
     calibration = site_nav.expander(

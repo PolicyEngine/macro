@@ -10,6 +10,17 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### The OBR spending benchmark is the November 2023 figure
+
+- **Evaluation rules.** `gov_consumption_multiplier_y1` is measured against 0.45 (public services, year 0, "Dynamic scoring of policy measures in OBR forecasts", 9 November 2023), the figure the OBR says it currently uses, instead of 0.6 (July 2015). It was changed after our result, 1.018, was known. The row failed before and fails now, by more. The income tax row keeps 0.3 but now cites the same article. The tolerances and every other row stay the same.
+- **OBR.** `d3d5f96a` → `c1841ef3`: the opt-in `published_conventions` run and the spending benchmark use the OBR's November 2023 table. No default result changes.
+- **Pages and tools.** `/obr` and its tabs, `/models/compare` and the note that `obr_shock` returns for government consumption quote 0.45 for public services in the first year, not 0.6. On `/obr/validation#why-checks-fail`, letting imports respond closes about a fifth (19%) of the gap, and 6% closes on the listing's own equations. `tests/test_obr_gap_shares.py` works both shares out from copies of the model's result files. The income tax figure stays 0.3, now cited to the same article. Ramey's 0.6 to 1 range stays.
+- **OBR working paper.** It gives the 2023 figures, and now explains why GDP falls slightly after a government investment shock: a side effect of holding total investment, not a multiplier. Figures from the paper's earlier run are marked as solver residue.
+
+### Keep the server answering while a model runs
+
+- The MCP server ran each tool on its event loop, so one model run stopped it from reading any other request. Tools now run in worker threads (`threaded_mcp.py`). Models still run one at a time. Tools that run no model, such as `get_job_result` and the summaries, no longer wait for one.
+- Tool names, schemas, descriptions and results are unchanged. The CLI and direct Python calls stay synchronous.
 ### Hosted SVAR runs 10,000 draws, DEFINE multiplier range withdrawn, and why the OBR checks fail
 
 - **SVAR.** BoE SVAR `93d4a93f` → `03980564`: the same draws and weights, about 30 times faster. The default for `forecast_uk`, `latest_shocks` and `svar_inflation_incidence` goes from 2,000 to 10,000 posterior draws (702 accepted, ESS 270.5, against 147 and 54.1). Every path is now drawn for the longest horizon and then cut, so a quarter's figure no longer changes with the number of quarters requested. Together the two changes move the hosted medians by up to 0.15pp for GDP and 0.17pp for CPI; `/svar` shows before and after. The default is set once, in `core._SVAR_DEFAULT_DRAWS`. A cold hosted call has not been timed yet.

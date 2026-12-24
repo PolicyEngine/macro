@@ -422,8 +422,8 @@ def test_obr_shock_carries_the_lever_caveat_in_the_payload():
     "~1 by construction" reading was documented on the website -- but the
     website is exactly what an MCP caller never sees, which is the reason
     the other two levers carry caveats at all. Measured at obr 0e44ec8
-    and unchanged at d3d5f96 (October 2026 EFO): +1250/qtr gives GDP +1.266bn rising to +1.300bn, a multiplier of 1.01
-    rising to 1.04, against the OBR's published 0.6 (1.0000 and flat under
+    and unchanged at c1841ef (October 2026 EFO): +1250/qtr gives GDP +1.266bn rising to +1.300bn, a multiplier of 1.01
+    rising to 1.04, against the OBR's published 0.45 (1.0000 and flat under
     the old published closure). That is the largest published-vs-modelled gap of any
     lever here, so it is the last one that should have shipped silent.
     """
@@ -438,7 +438,7 @@ def test_obr_shock_carries_the_lever_caveat_in_the_payload():
     assert "off by default" in levers["VREC"]["caveat"]
     assert levers["CGG"]["caveat"], "the identity lever declares no caveat"
     assert "1.01" in levers["CGG"]["caveat"], "CGG caveat omits the measured multiplier"
-    assert "0.6" in levers["CGG"]["caveat"], "CGG caveat omits the OBR published figure"
+    assert "0.45" in levers["CGG"]["caveat"], "CGG caveat omits the OBR published figure"
 
 
 def test_obr_bank_rate_and_household_levers_are_listed_with_caveats():
