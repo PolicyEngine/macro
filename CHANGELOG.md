@@ -12,6 +12,7 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ### Evaluation rules
 
+- The three FRB/US rows for a 100bp tightening no longer get a verdict: the Board's run starts in 2020Q1 and ours from today's baseline. The reason is now in the registry, and `evaluation/README.md` lists rule changes.
 - `evaluation/registry.json` fixes the checks, roles and pass rules for the evaluation page, and `evaluation/README.md` the file each model repository commits. No page or number changes yet.
 
 ### Check input types in household calculations
