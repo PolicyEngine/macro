@@ -153,7 +153,7 @@ def test_every_fact_moves_to_details_not_out():
                 if cell.get(key):
                     assert cell[key]["units"] in section
     # 652 accepted of 10,000 (ESS 267.8, world CPI on full quarters): boe_var
-    # results/irf_reference.json and results/summary.md at 1aef2dc.
+    # results/irf_reference.json and results/summary.md at f7c4339.
     assert "186 accepted draws" not in text and "652 accepted" in text
 
 

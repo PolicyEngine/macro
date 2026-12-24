@@ -398,7 +398,7 @@ def chart_svar_fevd():
                   {"name": "paper", "value": paper["cpi"], "series": 2}]},
     ]
     # The production run's draws (10,000 drawn, 652 accepted, ESS 267.8) are in
-    # boe-var-model results/summary.md at 1aef2dc, not in this artifact, so the
+    # boe-var-model results/summary.md at f7c4339, not in this artifact, so the
     # chart does not restate them. The 68% bands are the pull-request
     # check's, and are labelled as such rather than attached to the
     # production bars as if they had been measured on them.
