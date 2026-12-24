@@ -8,11 +8,12 @@
 README.md). ``sources/<model_id>.json`` are byte copies of each model
 repository's evaluation file, made by ``pull_sources.py``, which records the
 commit and sha256 of each in ``sources/MANIFEST.json``. This script works out
-every verdict; the model repositories supply values and benchmarks only.
+every verdict; the model repositories supply values, intervals, evidence and
+notes. Benchmarks are the registry's.
 
 It stops, and writes nothing, when a source is missing, does not match its
 checksum, holds an id the registry does not know, leaves one out, or gives a
-check a different role. The page is an index: model pages, /models/compare and
+check a different role or benchmark number. The page is an index: model pages, /models/compare and
 /forecasts keep their own evidence, and rows link to it. Stdlib only.
 """
 
@@ -49,7 +50,7 @@ DESCRIPTION = (
 ROLES = ("held_out", "calibration_target", "by_construction", "regression_pin",
          "internal_check", "figure_read")
 SECTIONS = ("replication", "shock_response", "forecast", "uncertainty", "calibration")
-RULES = ("range", "point", "printed_precision", "skill", "coverage", "at_most")
+RULES = ("range", "point", "printed_precision", "coverage", "at_least")
 
 # What each model is fitted to, in one line. Facts, not results: no number
 # belongs here (numbers come from the source files).
@@ -103,110 +104,54 @@ def is_num(x) -> bool:
     return isinstance(x, Decimal)
 
 
-def printed_decimals(benchmark: dict) -> int:
-    """Decimal places the source prints. JSON written by a program drops
-    trailing zeros (0.980 becomes 0.98), which would loosen the rule, so the
-    quote is read too and the longer form of the same number counts."""
-    value = benchmark["value"]
-    places = [max(0, -value.as_tuple().exponent)]
-    for token in re.findall(r"[-−]?\d*\.?\d+", benchmark.get("quote") or ""):
-        number = Decimal(token.replace("−", "-"))
-        if abs(number) == abs(value):
-            places.append(max(0, -number.as_tuple().exponent))
-    return max(places)
-
-
 # --- verdicts --------------------------------------------------------------
 
 def verdict(spec: dict, check: dict) -> Verdict:
     """The registry's rule applied to one held-out row."""
     if spec["role"] != "held_out":
         return Verdict("none", ROLE_WORDS[spec["role"]])
-    rule = spec["rule"]
-    kind = rule["type"]
-    value = check.get("value")
-    bench = check.get("benchmark") or {}
+    rule, bench = spec["rule"], spec["benchmark"]
+    kind, value, target = rule["type"], check.get("value"), bench.get("value")
+    if spec.get("no_verdict_reason"):
+        return Verdict("none", spec["no_verdict_reason"].rstrip("."))
     if value is None:
         return Verdict("none", "not computed")
-    if bench.get("approx"):
-        return Verdict("none", "benchmark not confirmed at its source")
-    if kind == "skill":
-        ratio, q = skill_numbers(check)
-        if ratio is None or q is None:
-            return Verdict("none", "the file does not give both an error ratio and a q value")
-        limits = Decimal(str(rule["rmse_ratio_below"])), Decimal(str(rule["q_below"]))
-        return Verdict("pass" if ratio < limits[0] and q < limits[1] else "fail")
-    if bench.get("kind", "none") == "none":
-        return Verdict("none", "no benchmark")
+    if (check.get("benchmark") or {}).get("approx"):
+        return Verdict("none", "the model repository marks the benchmark as approximate")
     if kind == "range":
-        ends = bench.get("low"), bench.get("high")
-        if None in ends:
-            return Verdict("none", "the benchmark range has only one end")
-        return Verdict("pass" if min(ends) <= value <= max(ends) else "fail")
-    target = limit(bench) if kind == "at_most" else bench.get("value")
-    if target is None:
-        return Verdict("none", "no benchmark value")
-    if kind == "point":
-        allowed = Decimal(str(rule["tolerance"]))
-        if rule["kind"] == "relative":
-            if target == 0:
-                return Verdict("none", "a relative gap from zero is undefined")
-            allowed *= abs(target)
-        return Verdict("pass" if abs(value - target) <= allowed else "fail")
-    if kind == "printed_precision":
-        step = Decimal(1).scaleb(-printed_decimals(bench))
-        return Verdict("pass" if value.quantize(step, ROUND_HALF_UP) == target else "fail")
-    if kind == "coverage":
+        ok = bench["low"] <= value <= bench["high"]
+    elif kind == "point":
+        allowed = rule["tolerance"] * (abs(target) if rule["kind"] == "relative" else 1)
+        ok = abs(value - target) <= allowed and value * target >= 0
+    elif kind == "printed_precision":
+        printed = Decimal(bench["printed"])
+        ok = value.quantize(Decimal(1).scaleb(printed.as_tuple().exponent), ROUND_HALF_UP) == printed
+    elif kind == "coverage":
         band = check.get("interval")
         if not band:
             return Verdict("none", "no bootstrap interval")
-        return Verdict("pass" if band[0] <= target <= band[1] else "fail")
-    if kind == "at_most":
-        return Verdict("pass" if value <= target else "fail")
-    raise EvaluationError(f"{spec['id']}: unknown rule {kind}")
-
-
-def limit(bench: dict):
-    """The ceiling for an at_most rule: a single value, or the top of a range."""
-    return bench["value"] if bench.get("value") is not None else bench.get("high")
-
-
-def skill_numbers(check: dict):
-    """(error ratio, q value). ``value`` is taken as the ratio only when its
-    unit says so: a count such as "0 of 64" would otherwise pass as 0 < 1."""
-    ratio = check.get("rmse_ratio")
-    if ratio is None and "ratio" in (check.get("unit") or "").lower():
-        ratio = check.get("value")
-    return ratio, check.get("q_value")
+        ok = band[0] <= target <= band[1]
+    elif kind == "at_least":
+        ok = value >= target
+    else:
+        raise EvaluationError(f"{spec['id']}: unknown rule {kind}")
+    return Verdict("pass" if ok else "fail")
 
 
 # --- contract --------------------------------------------------------------
 
 def _benchmark_problems(spec: dict, check: dict) -> list[str]:
-    bench = check.get("benchmark")
-    if bench is None:
-        return []
     out = []
-    kind = bench.get("kind", "none")
-    if kind not in ("point", "range", "nominal", "none"):
-        out.append(f"unknown benchmark kind {kind!r}")
-    for key in ("value", "low", "high"):
-        if bench.get(key) is not None and not is_num(bench[key]):
-            out.append(f"benchmark.{key} is not a number")
-    if len((bench.get("quote") or "").split()) > 15:
+    given, fixed = check.get("benchmark") or {}, spec.get("benchmark")
+    if fixed:
+        # A model file cannot move its own goalposts: the numbers must be the registry's.
+        for key in ("value", "low", "high"):
+            if given.get(key) != fixed.get(key):
+                out.append(f"benchmark.{key} is {given.get(key)}, the registry says {fixed.get(key)}")
+    if len((given.get("quote") or "").split()) > 15:
         out.append("quote is over 15 words")
-    if bench.get("url") and not str(bench["url"]).startswith("https://"):
+    if given.get("url") and not str(given["url"]).startswith("https://"):
         out.append("benchmark url is not https")
-    rule = (spec["rule"] or {}).get("type")
-    expected = {"range": "range", "point": "point", "printed_precision": "point"}.get(rule)
-    if expected and kind != "none":
-        if kind != expected:
-            out.append(f"a {rule} rule needs a {expected} benchmark, not {kind}")
-        # A benchmark counts only when somebody opened the source and found it.
-        if not bench.get("approx"):
-            missing = [k for k in ("source", "locator", "url", "quote", "opened") if not bench.get(k)]
-            if missing:
-                out.append(f"benchmark lacks {', '.join(missing)}; set approx: true if it was not found")
     return out
 
 
@@ -241,6 +186,8 @@ def problems(specs: list[dict], source: dict, model_id: str) -> list[str]:
         if band is not None and not (isinstance(band, list) and len(band) == 2
                                      and all(is_num(x) for x in band) and band[0] <= band[1]):
             out.append(f"{cid}: interval is not [low, high]")
+        if band is None and value is not None and (spec["rule"] or {}).get("type") == "coverage":
+            out.append(f"{cid}: a coverage check needs its bootstrap interval")
         if value is not None and not (check.get("evidence") or {}).get("path"):
             out.append(f"{cid}: no evidence path")
         out += [f"{cid}: {p}" for p in _benchmark_problems(spec, check)]
@@ -262,11 +209,33 @@ def check_registry(registry: dict) -> None:
             raise EvaluationError(f"registry: {key} has an unknown role or section")
         if (spec["role"] == "held_out") != (rule in RULES):
             raise EvaluationError(f"registry: {key} needs a known rule if, and only if, it is held out")
+        if rule:
+            _check_rule(key, spec["rule"], spec.get("benchmark") or {})
+
+
+def _check_rule(key, rule: dict, bench: dict) -> None:
+    """A held-out row must carry everything its rule reads."""
+    kind = rule["type"]
+    if not bench.get("source"):
+        raise EvaluationError(f"registry: {key} has no benchmark source")
+    if kind == "range":
+        ok = is_num(bench.get("low")) and is_num(bench.get("high")) and bench["low"] <= bench["high"]
+    else:
+        ok = is_num(bench.get("value"))
+    if kind == "point":
+        ok = ok and is_num(rule.get("tolerance")) and rule.get("kind") in ("relative", "absolute")
+        ok = ok and not (rule["kind"] == "relative" and bench["value"] == 0)
+    if kind == "printed_precision":
+        ok = ok and isinstance(bench.get("printed"), str) and Decimal(bench["printed"]) == bench["value"]
+    if kind == "at_least":
+        ok = ok and bool(rule.get("description"))
+    if not ok:
+        raise EvaluationError(f"registry: {key} lacks what a {kind} rule needs")
 
 
 def load(sources: Path = SOURCES, registry_path: Path = REGISTRY, fixtures: bool = False) -> dict:
     """Registry, sources and verdicts, checked. Raises EvaluationError."""
-    registry = json.loads(registry_path.read_text())
+    registry = loads(registry_path.read_text())
     check_registry(registry)
     manifest_path = sources / "MANIFEST.json"
     manifest = json.loads(manifest_path.read_text())["sources"] if manifest_path.exists() else {}
@@ -361,14 +330,30 @@ def value_words(value, unit: str) -> str:
     return str(value)
 
 
-def benchmark_words(check: dict) -> str:
-    bench = check.get("benchmark") or {}
-    unit = check.get("unit") or ""
+def exact(x: Decimal) -> str:
+    """A benchmark as the registry writes it."""
+    return format(x, "f").replace("-", "−")
+
+
+def benchmark_of(spec: dict, check: dict) -> dict:
+    """The registry's benchmark for a held-out row, with the model file's link
+    and quote; for other rows, whatever the model file compares with."""
+    given = check.get("benchmark") or {}
+    fixed = spec.get("benchmark")
+    if not fixed:
+        return given
+    return {**{k: given.get(k) for k in ("url", "quote", "opened", "approx")}, **fixed}
+
+
+def benchmark_words(spec: dict, check: dict) -> str:
+    bench = benchmark_of(spec, check)
+    unit = short_unit(check.get("unit") or "")
     if bench.get("low") is not None and bench.get("high") is not None:
-        low, high = sorted((bench["low"], bench["high"]))
-        return f"{num(low)} to {with_unit(high, unit)}"
+        return f"{exact(bench['low'])} to {exact(bench['high'])}{unit}"
+    if bench.get("printed"):
+        return bench["printed"] + unit
     if bench.get("value") is not None:
-        return with_unit(bench["value"], unit)
+        return exact(bench["value"]) + unit
     return ""
 
 
@@ -379,16 +364,14 @@ def signed(x: Decimal, unit: str = "") -> str:
 def gap_words(spec: dict, check: dict) -> str:
     """Distance from the benchmark, or "" where a gap has no meaning."""
     value, unit = check.get("value"), check.get("unit") or ""
-    bench = check.get("benchmark") or {}
+    bench = benchmark_of(spec, check)
     kind = (spec["rule"] or {}).get("type")
-    if not is_num(value) or kind == "skill":
+    if not is_num(value):
         return ""
     low, high, target = bench.get("low"), bench.get("high"), bench.get("value")
-    if kind == "at_most":
-        top = limit(bench)
-        if top is None:
-            return ""
-        return "Within the limit" if value <= top else f"{with_unit(value - top, unit)} over"
+    relative = target and (spec["rule"] or {}).get("kind") == "relative"
+    if short_unit(unit) == "%":  # the gap between two percentages is in percentage points
+        unit = "pp"
     if low is not None and high is not None:
         low, high = sorted((low, high))
         if low <= value <= high:
@@ -396,8 +379,10 @@ def gap_words(spec: dict, check: dict) -> str:
         return f"{with_unit(low - value, unit)} below" if value < low else f"{with_unit(value - high, unit)} above"
     if target is None:
         return ""
+    if kind == "at_least":
+        return f"{num(target - value)} short" if value < target else "Reached"
     text = signed(value - target, unit)
-    if target != 0 and (spec["rule"] or {}).get("kind") == "relative":
+    if relative:
         text += f" ({signed((100 * (value - target) / abs(target)).quantize(Decimal("0.1"), ROUND_HALF_UP), '%')})"
     return text
 
@@ -410,16 +395,14 @@ def rule_words(spec: dict) -> str:
     if kind == "range":
         return "Inside the published range"
     if kind == "point":
-        size = Decimal(str(rule["tolerance"]))
-        return (f"Within {num((100 * size).normalize())}% of the benchmark" if rule["kind"] == "relative"
-                else f"Within {num(size)} of the benchmark")
+        size = rule["tolerance"]
+        return (f"Within {num((100 * size).normalize())}% of the benchmark, same sign" if rule["kind"] == "relative"
+                else f"Within {num(size)} of the benchmark, same sign")
     if kind == "printed_precision":
         return "Rounds to the printed number"
-    if kind == "skill":
-        return f"Error ratio below {num(Decimal(str(rule['rmse_ratio_below'])))} and q below {num(Decimal(str(rule['q_below'])))}"
     if kind == "coverage":
         return "Nominal level inside the bootstrap 95% interval"
-    return "At most the limit in the model’s own test"
+    return f"At least {exact(spec['benchmark']['value'])}. The {rule['description']}"
 
 
 VERDICT_WORDS = {"pass": "Pass", "fail": "Fail", "none": "No verdict"}
@@ -430,28 +413,24 @@ def shortfall(row: dict) -> str:
     spec, check = row["spec"], row["check"]
     label, kind = spec["label"], spec["rule"]["type"]
     value = value_words(check["value"], check.get("unit") or "")
-    if long_unit(check.get("unit")) and kind not in ("skill", "coverage"):
+    if long_unit(check.get("unit")) and kind != "coverage":
         unit = long_unit(check["unit"])
         # "0.06% of GDP" and "0.2 pp, annual rate", but "1.03 (GDP per pound spent)".
         value = num(check["value"]) + (unit if unit.startswith("%") else f" {unit}" if short_unit(unit) else f" ({unit})")
-    bench = benchmark_words(check)
-    source = (check.get("benchmark") or {}).get("source")
+    bench = benchmark_words(spec, check)
+    source = spec["benchmark"]["source"]
     where = f" ({source})" if source else ""
     if kind == "range":
         return f"{label}: the model gives {value}, outside the published range of {bench}{where}."
     if kind == "point":
-        return f"{label}: the model gives {value} against a published {bench}{where}. The rule is: {rule_words(spec).lower()}."
+        return f"{label}: the model gives {value} against a published {bench}{where}. The rule is: {rule_words(spec)[0].lower() + rule_words(spec)[1:]}."
     if kind == "printed_precision":
         return f"{label}: the model gives {value}, which does not round to the printed {bench}{where}."
     if kind == "coverage":
         low, high = check["interval"]
         return (f"{label}: the share is {value} against a nominal {bench}. "
                 f"The 95% interval, {num(low)} to {num(high)}, does not include it.")
-    if kind == "skill":
-        ratio, q = skill_numbers(check)
-        return (f"{label}: the error ratio is {num(ratio)} and the q value {num(q)}. "
-                "This does not show an improvement on a random walk with drift.")
-    return f"{label}: the gap is {value}, over the limit of {bench}."
+    return f"{label}: the count is {num(check['value'])}. The rule needs at least {bench}."
 
 
 # --- page ------------------------------------------------------------------
@@ -490,9 +469,9 @@ def strip(data: dict) -> str:
     return f'<ul class="ev-strip">{"".join(cards)}</ul>'
 
 
-def benchmark_cell(check: dict) -> str:
-    bench = check.get("benchmark") or {}
-    words = benchmark_words(check)
+def benchmark_cell(spec: dict, check: dict) -> str:
+    bench = benchmark_of(spec, check)
+    words = benchmark_words(spec, check)
     out = f'<span class="cmp-num">{esc(words)}</span>' if words else ""
     if bench.get("source"):
         where = esc(bench.get("locator") or ("source" if bench.get("url") else ""))
@@ -500,7 +479,7 @@ def benchmark_cell(check: dict) -> str:
             where = link(bench["url"], where + '<span class="visually-hidden"> of ' + esc(bench["source"]) + "</span>")
         out += f'<span class="ev-sub">{esc(bench["source"])}{", " if where else ""}{where}</span>'
     if bench.get("approx"):
-        out += '<span class="ev-sub"><strong>Approximate:</strong> not confirmed at its source.</span>'
+        out += '<span class="ev-sub"><strong>Approximate</strong>, as marked by the model repository.</span>'
     if bench.get("quote"):
         opened = f' Opened {esc(bench["opened"])}.' if bench.get("opened") else ""
         out += f'<details class="ev-quote"><summary>Quote<span class="visually-hidden"> from {esc(bench.get("source") or "the source")}</span></summary>“{esc(bench["quote"])}”{opened}</details>'
@@ -519,12 +498,12 @@ def evidence_cell(model: dict, check: dict) -> str:
     return out
 
 
-def value_cell(check: dict) -> str:
+def value_cell(spec: dict, check: dict) -> str:
     unit = check.get("unit") or ""
     value = check.get("value")
     css = "cmp-num" if is_num(value) else "ev-text"
     out = f'<span class="{css}">{esc(value_words(value, unit))}</span>'
-    if check.get("interval"):
+    if check.get("interval") and (spec["rule"] or {}).get("type") != "coverage":  # that one sits by the verdict
         low, high = check["interval"]
         out += f'<span class="ev-sub">Interval {num(low)} to {with_unit(high, unit)}</span>'
     if is_num(value) and long_unit(unit):
@@ -549,10 +528,13 @@ def table(data: dict, section: str, caption: str, judged: bool = True) -> str:
             if check.get("note"):  # a missing value's reason stays in view; other notes open on click
                 note = (f'<span class="cmp-why">{esc(check["note"])}</span>' if check.get("value") is None else
                         f'<details class="ev-quote"><summary>Note<span class="visually-hidden"> on {esc(spec["label"])}</span></summary>{esc(check["note"])}</details>')
-            cells = [value_cell(check), benchmark_cell(check)]
+            cells = [value_cell(spec, check), benchmark_cell(spec, check)]
             if judged:
                 gap = gap_words(spec, check)
                 reason = f'<span class="cmp-why">{esc(result.reason[:1].upper() + result.reason[1:])}</span>' if result.reason else ""
+                if spec["rule"] and spec["rule"]["type"] == "coverage" and check.get("interval"):
+                    low, high = check["interval"]
+                    reason = f'<span class="cmp-why">95% interval {num(low)} to {num(high)}</span>' + reason
                 cells += [esc(gap) if gap else '<span class="cmp-na">n/a</span>',
                           esc(rule_words(spec)),
                           f'<strong class="ev-verdict ev-{result.result}">{VERDICT_WORDS[result.result]}</strong>{reason}']
@@ -596,8 +578,9 @@ def falls_short(data: dict) -> str:
         body = (f'<ul>{"".join(f"<li>{esc(shortfall(r))}</li>" for r in failed)}</ul>' if failed else
                 "<p>No held-out check here failed. That covers these checks only.</p>")
         if open_rows:
-            body += "<p>No verdict yet on: " + esc("; ".join(
-                f'{r["spec"]["label"]} ({r["verdict"].reason})' for r in open_rows)) + ".</p>"
+            body += "<p>No verdict:</p><ul>" + "".join(
+                f'<li>{esc(r["spec"]["label"])}: {esc(r["verdict"].reason[:1].upper() + r["verdict"].reason[1:])}.</li>'
+                for r in open_rows) + "</ul>"
         out.append(f'<div class="ev-short"><h3>{esc(name)}</h3>{body}'
                    f'<p>{link(href + "/validation#" + LIMITS.get(model["id"], "caveats"), f"Known limits of {esc(name)}")}</p></div>')
     return "\n".join(out)
@@ -650,7 +633,8 @@ def body(data: dict, card: dict) -> str:
         section("forecasts", "clock", "Forecast record", "Forecasts and baselines against what happened or was projected.",
                 forecast_counts(card) + "\n" + table(data, "forecast", "Forecast checks, by model")),
         section("uncertainty", "chart", "Uncertainty", "Do the bands hold, and do the numerical choices matter?",
-                table(data, "uncertainty", "Uncertainty checks, by model")),
+                '<p class="cmp-note">A wide interval passes a coverage check easily, so read each verdict with its interval.</p>\n'
+                + table(data, "uncertainty", "Uncertainty checks, by model")),
         section("calibration", "target", "Not evidence of accuracy",
                 "A model should match what it was fitted to.", calibration),
         section("short", "alert", "Where each model falls short", "Written from the failed rows above.", falls_short(data)),

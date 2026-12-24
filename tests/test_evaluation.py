@@ -30,22 +30,23 @@ fixtures = _module("evaluation_fixtures", ROOT / "tests" / "evaluation_fixtures.
 CARD = json.loads((ROOT / "forecasts" / "scorecard.json").read_text())
 
 
-def judge(rule: dict, check: dict, role: str = "held_out"):
-    spec = {"id": "x", "role": role, "rule": rule}
-    return build.verdict(spec, build.loads(json.dumps(check)))
-
-
-def point(value, target, quote="", **extra):
-    return {"value": value, "benchmark": {"kind": "point", "value": target, "quote": quote}, **extra}
+def judge(rule: dict, value, bench: dict, role: str = "held_out", interval=None, approx=False, **spec):
+    """The verdict for one row; numbers go through the page's own JSON reader."""
+    full = build.loads(json.dumps({"id": "x", "role": role, "rule": rule, "benchmark": bench, **spec}))
+    check = build.loads(json.dumps({"value": value, "interval": interval, "benchmark": {**bench, "approx": approx}}))
+    return build.verdict(full, check)
 
 
 RANGE = {"type": "range"}
 REL = {"type": "point", "tolerance": 0.1, "kind": "relative"}
 ABS = {"type": "point", "tolerance": 0.05, "kind": "absolute"}
 PRINTED = {"type": "printed_precision"}
-SKILL = {"type": "skill", "rmse_ratio_below": 1.0, "q_below": 0.1}
 COVERAGE = {"type": "coverage", "interval": "bootstrap 95%"}
-AT_MOST = {"type": "at_most", "value": "the tolerance in the vendor test"}
+AT_LEAST = {"type": "at_least", "description": "count of made-up things"}
+# (rule, a value that passes, its benchmark)
+PASSING = [(RANGE, 0.5, {"low": 0.4, "high": 0.6}), (REL, 1, {"value": 1}), (ABS, 1, {"value": 1}),
+           (PRINTED, 0.976, {"value": 0.976, "printed": "0.976"}), (COVERAGE, 0.9, {"value": 0.9}),
+           (AT_LEAST, 32, {"value": 32})]
 
 
 # --- the page itself -------------------------------------------------------
@@ -57,7 +58,11 @@ def test_page_is_current():
 
 
 def test_registry_is_one_the_page_can_judge():
-    build.check_registry(json.loads((HERE / "registry.json").read_text()))
+    registry = build.loads((HERE / "registry.json").read_text())
+    build.check_registry(registry)
+    held = [c for c in registry["checks"] if c["role"] == "held_out"]
+    assert len(held) == 24
+    assert sum(not c.get("no_verdict_reason") for c in held) == 20
 
 
 def test_no_fixture_can_be_a_live_source():
@@ -70,99 +75,75 @@ def test_no_fixture_can_be_a_live_source():
 @pytest.mark.parametrize("value, low, high, want", [
     (0.5, 0.4, 0.6, "pass"), (0.4, 0.4, 0.6, "pass"), (0.6, 0.4, 0.6, "pass"),
     (0.39999, 0.4, 0.6, "fail"), (0.60001, 0.4, 0.6, "fail"),
-    (-0.3, -0.2, -0.35, "pass"),  # a fall quoted from small to large
-    (-0.06, -0.2, -0.35, "fail"), (0.3, -0.2, -0.35, "fail"),
-    (0.5, 0.4, None, "none"),
+    (-0.3, -0.35, -0.2, "pass"), (-0.35, -0.35, -0.2, "pass"), (-0.2, -0.35, -0.2, "pass"),
+    (-0.0575, -0.35, -0.2, "fail"), (0.3, -0.35, -0.2, "fail"),
 ])
-def test_range(value, low, high, want):
-    got = judge(RANGE, {"value": value, "benchmark": {"kind": "range", "low": low, "high": high}})
-    assert got.result == want
+def test_range_includes_its_ends(value, low, high, want):
+    assert judge(RANGE, value, {"low": low, "high": high}).result == want
 
 
 @pytest.mark.parametrize("rule, value, target, want", [
     (REL, 1.1, 1.0, "pass"),  # exactly 10%: floats would call this a fail
     (REL, 0.9, 1.0, "pass"), (REL, 1.1001, 1.0, "fail"), (REL, 0.8999, 1.0, "fail"),
     (REL, -0.33, -0.3, "pass"), (REL, 0.3, -0.3, "fail"),
-    (REL, 0.0, 0.0, "none"),
     (ABS, 0.45, 0.4, "pass"), (ABS, 0.35, 0.4, "pass"), (ABS, 0.4501, 0.4, "fail"),
-    (ABS, 0.01, 0.0, "pass"),
+    (ABS, -0.01, 0.02, "fail"),  # close, but the signs disagree
+    (ABS, 0.0, 0.02, "pass"),  # zero has no sign to disagree with
 ])
 def test_point(rule, value, target, want):
-    assert judge(rule, point(value, target)).result == want
+    assert judge(rule, value, {"value": target}).result == want
 
 
-@pytest.mark.parametrize("value, target, quote, want", [
-    (0.9824, 0.982, "", "pass"), (0.9815, 0.982, "", "pass"), (0.9825, 0.982, "", "fail"),
-    (0.9814, 0.982, "", "fail"),
-    # JSON holds 0.98 but the source prints 0.980: the third decimal counts.
-    (0.9824, 0.98, "beta is 0.980", "fail"), (0.9804, 0.98, "beta is 0.980", "pass"),
-    (0.9824, 0.98, "beta is 0.98", "pass"),
-    (6.416, 6.416, "", "pass"), (14, 14, "", "pass"), (-0.126, -0.13, "", "pass"),
+@pytest.mark.parametrize("value, printed, want", [
+    (0.9762739, "0.976", "pass"), (0.9764, "0.976", "pass"), (0.9755, "0.976", "pass"),
+    (0.9765, "0.976", "fail"), (0.9754, "0.976", "fail"),
+    (0.9804, "0.980", "pass"), (0.9824, "0.980", "fail"), (0.9824, "0.98", "pass"),  # printed zeros count
+    (-0.125, "-0.13", "pass"), (-0.125, "-0.12", "fail"),  # half goes away from zero
+    (14.4, "14", "pass"),
 ])
-def test_printed_precision(value, target, quote, want):
-    assert judge(PRINTED, point(value, target, quote)).result == want
-
-
-@pytest.mark.parametrize("check, want", [
-    ({"value": 0.9, "unit": "ratio", "q_value": 0.05}, "pass"),
-    ({"value": 1.0, "unit": "ratio", "q_value": 0.05}, "fail"),
-    ({"value": 0.9, "unit": "ratio", "q_value": 0.1}, "fail"),
-    ({"value": 0, "unit": "of 64", "rmse_ratio": 0.9, "q_value": 0.36}, "fail"),
-    ({"value": 0.9, "unit": "ratio"}, "none"),
-    ({"value": 0, "unit": "of 64", "q_value": 0.01}, "none"),  # a count is not a ratio
-])
-def test_skill(check, want):
-    assert judge(SKILL, check).result == want
+def test_printed_precision(value, printed, want):
+    assert judge(PRINTED, value, {"value": float(printed), "printed": printed}).result == want
 
 
 @pytest.mark.parametrize("band, want", [
-    ([0.63, 0.86], "fail"), ([0.8, 0.95], "pass"), ([0.9, 0.95], "pass"), ([0.8, 0.9], "pass"),
-    (None, "none"),
+    ([0.6316, 0.8641], "fail"), ([0.8, 0.95], "pass"), ([0.9, 0.95], "pass"), ([0.8, 0.9], "pass"),
+    ([0.91, 0.95], "fail"), (None, "none"),
 ])
-def test_coverage(band, want):
-    check = {"value": 0.766, "interval": band, "benchmark": {"kind": "nominal", "value": 0.9}}
-    assert judge(COVERAGE, check).result == want
+def test_coverage_includes_its_ends(band, want):
+    assert judge(COVERAGE, 0.766, {"value": 0.9}, interval=band).result == want
 
 
-@pytest.mark.parametrize("value, limit, want", [
-    (1.4e-8, 1e-6, "pass"), (1e-6, 1e-6, "pass"), (1.1e-6, 1e-6, "fail"), (1.4e-8, None, "none")])
-def test_at_most_reads_the_limit_from_the_source(value, limit, want):
-    check = {"value": value, "benchmark": {"kind": "nominal", "value": limit}}
-    assert judge(AT_MOST, check).result == want
+@pytest.mark.parametrize("value, want", [(0, "fail"), (31, "fail"), (32, "pass"), (64, "pass")])
+def test_at_least(value, want):
+    assert judge(AT_LEAST, value, {"value": 32}).result == want
 
 
-def test_at_most_also_takes_the_top_of_a_range():
-    bench = {"kind": "range", "low": 0, "high": 1e-6}
-    assert judge(AT_MOST, {"value": 2e-8, "benchmark": bench}).result == "pass"
-    assert judge(AT_MOST, {"value": 2e-6, "benchmark": bench}).result == "fail"
-
-
-@pytest.mark.parametrize("unit, short", [
-    ("% of baseline real GDP", "%"), ("pp, annualised quarterly rate", "pp"), ("pp", "pp"),
-    ("percentage points, annual CPI inflation", "pp"), ("ppm", ""), ("share", ""), ("", "")])
-def test_long_units_are_shortened_beside_a_number(unit, short):
-    assert build.short_unit(unit) == short
-
-
-@pytest.mark.parametrize("rule", [RANGE, REL, PRINTED, COVERAGE, AT_MOST, SKILL])
-def test_null_and_approx_rows_get_no_verdict(rule):
-    bench = {"kind": "point", "value": 1, "low": 0, "high": 2}
-    full = {"value": 1, "unit": "ratio", "q_value": 0.01, "interval": [0, 2], "benchmark": bench}
-    assert judge(rule, full).result in ("pass", "fail")
-    assert judge(rule, {**full, "value": None}).result == "none"
-    assert judge(rule, {**full, "benchmark": {**bench, "approx": True}}).result == "none"
-
-
-@pytest.mark.parametrize("rule", [RANGE, REL, PRINTED, COVERAGE, AT_MOST])
-def test_a_row_without_a_benchmark_gets_no_verdict(rule):
-    assert judge(rule, {"value": 1, "benchmark": {"kind": "none"}}).result == "none"
-    assert judge(rule, {"value": 1}).result == "none"
+@pytest.mark.parametrize("rule, value, bench", PASSING)
+def test_null_approx_and_registry_reasons_give_no_verdict(rule, value, bench):
+    band = [0, 2]
+    assert judge(rule, value, bench, interval=band).result == "pass"
+    assert judge(rule, None, bench, interval=band).result == "none"
+    assert judge(rule, value, bench, interval=band, approx=True).result == "none"
+    got = judge(rule, value, bench, interval=band, no_verdict_reason="Not like for like.")
+    assert (got.result, got.reason) == ("none", "Not like for like")
 
 
 @pytest.mark.parametrize("role", [r for r in build.ROLES if r != "held_out"])
 def test_only_held_out_rows_get_a_verdict(role):
-    got = judge(None, point(9, 1), role=role)
+    got = judge(None, 9, {"value": 1}, role=role)
     assert got.result == "none" and got.reason
+
+
+@pytest.mark.parametrize("change", [
+    lambda c: c.pop("benchmark"), lambda c: c["benchmark"].pop("source"),
+    lambda c: c["benchmark"].pop("value"), lambda c: c["rule"].pop("tolerance"),
+    lambda c: c["rule"].update(type="made_up"), lambda c: c.update(role="internal_check"),
+])
+def test_a_registry_row_without_what_its_rule_needs_is_refused(change):
+    registry = build.loads((HERE / "registry.json").read_text())
+    change(next(c for c in registry["checks"] if (c["rule"] or {}).get("type") == "point"))
+    with pytest.raises(build.EvaluationError):
+        build.check_registry(registry)
 
 
 # --- contract --------------------------------------------------------------
@@ -194,11 +175,12 @@ def _first(docs, rule="point"):
     (lambda d: _first(d).update(value=float("nan")), "NaN is not a number"),
     (lambda d: _first(d).update(value=None, note=""), "no reason in note"),
     (lambda d: _first(d).update(evidence={}), "no evidence path"),
-    (lambda d: _first(d)["benchmark"].update(locator=""), "benchmark lacks locator"),
-    (lambda d: _first(d)["benchmark"].update(kind="range"), "needs a point benchmark"),
+    (lambda d: _first(d)["benchmark"].update(value=0.1), "benchmark.value is 0.1, the registry says"),
+    (lambda d: _first(d, "range")["benchmark"].pop("low"), "benchmark.low is None, the registry says"),
     (lambda d: _first(d)["benchmark"].update(quote="word " * 16), "over 15 words"),
     (lambda d: _first(d)["benchmark"].update(url="javascript:alert(1)"), "not https"),
     (lambda d: _first(d, "coverage").update(interval=[0.9, 0.1]), "interval is not"),
+    (lambda d: _first(d, "coverage").update(interval=None), "needs its bootstrap interval"),
 ])
 def test_a_broken_source_stops_the_build(tmp_path, change, message):
     assert message in broken(tmp_path, change)
@@ -207,7 +189,7 @@ def test_a_broken_source_stops_the_build(tmp_path, change, message):
 def test_a_source_edited_after_copying_stops_the_build(tmp_path):
     fixtures.write(tmp_path)
     path = tmp_path / "us-hank.json"
-    path.write_text(path.read_text().replace("0.5", "0.6"))
+    path.write_text(path.read_text().replace("0.976", "0.977"))
     with pytest.raises(build.EvaluationError, match="sha256"):
         build.load(tmp_path, fixtures=True)
 
@@ -255,11 +237,12 @@ def test_strip_counts_only_held_out_rows(data):
         assert sum(build.tally(model).values()) == len(held)
 
 
-def test_each_failed_row_has_a_sentence_and_no_other_row_does(data, built):
+def test_each_failed_row_has_a_sentence(data, built):
     failed = [r for m in data["models"] for r in m["rows"] if r["verdict"].result == "fail"]
     assert failed
+    held = [r for m in data["models"] for r in m["rows"] if r["spec"]["role"] == "held_out"]
     part = _section(built, "short")
-    assert part.count("<li>") == len(failed)
+    assert part.count("<li>") == len(failed) + sum(r["verdict"].result == "none" for r in held)
     for row in failed:
         assert build.esc(build.shortfall(row)) in part
 
@@ -267,6 +250,21 @@ def test_each_failed_row_has_a_sentence_and_no_other_row_does(data, built):
 def test_evidence_links_carry_the_commit(built):
     links = re.findall(r'href="(https://github\.com/PolicyEngine/[a-z-]+-model/blob/[^"]+)"', built)
     assert links and all(f"/blob/{fixtures.COMMIT}/" in x for x in links)
+
+
+def test_coverage_verdicts_show_their_interval(data, built):
+    for model in data["models"]:
+        for row in model["rows"]:
+            if (row["spec"]["rule"] or {}).get("type") == "coverage" and row["verdict"].result != "none":
+                part = built.split(f'id="{model["id"]}-{row["spec"]["id"]}"')[1].split("</tr>")[0]
+                assert "95% interval" in part.split('data-label="Verdict"')[1]
+
+
+def test_registry_reasons_and_sources_are_on_the_page(data, built):
+    for spec in data["registry"]["checks"]:
+        if spec["role"] == "held_out":
+            assert build.esc(spec["benchmark"]["source"]) in built
+            assert build.esc((spec.get("no_verdict_reason") or "").rstrip(".")) in built
 
 
 def test_page_says_when_the_rules_were_set_and_flags_test_data(built):
@@ -284,6 +282,18 @@ def test_source_text_is_escaped(tmp_path):
 def test_long_notes_open_on_click_but_a_missing_value_says_why_in_view(built):
     assert 'class="cmp-why">Made-up reason it was not computed.' in built
     assert 'class="cmp-why">Made-up number.' not in built and "</summary>Made-up number." in built
+
+
+def test_the_gap_between_percentages_is_in_points():
+    spec = {"rule": {"type": "range"}, "benchmark": build.loads('{"low": -0.35, "high": -0.2}')}
+    assert build.gap_words(spec, {"value": Decimal("-0.05"), "unit": "% of GDP"}) == "0.15pp above"
+
+
+@pytest.mark.parametrize("unit, short", [
+    ("% of baseline real GDP", "%"), ("pp, annualised quarterly rate", "pp"), ("pp", "pp"),
+    ("percentage points, annual CPI inflation", "pp"), ("ppm", ""), ("share", ""), ("", "")])
+def test_long_units_are_shortened_beside_a_number(unit, short):
+    assert build.short_unit(unit) == short
 
 
 @pytest.mark.parametrize("text, want", [

@@ -17,32 +17,23 @@ ROOT = Path(__file__).resolve().parents[1]
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
 REPOS = {"obr-macro": "obr-macroeconomic-model", "boe-svar": "boe-var-model",
          "frb-us": "us-frb-model", "us-hank": "us-hank-model", "define-uk": "define-uk-model"}
-CITED = {"source": "Fixture and Example (2000), A made-up paper", "locator": "Table 1, p. 2",
-         "url": "https://example.org/made-up", "quote": "a made-up quote showing 0.50",
-         "opened": "2026-12-24", "approx": False}
 
 
 def row(spec: dict, i: int) -> dict:
-    """One row. Rows cycle through pass, fail, approx and null by position."""
+    """One row. Rows cycle through pass, fail, approx and null by position;
+    the benchmark is the registry's, as a model file must repeat it."""
     state = ("pass", "fail", "approx", "null")[i % 4]
     check = {"id": spec["id"], "role": spec["role"], "value": 0.5, "unit": "", "benchmark": {"kind": "none"},
              "evidence": {"path": "results/made_up.json", "test": "tests/test_made_up.py::test_row"},
              "note": "Made-up number."}
-    rule = (spec["rule"] or {}).get("type")
-    bad = 0.9 if state == "fail" else 0.5
-    if rule == "range":
-        check.update(value=bad, unit="% of GDP", benchmark={**CITED, "kind": "range", "low": 0.4, "high": 0.6})
-    elif rule in ("point", "printed_precision"):
-        check.update(value=bad, unit="pp", benchmark={**CITED, "kind": "point", "value": 0.5})
-    elif rule == "coverage":
-        check.update(value=bad, unit="share", interval=[bad - 0.05, bad + 0.05],
-                     benchmark={"kind": "nominal", "value": 0.5})
-    elif rule == "skill":
-        check.update(value=0.9, unit="ratio", q_value=0.4 if state == "fail" else 0.04)
-    elif rule == "at_most":
-        check.update(value=1.4e-8, benchmark={"kind": "nominal", "value": 1e-6})
-    if state == "approx" and check["benchmark"]["kind"] in ("range", "point"):
-        check["benchmark"]["approx"] = True
+    if spec["role"] == "held_out":
+        bench = spec["benchmark"]
+        check["benchmark"] = {**bench, "url": "https://example.org/made-up", "opened": "2026-12-24",
+                              "quote": "a made-up quote", "approx": state == "approx"}
+        target = bench.get("value", bench.get("low"))
+        check.update(value=target if state != "fail" else target - 1000, unit="% of a made-up total")
+        if spec["rule"]["type"] == "coverage":
+            check.update(unit="share", interval=[check["value"] - 0.05, check["value"] + 0.05])
     if state == "null":
         check.update(value=None, note="Made-up reason it was not computed.")
     return check
