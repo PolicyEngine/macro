@@ -55,6 +55,31 @@
    "note": "Solved numerically so that liquid assets equal 1.04 of quarterly output. The solver starts at 6.5, not at the published value. The match holds on the paper's grid only: with the grids doubled the same targets need 6.658. A replication check, not evidence about US portfolios."
   },
   {
+   "id": "vphi_calibrated",
+   "role": "held_out",
+   "value": 1.7134759,
+   "unit": "disutility of labour scale, model units",
+   "interval": null,
+   "benchmark": {
+    "kind": "point",
+    "value": 2.073,
+    "low": null,
+    "high": null,
+    "source": "Auclert, Bardoczy, Rognlie and Straub (2021), Econometrica",
+    "locator": "Table B.III, appendix p. 10",
+    "url": "https://econometricsociety.org/publications/econometrica/2021/09/01/using-sequence-space-jacobian-solve-and-estimate-heterogeneous/supp/ecta200326-sup-0001-onlineappendix.pdf",
+    "quote": "Distility of labor 2.073",
+    "opened": "2026-12-24",
+    "approx": false,
+    "printed": "2.073"
+   },
+   "evidence": {
+    "path": "scripts/build_evaluation.py",
+    "test": "tests/test_steady_state.py::test_vphi_matches_published_table_in_the_working_paper_convention"
+   },
+   "note": "The model does not print the paper's number. The same appendix's wage equation (B.3) defines the parameter one way and its table appears to use the definition in the 2019 working paper (NBER w26123, eq. 69), which is larger by the wage markup squared, 1.21. This model follows the equation. In the other definition it gives 2.0733, which rounds to the printed 2.073. That conversion was found after the mismatch was seen, so the row gets no verdict. Added on 25 December 2026 with its value known."
+  },
+  {
    "id": "impact_consumption_paper",
    "role": "held_out",
    "value": 0.86433527,

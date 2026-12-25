@@ -670,7 +670,7 @@ MODEL_QUALITY = {
         "vintage_reproducibility": _quality(
             "weak",
             "The baseline sits far from outturns — 2025 growth 4.66% against "
-            "an ONS 1.31%, 2024 emissions 401.5 against 371 MtCO2e — which is "
+            "an ONS 1.31%, 2024 emissions 401.5 against 373 MtCO2e — which is "
             "why deltas are served and never levels. Reproduction needs local "
             "R and the unlicensed upstream fetched at a pinned commit, so "
             "nothing is hosted and the comparison table is recomputed and "

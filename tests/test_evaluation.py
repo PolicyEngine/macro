@@ -61,9 +61,10 @@ def test_registry_is_one_the_page_can_judge():
     registry = build.loads((HERE / "registry.json").read_text())
     build.check_registry(registry)
     held = [c for c in registry["checks"] if c["role"] == "held_out"]
-    assert len(held) == 24
-    # 17 since #309 gave the three FRB/US tightening rows a no-verdict reason.
-    assert sum(not c.get("no_verdict_reason") for c in held) == 17
+    assert len(held) == 29
+    # 17 since #309 gave the three FRB/US tightening rows a no-verdict reason;
+    # 20 with the checks added on 25 December 2026 (five rows, two without one).
+    assert sum(not c.get("no_verdict_reason") for c in held) == 20
 
 
 def test_no_fixture_can_be_a_live_source():

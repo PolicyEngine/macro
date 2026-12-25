@@ -10,6 +10,12 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### Evaluation: five checks that had been left out
+
+- **`/evaluation`** goes from 7 passes and 10 fails to 8 and 12. New: UK shocks' share of UK GDP (passes) and UK CPI (fails) in the BoE SVAR, and DEFINE-UK's 2024 emissions against the official outturn (fails). The FRB/US transfers multiplier and US HANK's disutility of labour are shown without a verdict, with the reason. All five values were known when the rows were written (`evaluation/README.md`).
+- **DEFINE-UK 2024 emissions** are compared with the final official figure, 373 MtCO2e, not the provisional 371.
+- **Pins.** BoE SVAR, FRB/US and US HANK move to the commits that carry the new rows. No model code and no other figure changes.
+
 ### BoE SVAR: the prior's lag decay corrected
 
 - **Pin.** BoE SVAR `f7c43397` → `1d854357` (boe-var-model #58). Our prior's standard deviation fell with the square of the lag. In Giannone, Lenza and Primiceri (2015) the variance does (ECB Working Paper 1494, p. 11), and the Bank's paper says it follows theirs. It was a coding mistake that shrank older quarters too hard. The tightness, 0.2, does not change. This replaces the note of 24 December that described the difference.

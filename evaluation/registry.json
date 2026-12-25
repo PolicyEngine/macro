@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "set_on": "2026-12-24",
- "note": "Rules were set on 24 December 2026, after the values at the time were already known from earlier validation work. They are fixed from here on, not pre-registered.",
+ "note": "Rules were set on 24 December 2026, after the values at the time were already known from earlier validation work. They are fixed from here on, not pre-registered. Five checks were added on 25 December 2026, also with their values known.",
  "roles": {
   "held_out": "Not a calibration input and not a target it was fitted to. This says nothing about when the benchmark was chosen. The only role that gets a verdict.",
   "calibration_target": "The model was fitted to this. No verdict.",
@@ -249,6 +249,42 @@
   },
   {
    "model_id": "boe-svar",
+   "id": "fevd_domestic_share_uk_gdp",
+   "section": "replication",
+   "role": "held_out",
+   "label": "UK shocks' share of UK GDP variance after four quarters, posterior mean",
+   "rule": {
+    "type": "point",
+    "tolerance": 0.05,
+    "kind": "absolute"
+   },
+   "benchmark": {
+    "kind": "point",
+    "value": 0.4,
+    "source": "Brignone and Piffer (2025), A structural VAR model for the UK economy",
+    "locator": "Section 3.2, p. 15"
+   }
+  },
+  {
+   "model_id": "boe-svar",
+   "id": "fevd_domestic_share_uk_cpi",
+   "section": "replication",
+   "role": "held_out",
+   "label": "UK shocks' share of UK CPI variance after four quarters, posterior mean",
+   "rule": {
+    "type": "point",
+    "tolerance": 0.05,
+    "kind": "absolute"
+   },
+   "benchmark": {
+    "kind": "point",
+    "value": 0.4,
+    "source": "Brignone and Piffer (2025), A structural VAR model for the UK economy",
+    "locator": "Section 3.2, p. 15"
+   }
+  },
+  {
+   "model_id": "boe-svar",
    "id": "irf_medians_vs_paper",
    "section": "replication",
    "role": "figure_read",
@@ -366,6 +402,24 @@
   },
   {
    "model_id": "frb-us",
+   "id": "transfers_multiplier_cbo",
+   "section": "shock_response",
+   "role": "held_out",
+   "label": "Transfers multiplier, year 1",
+   "rule": {
+    "type": "range"
+   },
+   "no_verdict_reason": "The range is our derivation from CBO's figures, and the source could not be opened. The value is below it.",
+   "benchmark": {
+    "kind": "range",
+    "low": 0.36,
+    "high": 1.52,
+    "source": "Congressional Budget Office (2015) and Whalen and Reichling (2015), our derivation",
+    "locator": "CBO Table 3, pp. 6-7; Whalen and Reichling Table 2"
+   }
+  },
+  {
+   "model_id": "frb-us",
    "id": "tracking_invariant",
    "section": "calibration",
    "role": "by_construction",
@@ -410,6 +464,24 @@
     "kind": "point",
     "value": 6.416,
     "printed": "6.416",
+    "source": "Auclert, Bardoczy, Rognlie and Straub (2021), Econometrica",
+    "locator": "Table B.III, appendix p. 10"
+   }
+  },
+  {
+   "model_id": "us-hank",
+   "id": "vphi_calibrated",
+   "section": "replication",
+   "role": "held_out",
+   "label": "Disutility of labour",
+   "rule": {
+    "type": "printed_precision"
+   },
+   "no_verdict_reason": "The paper uses two definitions of this parameter. The model matches the printed value only after converting between them, a step found after the mismatch.",
+   "benchmark": {
+    "kind": "point",
+    "value": 2.073,
+    "printed": "2.073",
     "source": "Auclert, Bardoczy, Rognlie and Straub (2021), Econometrica",
     "locator": "Table B.III, appendix p. 10"
    }
@@ -554,6 +626,24 @@
     "value": 324.37,
     "source": "DEFINE-UK model manual v1.1",
     "locator": "Table 4, p. 50"
+   }
+  },
+  {
+   "model_id": "define-uk",
+   "id": "emissions_2024_outturn",
+   "section": "replication",
+   "role": "held_out",
+   "label": "Emissions in 2024, published run against the official outturn",
+   "rule": {
+    "type": "point",
+    "tolerance": 0.05,
+    "kind": "relative"
+   },
+   "benchmark": {
+    "kind": "point",
+    "value": 373.0,
+    "source": "Department for Energy Security and Net Zero, 2024 UK greenhouse gas emissions: final figures",
+    "locator": "Statistical summary, p. 1"
    }
   },
   {

@@ -149,6 +149,30 @@
       "note": "The report could not be opened on 24 December 2026 (cbo.gov returned HTTP 403), so the range is this repository's earlier transcription and gets no verdict. CBO's range is for an economy at the zero lower bound, where the Federal Reserve does not tighten, and is cumulative over several quarters. The matching run holds the funds rate on its baseline path and adds no offsetting tax rise. Year 2 of an 8-quarter rise is the closest match, because the response to sustained purchases sums the effects of the earlier quarters. With the tax rule on, the figure is 0.93. With the Taylor rule and the tax rule it is 0.66, but that is a different monetary regime."
     },
     {
+      "id": "transfers_multiplier_cbo",
+      "role": "held_out",
+      "value": 0.281,
+      "unit": "dollars of real GDP per dollar of transfers",
+      "interval": null,
+      "benchmark": {
+        "kind": "range",
+        "value": null,
+        "low": 0.36,
+        "high": 1.52,
+        "source": "Derived in docs/benchmarks.md from Congressional Budget Office (2015), Estimated Impact of the American Recovery and Reinvestment Act, and Whalen and Reichling (2015), CBO Working Paper 2015-02",
+        "locator": "CBO Table 3, pp. 6-7, and Whalen and Reichling Table 2, as transcribed on 6 November 2026",
+        "url": "https://www.cbo.gov/publication/49958",
+        "quote": null,
+        "opened": null,
+        "approx": true
+      },
+      "evidence": {
+        "path": "results/benchmark_multipliers.json",
+        "test": "tests/test_benchmarks.py::test_committed_benchmark_grid_is_current"
+      },
+      "note": "The value is below the range, 0.28 against a low end of 0.36, but gets no verdict. The range is this repository's derivation, not a number CBO published, and the report could not be opened (cbo.gov returned HTTP 403). It is for transfers to individuals when the Federal Reserve responds as usual, year 1. The run uses the inertial Taylor rule and the surplus-ratio tax rule. The published range with no tightening is 0.4 to 2.1; the matching run, with the funds rate held and no offsetting tax rise, gives 0.32, also below. The Board's equations give transfer recipients the same propensity to spend as earners, which keeps the response small. Added on 25 December 2026 with its value known."
+    },
+    {
       "id": "tracking_invariant",
       "role": "by_construction",
       "value": 7.3e-12,
