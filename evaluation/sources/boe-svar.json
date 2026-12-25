@@ -185,7 +185,61 @@
     "path": "results/summary.md",
     "test": "tests/test_evaluation_json.py::test_fevd_shares_are_the_committed_posterior_means"
    },
-   "note": "Posterior mean share of the 4-quarter-ahead forecast-error variance due to the world demand, energy and supply shocks. The paper gives a rounded share one year after the shocks and calls the last two world supply-side shocks. Variance shares do not depend on shock size. The interval is the 90% posterior band, not a sampling interval. It is wide, so a close mean is weak evidence. World GDP and CPI are proxies for unpublished Bank series, and the sample ends in 2025Q1, not 2023Q2. The tolerance of 5 points either side is ours; the paper gives none. This share was 41.5%, outside the tolerance, until the world CPI proxy was seasonally adjusted (data of 17 November 2026, PR #34); it was then 52.0%. The reason recorded for that change was a test for seasonality, not closeness to the paper. Both figures predate later corrections to the importance weights and the prior. The same paragraph of the paper puts domestic shocks at around 40% for both CPI and real GDP. Here they are 26.4% and 41.8%. No check covers the domestic shares."
+   "note": "Posterior mean share of the 4-quarter-ahead forecast-error variance due to the world demand, energy and supply shocks. The paper gives a rounded share one year after the shocks and calls the last two world supply-side shocks. Variance shares do not depend on shock size. The interval is the 90% posterior band, not a sampling interval. It is wide, so a close mean is weak evidence. World GDP and CPI are proxies for unpublished Bank series, and the sample ends in 2025Q1, not 2023Q2. The tolerance of 5 points either side is ours; the paper gives none. This share was 41.5%, outside the tolerance, until the world CPI proxy was seasonally adjusted (data of 17 November 2026, PR #34); it was then 52.0%. The reason recorded for that change was a test for seasonality, not closeness to the paper. Both figures predate later corrections to the importance weights and the prior."
+  },
+  {
+   "id": "fevd_domestic_share_uk_gdp",
+   "role": "held_out",
+   "value": 0.418,
+   "unit": "share",
+   "interval": [
+    0.113,
+    0.665
+   ],
+   "benchmark": {
+    "kind": "point",
+    "value": 0.4,
+    "low": null,
+    "high": null,
+    "source": "Brignone and Piffer (2025), A structural VAR model for the UK economy, Bank of England Macro Technical Paper No. 3",
+    "locator": "Section 3.2, p. 15 (PDF page 17)",
+    "url": "https://www.bankofengland.co.uk/-/media/boe/files/macro-technical-paper/2025/a-structural-var-model-for-the-uk-economy.pdf",
+    "quote": "around 40% for both CPI and real GDP",
+    "opened": "2026-12-24",
+    "approx": false
+   },
+   "evidence": {
+    "path": "results/summary.md",
+    "test": "tests/test_evaluation_json.py::test_fevd_shares_are_the_committed_posterior_means"
+   },
+   "note": "Posterior mean share of the 4-quarter-ahead forecast-error variance due to the UK demand, supply and monetary policy shocks. From the same paragraph of the paper as the global shares, and added on 25 December 2026 with its value known. The global, domestic and unidentified shares sum to one, so this is not independent of the global row. The interval is the 90% posterior band, not a sampling interval. The tolerance of 5 points either side is ours, as for the global shares; the paper gives none."
+  },
+  {
+   "id": "fevd_domestic_share_uk_cpi",
+   "role": "held_out",
+   "value": 0.264,
+   "unit": "share",
+   "interval": [
+    0.063,
+    0.46
+   ],
+   "benchmark": {
+    "kind": "point",
+    "value": 0.4,
+    "low": null,
+    "high": null,
+    "source": "Brignone and Piffer (2025), A structural VAR model for the UK economy, Bank of England Macro Technical Paper No. 3",
+    "locator": "Section 3.2, p. 15 (PDF page 17)",
+    "url": "https://www.bankofengland.co.uk/-/media/boe/files/macro-technical-paper/2025/a-structural-var-model-for-the-uk-economy.pdf",
+    "quote": "around 40% for both CPI and real GDP",
+    "opened": "2026-12-24",
+    "approx": false
+   },
+   "evidence": {
+    "path": "results/summary.md",
+    "test": "tests/test_evaluation_json.py::test_fevd_shares_are_the_committed_posterior_means"
+   },
+   "note": "Posterior mean share of the 4-quarter-ahead forecast-error variance due to the UK demand, supply and monetary policy shocks. From the same paragraph of the paper as the global shares, and added on 25 December 2026 with its value known. The global, domestic and unidentified shares sum to one, so this is not independent of the global row. The interval is the 90% posterior band, not a sampling interval. The tolerance of 5 points either side is ours, as for the global shares; the paper gives none."
   },
   {
    "id": "irf_medians_vs_paper",

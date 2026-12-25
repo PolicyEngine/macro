@@ -50,7 +50,7 @@
         "path": "validation/table4_scorecard.csv",
         "test": "tests/test_replication_baseline.py::test_emissions_divergence_from_table_4_does_not_widen"
       },
-      "note": "Horizon: 2025. The benchmark is external to this repository but not to the model: it is the DEFINE authors' own published baseline, so this tests whether the cached run reproduces their table, not whether the projection is right. Units match: four times the annual mean of quarterly emissions against a table that annualises quarterly values. For scale, the run has 401.5 in 2024 against 371.0 published by DESNZ. Published policy-minus-baseline deltas from this run carry the alpha_PP confound of issue #20: the Baseline files use 0.2748 and the policy files 0.2762, so each delta mixes the policy with that change."
+      "note": "Horizon: 2025. The benchmark is external to this repository but not to the model: it is the DEFINE authors' own published baseline, so this tests whether the cached run reproduces their table, not whether the projection is right. Units match: four times the annual mean of quarterly emissions against a table that annualises quarterly values. For scale, the run has 401.5 in 2024 against 373.0 published by DESNZ. Published policy-minus-baseline deltas from this run carry the alpha_PP confound of issue #20: the Baseline files use 0.2748 and the policy files 0.2762, so each delta mixes the policy with that change."
     },
     {
       "id": "baseline_emissions_mid",
@@ -74,7 +74,7 @@
         "path": "validation/table4_scorecard.csv",
         "test": "tests/test_replication_baseline.py::test_emissions_divergence_from_table_4_does_not_widen"
       },
-      "note": "Horizon: 2030. The benchmark is external to this repository but not to the model: it is the DEFINE authors' own published baseline, so this tests whether the cached run reproduces their table, not whether the projection is right. Units match: four times the annual mean of quarterly emissions against a table that annualises quarterly values. For scale, the run has 401.5 in 2024 against 371.0 published by DESNZ. Published policy-minus-baseline deltas from this run carry the alpha_PP confound of issue #20: the Baseline files use 0.2748 and the policy files 0.2762, so each delta mixes the policy with that change."
+      "note": "Horizon: 2030. The benchmark is external to this repository but not to the model: it is the DEFINE authors' own published baseline, so this tests whether the cached run reproduces their table, not whether the projection is right. Units match: four times the annual mean of quarterly emissions against a table that annualises quarterly values. For scale, the run has 401.5 in 2024 against 373.0 published by DESNZ. Published policy-minus-baseline deltas from this run carry the alpha_PP confound of issue #20: the Baseline files use 0.2748 and the policy files 0.2762, so each delta mixes the policy with that change."
     },
     {
       "id": "baseline_emissions_far",
@@ -98,7 +98,31 @@
         "path": "validation/table4_scorecard.csv",
         "test": "tests/test_replication_baseline.py::test_emissions_divergence_from_table_4_does_not_widen"
       },
-      "note": "Horizon: 2040. The benchmark is external to this repository but not to the model: it is the DEFINE authors' own published baseline, so this tests whether the cached run reproduces their table, not whether the projection is right. Units match: four times the annual mean of quarterly emissions against a table that annualises quarterly values. For scale, the run has 401.5 in 2024 against 371.0 published by DESNZ. Published policy-minus-baseline deltas from this run carry the alpha_PP confound of issue #20: the Baseline files use 0.2748 and the policy files 0.2762, so each delta mixes the policy with that change."
+      "note": "Horizon: 2040. The benchmark is external to this repository but not to the model: it is the DEFINE authors' own published baseline, so this tests whether the cached run reproduces their table, not whether the projection is right. Units match: four times the annual mean of quarterly emissions against a table that annualises quarterly values. For scale, the run has 401.5 in 2024 against 373.0 published by DESNZ. Published policy-minus-baseline deltas from this run carry the alpha_PP confound of issue #20: the Baseline files use 0.2748 and the policy files 0.2762, so each delta mixes the policy with that change."
+    },
+    {
+      "id": "emissions_2024_outturn",
+      "role": "held_out",
+      "value": 401.5,
+      "unit": "MtCO2e a year",
+      "interval": null,
+      "benchmark": {
+        "kind": "point",
+        "value": 373.0,
+        "low": null,
+        "high": null,
+        "source": "Department for Energy Security and Net Zero, 2024 UK greenhouse gas emissions: final figures, 5 February 2026",
+        "locator": "Statistical summary, p. 1",
+        "url": "https://assets.publishing.service.gov.uk/media/698226cd8c1e89ed1e91bbf1/2024-final-greenhouse-gas-emissions-statistics-statistical-summary.pdf",
+        "quote": "UK territorial greenhouse gas emissions were 373 million tonnes CO2 equivalent",
+        "opened": "2026-12-25",
+        "approx": false
+      },
+      "evidence": {
+        "path": "validation/baseline_vs_external.csv",
+        "test": "tests/test_evaluation.py::test_the_outturn_row_is_the_committed_comparison"
+      },
+      "note": "The cached run against what happened, not against the authors' table. 2024 is early in the run, so this tests where the projection starts, not its path. This repository does not document whether the model's total covers exactly the official territorial total, so part of the gap may be coverage. The tolerance is ours, the same as for the rows against the manual. Added on 25 December 2026 with its value known."
     },
     {
       "id": "cleanroom_gdp_gap_fitted",

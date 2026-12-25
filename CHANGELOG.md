@@ -10,6 +10,12 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### Evaluation: five checks that had been left out
+
+- **`/evaluation`** goes from 7 passes and 10 fails to 8 and 12. New: UK shocks' share of UK GDP (passes) and UK CPI (fails) in the BoE SVAR, and DEFINE-UK's 2024 emissions against the official outturn (fails). The FRB/US transfers multiplier and US HANK's disutility of labour are shown without a verdict, with the reason. All five values were known when the rows were written (`evaluation/README.md`).
+- **DEFINE-UK 2024 emissions** are compared with the final official figure, 373 MtCO2e, not the provisional 371.
+- **Pins.** BoE SVAR, FRB/US and US HANK move to the commits that carry the new rows. No model code and no other figure changes.
+
 ### OBR emulator: borrowing is returned, with a label
 
 - **Pin.** OBR `d3deaece` → `71597258` (obr-macroeconomic-model #102, #103). Every model figure is identical; the VAT notes now date the OBR's multipliers (0.35 for VAT, July 2015; 0.33 for any tax, November 2023).

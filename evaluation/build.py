@@ -77,6 +77,8 @@ SECTION_WORDS = {
 INTERVAL_WORDS = {
     ("boe-svar", "fevd_global_share_uk_gdp"): "90% posterior band",
     ("boe-svar", "fevd_global_share_uk_cpi"): "90% posterior band",
+    ("boe-svar", "fevd_domestic_share_uk_gdp"): "90% posterior band",
+    ("boe-svar", "fevd_domestic_share_uk_cpi"): "90% posterior band",
 }
 
 # Why a row outside the held-out role has no verdict, in words.
@@ -708,6 +710,7 @@ def body(data: dict, card: dict) -> str:
     rules = (f'<p class="callout callout-neutral" id="rules"><strong>The rules came after the results.</strong> '
              f'They were set on {set_on}, with the values at the time already known, so they are not pre-registered. '
              f'{link(REPO_BLOB + "/README.md", "Read the rules")}. There is no overall score. '
+             'On 25 December 2026 we added five checks we had left out, also knowing the values: one passes, two fail and two have no verdict. '
              'On 24 December 2026 the OBR spending benchmark changed from 0.6 (July 2015) to 0.45 (November 2023), '
              'after we had seen our result. The row fails on both.</p>\n'
              '<p class="cmp-note" id="older-scale">The model pages grade more rows, on an older scale. '
