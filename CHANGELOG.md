@@ -10,6 +10,17 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### Evaluation page: which choices are ours
+
+- **`/evaluation`** now says that we set the benchmarks, tolerances and thresholds ourselves on 24 December 2026, with the models' values already known. Each rule that uses our own tolerance or threshold says so. `evaluation/README.md` lists the rows that lost a verdict when the benchmarks were first fixed, and the change to the random-walk rule. No rule, tolerance, role, benchmark or verdict changes.
+
+### FRB/US and US HANK pins move to documentation commits
+
+- **Pins.** FRB/US `fbc39f75` → `cdce9cd5` (us-frb-model #35), US HANK `ad50d136` → `1a8fa1dc` (us-hank-model #25). Neither changes the model code, and no published figure moves. FRB/US adds one results field; US HANK rewords two evaluation notes. Rows on `/models/compare` were run at the earlier commits and keep those labels.
+- **FRB/US purchases multipliers** (0.74 and 0.66) are now labelled as per chained dollar of federal purchases. Per GDP-deflator dollar they are 0.77 and 0.68. CBO's ranges are marked as not re-checked: cbo.gov refused the request on 25 December.
+- **US HANK grids.** The site credited the paper with all the solver grids. The paper prints the income and asset grids; the 50-point auxiliary grid and the investment adjustment cost come from the authors' toolkit notebook.
+- **US HANK cumulative multipliers** are now labelled undiscounted, with the discounted values beside them (−0.015 and −0.009 at persistence 0.8).
+
 ### OBR emulator: eight more spending lines reach borrowing
 
 - **Pin.** OBR `c1841ef3` → `d3deaece` (obr-macroeconomic-model #101). A shock to debt interest (`DICGOP`, `DIPCOP`), subsidies (`CGSUBPR`, `LATSUB`, `LASUBP`, `LASUBPR`) or the ended EU payments (`EUVAT`, `GNP4`) now raises public sector net borrowing by the shock. Before, a subsidy residual absorbed it. The baseline and every committed result file are identical, so no published figure moves.

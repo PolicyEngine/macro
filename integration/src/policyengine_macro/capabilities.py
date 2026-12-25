@@ -397,7 +397,7 @@ MODEL_QUALITY = {
         "implementation_fidelity": _quality(
             "strong",
             "Built directly on the authors' sequence-jacobian toolkit at the "
-            "paper's production grids. The model repo's replication suite gates "
+            "paper's asset grids (nB=50, nA=70). The model repo's replication suite gates "
             "the seven Table B.III parameters (vphi after the wage-markup "
             "convention conversion), market clearing and shock-response signs "
             "against Econometrica 2021. Response magnitudes are not "

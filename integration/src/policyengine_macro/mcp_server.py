@@ -495,7 +495,7 @@ def hank_summary() -> dict:
     no solve).
 
     States what the model is (a replication of Auclert, Bardóczy,
-    Rognlie & Straub, Econometrica 2021, at the paper's production grids),
+    Rognlie & Straub, Econometrica 2021, at the paper's asset grids),
     the available shock kinds and their units, the two variants, and the
     scope limits: stylized shocks only, one published IRF magnitude matched
     and the others not validated, not a

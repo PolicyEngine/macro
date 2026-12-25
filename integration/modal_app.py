@@ -146,8 +146,8 @@ FRB_URL = "https://github.com/PolicyEngine/us-frb-model"
 HANK_URL = "https://github.com/PolicyEngine/us-hank-model"
 OBR_REVISION = "d3deaece63f72a627d0f3fc1c409c3c0ab79f9e4"
 BOE_REVISION = "f7c43397ccfc86d6fb4c4f0255bcfa9405d84781"
-FRB_REVISION = "fbc39f75c6ffaf53bb18b553b46e5079d9f6d4bd"
-HANK_REVISION = "ad50d1363ea071c4bfabc3c0a9d911fce88fdf7d"
+FRB_REVISION = "cdce9cd58faf1fc9f71d421076a7abeba318e912"
+HANK_REVISION = "1a8fa1dc874877290a9e292aaf8effae61674825"
 SOURCE_REVISION_ENV = {
     "POLICYENGINE_MACRO_SOURCE_REVISION_HANK": HANK_REVISION,
 }
