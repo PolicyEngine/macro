@@ -278,11 +278,19 @@ def obr_shock(
     the shock ends, where there is no revenue to divide by.
     Identity-passthrough and overlay runs are labelled in the payload
     (mechanical_passthrough, transmission_note, price_passthrough_note).
-    Borrowing is computed by the model but not returned. For a line of
-    government spending, nominal_consistent_note says which borrowing totals
-    rise with the shock; subsidy_residual_warning, procurement_residual_warning
-    or investment_total_warning says that another line absorbed it, so
-    borrowing did not rise by the shock.
+    Each row also has the change in public borrowing in £m that quarter
+    (delta_psnb_m is public sector net borrowing; positive = MORE borrowing)
+    with borrowing_label. Read the label first, and give it with the figure:
+    complete_within_listing or accounting_only (the amount entered; receipts
+    never respond to the economy, so it is not a full costing), artefact (do
+    not quote it), not_modelled or not_assessed (figures are null, which does
+    not mean zero). borrowing_split_label is for general, central and local
+    government. The borrowing block gives the reasons. For HHDI_ADDFACTOR the
+    figures are null: the costing entered is the first-round borrowing effect.
+    For a line of government spending, nominal_consistent_note says which
+    totals rise with the shock; subsidy_residual_warning,
+    procurement_residual_warning or investment_total_warning says that another
+    line absorbed it, so borrowing did not rise by the shock.
     Takes about one to two minutes (two solves); on a cold hosted server use
     start_job.
     """

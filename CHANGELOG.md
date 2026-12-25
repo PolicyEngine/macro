@@ -10,6 +10,12 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### OBR emulator: borrowing is returned, with a label
+
+- **Pin.** OBR `d3deaece` → `71597258` (obr-macroeconomic-model #102, #103). Every model figure is identical; the VAT notes now date the OBR's multipliers (0.35 for VAT, July 2015; 0.33 for any tax, November 2023).
+- **`obr_shock` and `score_reform(model="obr")`** return the change in public sector net borrowing, its parts and the central and local split, in £m a quarter (positive = more borrowing). Each row carries `borrowing_label`; the `borrowing` block gives the reason, the sign and the basis. Where the model has no route to borrowing the figures are `null`, not zero. That includes every household costing: the costing entered is the first-round effect.
+- **No figure is a full costing.** Receipts never respond to the economy in the listing. `/obr/validation#borrowing` explains the labels.
+
 ### BoE SVAR: the prior's lag decay corrected
 
 - **Pin.** BoE SVAR `f7c43397` → `1d854357` (boe-var-model #58). Our prior's standard deviation fell with the square of the lag. In Giannone, Lenza and Primiceri (2015) the variance does (ECB Working Paper 1494, p. 11), and the Bank's paper says it follows theirs. It was a coding mistake that shrank older quarters too hard. The tightness, 0.2, does not change. This replaces the note of 24 December that described the difference.

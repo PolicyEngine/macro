@@ -167,7 +167,18 @@ def test_obr_shock_cgg():
     assert len(res["results"]) >= 4
     # A spending increase should raise GDP in the first shocked quarter.
     assert res["results"][0]["delta_gdp_bn"] > 0
-    json.dumps(res)
+    # Borrowing rises by the cash cost: £1,250m real is £1,336m in 2025Q1.
+    assert res["results"][0]["delta_psnb_m"] == pytest.approx(1336, abs=5)
+    assert res["borrowing"]["label"] == "accounting_only"
+    json.dumps(res, allow_nan=False)
+
+
+@pytest.mark.slow
+def test_obr_household_costing_gives_no_borrowing_figure():
+    res = core.obr_shock(var="HHDI_ADDFACTOR", shock=1637.5, periods=4)
+    assert all(r["delta_psnb_m"] is None for r in res["results"])
+    assert res["borrowing"]["label"] == "not_modelled"
+    json.dumps(res, allow_nan=False)
 
 
 @pytest.mark.slow

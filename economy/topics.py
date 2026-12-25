@@ -1516,8 +1516,8 @@ def public_finances_model() -> str:
     return f"""    <div class="prose">
 {icon_items([
         ("landmark", '<strong><a href="/obr">OBR emulator</a>: shock questions, not forecasts.</strong>'),
-        ("list", f"Outputs: {registry_terms(model['outputs'])}; not borrowing or debt."),
-        ("x-circle", "No reform incidence or borrowing."),
+        ("list", f"Outputs: {registry_terms(model['outputs'])}; not debt."),
+        ("x-circle", "No reform incidence. Receipts do not respond to the economy, so no borrowing figure is a full costing."),
         ("clock", f"Baseline: {esc(model['data_vintage'].removesuffix(' baseline'))}; scenarios are deviations from it."),
     ])}
       <p class="callout"><span><strong>Predictive validation: {esc(level_label(predictive["level"]))}.</strong>
@@ -1542,7 +1542,8 @@ def public_finances_run() -> str:
       <p>
         Over MCP: {tool("list_reform_variables")} and {tool("obr_shock")}. The
         result carries the per-quarter GDP, consumption and investment
-        deviations, and nothing about borrowing, for the reason stated above.
+        deviations, and the change in borrowing with
+        <a href="/obr/validation#borrowing">a label saying what it is worth</a>.
         <a href="/connect">Connect a client →</a>
       </p>
     </div>"""

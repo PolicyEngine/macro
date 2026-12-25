@@ -265,8 +265,13 @@ def obr_shock(var, shock, periods, name, investment_closure, price_passthrough, 
         return
     click.echo(f"Reform: {res['name']}  (var={res['var']}, shock={res['shock']:+g}, "
                f"periods={res['periods']}, investment_closure={res['investment_closure']})")
+    borrowing = res.get("borrowing")
     click.echo(_table(res["results"],
-                      ["period", "delta_gdp_bn", "pct_gdp", "delta_cons_m", "delta_if_m"]))
+                      ["period", "delta_gdp_bn", "pct_gdp", "delta_cons_m", "delta_if_m"]
+                      + (["delta_psnb_m"] if borrowing else [])))
+    if borrowing:
+        click.echo(f"\nBorrowing (delta_psnb_m, positive = more): "
+                   f"{borrowing['label']}. {borrowing['reason']}")
     click.echo(f"\nCumulative GDP effect over shocked periods: "
                f"£{res['cumulative_delta_gdp_bn_over_shock_periods']}bn")
     click.echo(f"Peak GDP effect: {res['peak_pct_gdp']}% in {res['peak_period']}")
