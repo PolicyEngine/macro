@@ -41,6 +41,10 @@ def sleeps() -> dict:
     time.sleep(60)
 
 
+def fails() -> dict:
+    raise ValueError("a made-up failure")
+
+
 def ignores_exceptions() -> dict:
     while True:
         try:
@@ -53,7 +57,7 @@ def blocks_in_native_code() -> dict:
     ctypes.PyDLL(None).sleep(60)  # PyDLL keeps Python's global lock
 
 
-STAND_INS = (where, sleeps, ignores_exceptions, blocks_in_native_code)
+STAND_INS = (where, sleeps, fails, ignores_exceptions, blocks_in_native_code)
 
 
 def add_stand_ins():
@@ -183,13 +187,15 @@ async def test_a_stuck_call_is_ended_and_the_next_one_works(models, stuck, caplo
 
 @pytest.mark.parametrize("limit", [1])
 async def test_the_limit_counts_neither_idle_time_nor_waiting(models):
+    await asyncio.wrap_future(models._pool.submit(add_stand_ins))
     await call("frbus_list_variables")
     process = models._process
     await asyncio.sleep(1.5)
     models._pool.submit(time.sleep, 1.5)  # not a tool call, so it has no limit
     await call("frbus_list_variables")  # waits for longer than the limit
-    with pytest.raises(Exception):
-        await call("frbus_shock", var="NOT_A_VARIABLE", shock=1.0)
+    # Not a real model: loading one can take longer than the limit.
+    with pytest.raises(Exception, match="a made-up failure"):
+        await call("fails")
     await asyncio.sleep(1.5)
     assert await call("frbus_list_variables")
     assert models._process is process and process.is_alive()
