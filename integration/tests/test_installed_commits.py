@@ -213,6 +213,8 @@ def test_the_deployment_validation_runs_the_check():
     text = (INTEGRATION.parent / ".github" / "workflows" / "validate-deployment.yml").read_text()
     assert "run: python integration/drift/check_installed_commits.py" in text
     assert "        id: deps\n" in text
+    # The commit that was deployed: newest main may already have other pins.
+    assert "ref: ${{ github.event.workflow_run.head_sha || github.sha }}" in text
     assert "if: ${{ !cancelled() && steps.deps.outcome == 'success' }}" in text
 
 

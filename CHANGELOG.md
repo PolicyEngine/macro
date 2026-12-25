@@ -10,6 +10,12 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### Tests see the models and the deployment they are about
+
+- **Validation after a deploy** checks out the commit that was deployed, not the newest main. A model repository's merge redeploys the old main, and on 25 Dec 2026 that run was compared with pins merged a minute earlier and failed.
+- **Pull request tests** install FRB/US as well as the OBR emulator and the BoE SVAR. A pull request that changes `integration/pyproject.toml` also runs the whole suite with the slow tests.
+- **`/models/compare`** links its FRB/US and OBR sources at the pinned commits. A test rejects links to `main` in a pinned repository.
+
 ### Evaluation: five checks that had been left out
 
 - **`/evaluation`** goes from 7 passes and 10 fails to 8 and 12. New: UK shocks' share of UK GDP (passes) and UK CPI (fails) in the BoE SVAR, and DEFINE-UK's 2024 emissions against the official outturn (fails). The FRB/US transfers multiplier and US HANK's disutility of labour are shown without a verdict, with the reason. All five values were known when the rows were written (`evaluation/README.md`).
