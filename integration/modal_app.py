@@ -145,9 +145,9 @@ BOE_URL = "https://github.com/PolicyEngine/boe-var-model"
 FRB_URL = "https://github.com/PolicyEngine/us-frb-model"
 HANK_URL = "https://github.com/PolicyEngine/us-hank-model"
 OBR_REVISION = "d3deaece63f72a627d0f3fc1c409c3c0ab79f9e4"
-BOE_REVISION = "eb29c3bf01cbae561900a46bf53fb10b78e67296"
+BOE_REVISION = "339c61c5e87b2e9cdc32cdcf99026090ad79425f"
 FRB_REVISION = "1921682f70adf60e81454037fbbc934ea625e24e"
-HANK_REVISION = "e62e6cba9ac34f1547c4424c159e7f0d4a10810f"
+HANK_REVISION = "b378c26265dfefa25cc8ae66e9857cdbbcb4a1c1"
 SOURCE_REVISION_ENV = {
     "POLICYENGINE_MACRO_SOURCE_REVISION_HANK": HANK_REVISION,
 }
