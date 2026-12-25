@@ -10,6 +10,10 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### FRB/US and US HANK pins move to documentation commits
+
+- **Pins.** FRB/US `fbc39f75` → `cdce9cd5` (us-frb-model #35), US HANK `ad50d136` → `1a8fa1dc` (us-hank-model #25). Neither changes the model code, and no published figure moves. FRB/US adds one results field; US HANK rewords two evaluation notes. Rows on `/models/compare` were run at the earlier commits and keep those labels.
+
 ### OBR emulator: eight more spending lines reach borrowing
 
 - **Pin.** OBR `c1841ef3` → `d3deaece` (obr-macroeconomic-model #101). A shock to debt interest (`DICGOP`, `DIPCOP`), subsidies (`CGSUBPR`, `LATSUB`, `LASUBP`, `LASUBPR`) or the ended EU payments (`EUVAT`, `GNP4`) now raises public sector net borrowing by the shock. Before, a subsidy residual absorbed it. The baseline and every committed result file are identical, so no published figure moves.
