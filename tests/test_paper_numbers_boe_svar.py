@@ -127,6 +127,9 @@ def test_the_corrected_prior_figures_match_the_check():
         f"{cpi['rmse']:.2f} percentage points ({cpi['rmse_lowest']:.2f}--"
         f"{cpi['rmse_highest']:.2f} across seeds), against {old['cpi']['rmse']:.2f}"
     ) in RESULTS
+    assert f"or {cpi['rmse']:.2f} for CPI inflation with the corrected prior" in COMPARISON
+    last = f"CPI median for 2026Q1 is {cpi['medians'][-1]:.1f} per cent"
+    assert last in COMPARISON
     assert f"({new['gdp']['rmse']:.2f} against {old['gdp']['rmse']:.2f})" in RESULTS
     assert (
         f"from {late_old['cpi']['rmse']:.2f} to {late['cpi']['rmse']:.2f}" in RESULTS
