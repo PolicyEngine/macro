@@ -224,9 +224,10 @@ def test_workflows_name_no_model_repository(repo_root):
         and any(name.lower() in line.lower() for name in repositories)
     ]
     assert not named, "\n".join(named)
-    for name in ("test-integration.yml", "publish-pypi.yml"):
+    for name, models in (("test-integration.yml", "obr-macro boe-svar frb-us"),
+                         ("publish-pypi.yml", "obr-macro boe-svar")):
         text = (repo_root / ".github" / "workflows" / name).read_text()
-        assert "python drift/pinned_requirements.py obr-macro boe-svar > " in text, name
+        assert f"python drift/pinned_requirements.py {models} > " in text, name
 
 
 def test_readme_links_to_repo_paths_that_exist(repo_root):

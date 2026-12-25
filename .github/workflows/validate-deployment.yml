@@ -63,7 +63,12 @@ jobs:
     # schedule/manual runs always validate.
     if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     steps:
+      # After a deploy, the commit that was deployed, not the newest main: a
+      # model repository's merge redeploys the old main, and a merge here can
+      # land before this starts (it failed that way on 25 Dec 2026).
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: actions/setup-python@v6
         with:
           python-version: "3.13"

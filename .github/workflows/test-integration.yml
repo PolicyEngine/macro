@@ -2,7 +2,7 @@ name: Integration tests
 
 # Fast wiring/integration suite for the policyengine-macro integration layer. Runs on
 # PRs and pushes that touch integration/**. It installs the base policyengine-macro
-# package plus the two lightweight model repos (OBR emulator + UK SVAR) so the
+# package plus the lightweight model repos (OBR emulator + UK SVAR) so the
 # real OBR/SVAR wiring is exercised, but NOT the heavy PolicyEngine country
 # models — those (and every full model solve) are marked `slow` and skipped by
 # default, and are covered by local `pytest --runslow` and by the post-deploy
@@ -38,17 +38,19 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
-      - name: Install policyengine-macro + the two lightweight model repos
+      - name: Install policyengine-macro + the lightweight model repos
         run: |
           python -m pip install --upgrade pip
           # Base package (click, numpy, pandas, mcp) + pytest.
           pip install -e . pytest
           # OBR emulator and UK SVAR ship their data and are light (numpy/
           # pandas/scipy); install so the real OBR/SVAR wiring is exercised.
+          # FRB/US too: without it every FRB/US call fails at once, which hid a
+          # test that could not pass where the model is installed.
           # PolicyEngine (heavy) is intentionally omitted: its adapters are
           # covered by pure-Python and mocked tests, and full runs are `slow`.
           # At the commits in pyproject.toml, which the hosted server also runs.
-          python drift/pinned_requirements.py obr-macro boe-svar > "$RUNNER_TEMP/models.txt"
+          python drift/pinned_requirements.py obr-macro boe-svar frb-us > "$RUNNER_TEMP/models.txt"
           pip install -r "$RUNNER_TEMP/models.txt"
       # HARD GATE 1: the published MCP tool surface. Runs before the rest of
       # the suite and needs no model installs, so a tool added, removed or

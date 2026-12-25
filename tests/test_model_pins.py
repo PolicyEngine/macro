@@ -110,3 +110,11 @@ def test_commit_links_into_pinned_repositories_name_the_pin(pages):
         "(move them, or list the pair in HISTORICAL_PINS with the reason):\n  "
         + "\n  ".join(stale)
     )
+
+
+def test_no_link_into_a_pinned_repository_follows_main(pages):
+    """``blob/main`` moves under the page: the file it cites can change or go."""
+    repos = "|".join(re.escape(repo) for repo, _ in PINS.values())
+    moving = re.compile(rf"github\.com/(?:{repos})/(?:blob|tree|raw)/main\b")
+    found = [f"{page.rel}: {m.group(0)}" for page in pages for m in moving.finditer(page.source)]
+    assert not found, "link the pinned commit instead:\n  " + "\n  ".join(found)
