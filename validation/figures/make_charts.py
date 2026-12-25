@@ -37,6 +37,7 @@ sys.path.insert(0, str(ROOT))
 import chartkit  # noqa: E402  (stdlib-only, repo root)
 sys.path.insert(0, str(ROOT / "tools"))
 from model_hero import model_pins  # noqa: E402  the commits integration/pyproject.toml installs
+import svar_numbers  # noqa: E402  reads the SVAR's committed results
 
 
 # ---------------------------------------------------------------- helpers
@@ -69,8 +70,11 @@ def load_obr_anchored():
 
 def load_svar():
     """Global-shock FEVD shares at the 1-year horizon, ours vs the paper."""
-    d = json.loads((ROOT / "papers" / "boe-svar" / "figures" / "comparison_numbers.json").read_text())
-    return d["production_artifact"], d["paper"]
+    checks = {c["id"]: c for c in json.loads(
+        (ROOT / "evaluation" / "sources" / "boe-svar.json").read_text())["checks"]}
+    rows = {v: checks[f"fevd_global_share_uk_{v}"] for v in ("gdp", "cpi")}
+    return ({v: 100 * c["value"] for v, c in rows.items()},
+            {v: 100 * c["benchmark"]["value"] for v, c in rows.items()})
 
 
 def load_levels(name, cols):
@@ -164,7 +168,7 @@ def load_define_emissions():
 def load_rolling_eval():
     """Expanding-window forecast skill against a random walk with drift.
 
-    Source: papers/boe-svar/figures/rolling_evaluation.json, which stores, per
+    Source: evaluation/sources/boe-svar/rolling_evaluation.json, which stores, per
     horizon, ``relative_rmse_vs_drift_by_variable`` (model RMSE / benchmark
     RMSE; below 1 means the model wins) and ``dm_pvalue_vs_drift_by_variable``
     (Diebold-Mariano p-value for that difference).
@@ -174,7 +178,7 @@ def load_rolling_eval():
     worse than it is, and the model's advantage shrinks against drift.
     """
     d = json.loads(
-        (ROOT / "papers" / "boe-svar" / "figures" / "rolling_evaluation.json").read_text()
+        (ROOT / "evaluation" / "sources" / "boe-svar" / "rolling_evaluation.json").read_text()
     )
     horizons = sorted(d["horizons"], key=lambda h: h["horizon"])
     ratio = {h["horizon"]: h["relative_rmse_vs_drift_by_variable"] for h in horizons}
@@ -384,8 +388,7 @@ def chart_pe_costing():
 
 def chart_svar_fevd():
     ours, paper = load_svar()
-    d = json.loads((ROOT / "papers" / "boe-svar" / "figures" / "comparison_numbers.json").read_text())
-    fast = d["pull_request_check"]
+    band = {v: svar_numbers.summary()[f"{v}_global"][1:] for v in ("gdp", "cpi")}
     fan = json.loads(
         (ROOT / "papers" / "boe-svar" / "figures" / "figure_numbers.json").read_text()
     )
@@ -397,11 +400,6 @@ def chart_svar_fevd():
          "bars": [{"name": "ours", "value": ours["cpi"], "series": 1},
                   {"name": "paper", "value": paper["cpi"], "series": 2}]},
     ]
-    # The production run's draws (10,000 drawn, 652 accepted, ESS 267.8) are in
-    # boe-var-model results/summary.md at f7c4339, not in this artifact, so the
-    # chart does not restate them. The 68% bands are the pull-request
-    # check's, and are labelled as such rather than attached to the
-    # production bars as if they had been measured on them.
     # The sign of the gap is data, not a constant: the CPI share was 8.5 points
     # short until boe-var-model #34, then 2.0 above, 0.1 short with the
     # corrected weights, and 2.2 above with world CPI on full quarters. A description that hard-codes "short" would have gone on saying so.
@@ -414,11 +412,9 @@ def chart_svar_fevd():
             f"artifact gives {ours['gdp']:.1f}% against the paper's {paper['gdp']:.1f}%, "
             f"{_gap(ours['gdp'], paper['gdp'])}; for CPI, {ours['cpi']:.1f}% "
             f"against {paper['cpi']:.1f}%, {_gap(ours['cpi'], paper['cpi'])}. "
-            f"Neither gap is resolvable: on the {fast['n_draws']:,}-draw pull-request check the "
-            f"68 per cent posterior band on the same share runs {fast['gdp_68_band_pct'][0]:.0f} "
-            f"to {fast['gdp_68_band_pct'][1]:.0f} per cent for GDP and "
-            f"{fast['cpi_68_band_pct'][0]:.0f} to {fast['cpi_68_band_pct'][1]:.0f} per cent for "
-            f"CPI, both far wider than either gap, and the paper's values are read off its "
+            f"Neither gap is resolvable: in the same run the 68 per cent posterior band "
+            f"runs {band['gdp'][0]} to {band['gdp'][1]} per cent for GDP and "
+            f"{band['cpi'][0]} to {band['cpi'][1]} per cent for CPI, both far wider than either gap, and the paper's values are read off its "
             f"figure and approximate. This comparison and the fan chart elsewhere on this page "
             f"are different runs: the fan chart is the frozen 2024Q2-edge run of "
             f"{fan['n_draws']:,} draws at seed {fan['seed']}.")
@@ -1082,7 +1078,7 @@ def chart_svar_winrate():
 
 def chart_svar_coverage():
     data = json.loads(
-        (ROOT / "papers" / "boe-svar" / "figures" / "coverage_evaluation.json").read_text()
+        (ROOT / "evaluation" / "sources" / "boe-svar" / "coverage_evaluation.json").read_text()
     )
     cov = data["coverage"]
     horizons = list(range(1, data["horizons"] + 1))
@@ -1367,7 +1363,8 @@ BUILDERS = [
 ]
 
 
-SVAR = "papers/boe-svar/figures/"
+SVAR = "papers/boe-svar/figures/"        # frozen with the paper
+SVAR_NOW = "evaluation/sources/boe-svar/"  # copied at the pinned commit
 OBR = "papers/obr-macro/figures/"
 TRANSCRIBED = "validation/figures/chart_data.json"
 
@@ -1389,16 +1386,17 @@ SOURCES = {
                     "Emulator and EFO: the first file. ONS outturns: the pinned vintage file, which "
                     "<code>chart_data.json</code> names. The paper scored "
                     "against the 14 May 2026 first estimate (0.1, 0.2, 0.2 and 0.6)."),
-    "svar-fevd": ((SVAR + "comparison_numbers.json", SVAR + "figure_numbers.json"), ("svar", "results/summary.md"),
-                  "The bars come from <code>comparison_numbers.json</code>. The chart&rsquo;s text description also "
-                  "quotes the smaller run in <code>figure_numbers.json</code>."),
+    "svar-fevd": (("evaluation/sources/boe-svar.json", SVAR_NOW + "summary.md", SVAR + "figure_numbers.json"),
+                  ("svar", "results/summary.md"),
+                  "The bars come from <code>boe-svar.json</code> and the bands from <code>summary.md</code>. The "
+                  "chart&rsquo;s text description also quotes the smaller run in <code>figure_numbers.json</code>."),
     "svar-fan": ((SVAR + "figure_numbers.json", SVAR + "make_figures.py"), None,
                  "Medians and bands: <code>figure_numbers.json</code>. ONS outturns: the <code>outturn_gdp</code> and "
                  "<code>outturn_cpi</code> lists in <code>make_figures.py</code>."),
-    "svar-coverage": ((SVAR + "coverage_evaluation.json",), ("svar", "results/coverage_evaluation.json"), ""),
-    "svar-skill-all": ((SVAR + "rolling_evaluation.json",), ("svar", "results/rolling_evaluation.json"),
+    "svar-coverage": ((SVAR_NOW + "coverage_evaluation.json",), ("svar", "results/coverage_evaluation.json"), ""),
+    "svar-skill-all": ((SVAR_NOW + "rolling_evaluation.json",), ("svar", "results/rolling_evaluation.json"),
                        "Shares of squared error by origin: <code>worst_origin_mse_share.drift</code>."),
-    "svar-winrate": ((SVAR + "rolling_evaluation.json",), ("svar", "results/rolling_evaluation.json"), ""),
+    "svar-winrate": ((SVAR_NOW + "rolling_evaluation.json",), ("svar", "results/rolling_evaluation.json"), ""),
     "frbus-residuals": ((TRANSCRIBED,), ("frb-us", "VALIDATION.md"), ""),
     "hank-targets": (("papers/us-hank/figures/replication.json",), ("us-hank", "docs/VALIDATION.md"), ""),
     "define-emissions": (("validation/figures/data/define_emissions_divergence.csv", TRANSCRIBED), None,

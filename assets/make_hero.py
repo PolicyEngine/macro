@@ -64,7 +64,7 @@ def load_fan():
     payload = json.loads(SRC.read_text())
     table = payload["forecast"]
     quarters = list(table)
-    k = json.loads(CALIBRATION.read_text())["k"]["gdp"]
+    k = chartkit.band_factors(json.loads(CALIBRATION.read_text()), "gdp", payload["source_round"])
     edge = _qi(payload["data_edge"])
     med, lo68, hi68, lo90, hi90 = [], [], [], [], []
     for q in quarters:

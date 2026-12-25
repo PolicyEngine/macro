@@ -4,7 +4,7 @@
   "date": "2026-12-24",
   "title": "Same question, every model: cross-model scenario battery",
   "issue": "https://github.com/PolicyEngine/macro/issues/213",
-  "about": "Battery run on 6 Nov 2026 on the hosted PolicyEngine Macro MCP (adapter 0.2.0). Cells with a stored path were fetched for this file; cells marked 'battery' are the values from the same day's battery (macro#213), stored with their exact call. Committed cells are read from a model repository's own outputs, with no solve. The FRB/US, US HANK and SVAR rows were refreshed on 24 Dec 2026. Regenerate the FRB/US and US HANK cells with models/compare/run_battery.py --refresh.",
+  "about": "Battery run on 6 Nov 2026 on the hosted PolicyEngine Macro MCP (adapter 0.2.0). Cells with a stored path were fetched for this file; cells marked 'battery' are the values from the same day's battery (macro#213), stored with their exact call. Committed cells are read from a model repository's own outputs, with no solve. The FRB/US and US HANK rows were refreshed on 24 Dec 2026 and the SVAR row on 25 Dec 2026. Regenerate the FRB/US and US HANK cells with models/compare/run_battery.py --refresh.",
   "models": {
     "obr": {
       "name": "OBR emulator",
@@ -18,7 +18,7 @@
       "country": "UK",
       "href": "/svar",
       "repo": "https://github.com/PolicyEngine/boe-var-model",
-      "revision": "f7c4339 (world CPI on full quarters; +100bp row from results/irf_reference.json: 10,000 draws, seed 20260812, 652 accepted, effective sample size 267.8)"
+      "revision": "1d85435 (prior corrected 25 Dec 2026; +100bp row from results/irf_reference.json: 10,000 draws, seed 20260812, 586 accepted, effective sample size 236.8)"
     },
     "frb-us": {
       "name": "FRB/US",
@@ -165,7 +165,7 @@
           },
           {
             "label": "Monetary response",
-            "text": "In the benchmark the rate returns after a year by assumption. The OBR emulator has no policy rule and no price response, so nothing feeds back to the rate. In the SVAR the Bank's usual reaction is part of the estimated dynamics and the rate stays high, so more tightening accumulates: per pp-quarter the gap narrows from 5–8× to 2–4×."
+            "text": "In the benchmark the rate returns after a year by assumption. The OBR emulator has no policy rule and no price response, so nothing feeds back to the rate. In the SVAR the Bank's usual reaction is part of the estimated dynamics and the rate stays high, so more tightening accumulates: per pp-quarter the gap narrows from 4–7× to 2–3×."
           },
           {
             "label": "What narrows the gap, OBR emulator",
@@ -177,10 +177,10 @@
           },
           {
             "label": "What narrows the gap, BoE SVAR",
-            "text": "Part of it is the replication, not the method. For a one-standard-deviation surprise (8bp on Bank Rate on impact in the Bank's paper, 9bp in the replication), the paper's GDP response is −0.12% on impact and fades to −0.07% by five years, while the replication's persists: −0.14% on impact, −0.14% at two years and −0.16% at five. The paper's medians are read from its figures. The row above is the same run, with the surprise normalised to 25bp on impact. Scaled to 100bp the same way, the paper's own figure is also above the 1999 range. Open.",
+            "text": "Part of it is the replication, not the method. For a one-standard-deviation surprise (8bp on Bank Rate on impact in the Bank's paper, 9bp in the replication), the paper's GDP response is −0.12% on impact and fades to −0.07% by five years, while the replication's persists: −0.14% on impact, −0.13% at two years and −0.12% at five. The paper's medians are read from its figures. The row above is the same run, with the surprise normalised to 25bp on impact. Scaled to 100bp the same way, the paper's own figure is also above the 1999 range. Open.",
             "source": {
-              "label": "boe-var-model results/irf_vs_paper.md at f7c4339",
-              "url": "https://github.com/PolicyEngine/boe-var-model/blob/f7c43397ccfc86d6fb4c4f0255bcfa9405d84781/results/irf_vs_paper.md"
+              "label": "boe-var-model results/irf_vs_paper.md at 1d85435",
+              "url": "https://github.com/PolicyEngine/boe-var-model/blob/1d854357090d845f7929cb6a4930611251111bb2/results/irf_vs_paper.md"
             }
           }
         ]
@@ -232,7 +232,7 @@
           "status": "answered",
           "short": {
             "tag": "Off, sign right",
-            "why": "5–8× the BoE peak; 2–4× per pp-quarter",
+            "why": "4–7× the BoE peak; 2–3× per pp-quarter",
             "timing": "On impact, no reversion",
             "gdp": "h = 8",
             "inflation": "CPI level, h = 20"
@@ -243,28 +243,28 @@
             "args": {
               "shock": "UK monetary-policy shock normalised to +25bp on Bank Rate on impact (one s.d. is about 9bp), scaled ×4"
             },
-            "date": "2026-12-24",
-            "source": "https://github.com/PolicyEngine/boe-var-model/blob/f7c43397ccfc86d6fb4c4f0255bcfa9405d84781/results/irf_reference.json",
-            "label": "committed output at boe-var-model f7c4339"
+            "date": "2026-12-25",
+            "source": "https://github.com/PolicyEngine/boe-var-model/blob/1d854357090d845f7929cb6a4930611251111bb2/results/irf_reference.json",
+            "label": "committed output at boe-var-model 1d85435"
           },
-          "rate_path": "+25bp on impact, still +0.18pp at h = 12 (a unit root: the rate does not revert); about 2.2 pp-quarters over h = 0–8 per 25bp",
+          "rate_path": "+25bp on impact, still +0.12pp at h = 12 (a unit root: the rate does not revert); about 2.3 pp-quarters over h = 0–8 per 25bp",
           "pp_quarters": null,
           "gdp": {
-            "value": -1.7,
-            "units": "% of GDP, at h = 8, scaled from −0.41% per 25bp",
+            "value": -1.5,
+            "units": "% of GDP, at h = 8, scaled from −0.37% per 25bp",
             "when": "h = 8"
           },
           "inflation": {
-            "value": -2.5,
-            "units": "% on the CPI level at h = 20, scaled from −0.62% per 25bp",
+            "value": -3.7,
+            "units": "% on the CPI level at h = 20, scaled from −0.92% per 25bp",
             "measure": "CPI level, still falling"
           },
-          "timing": "On impact (−0.41% per 25bp), −0.41% at h = 8; no reversion within 5 years",
-          "gdp_per_ppq": 0.19,
+          "timing": "On impact (−0.42% per 25bp), −0.37% at h = 8; no reversion within 5 years",
+          "gdp_per_ppq": 0.16,
           "verdict": "off",
           "verdict_label": "Off, sign right",
-          "reason": "At h = 8 GDP is −1.7% (scaled to 100bp) against the BoE's −0.2% to −0.35% after about a year: 5–8× the peak, or 2–4× per pp-quarter once the SVAR's longer rate path is allowed for. The effect is there on impact, is about the same at h = 8 and does not revert within 5 years (the rate path has a unit root), against the BoE's fullest effect after about a year.",
-          "draws": "The medians are from the published replication run: 10,000 posterior draws, seed 20260812, 652 accepted, importance-weighted, effective sample size 267.8 (results/irf_reference.json at f7c4339). A one-standard-deviation surprise raises Bank Rate 9bp on impact and lowers GDP by 0.14% on impact and 0.14% at h = 8; the row divides the median responses by the median Bank Rate response. The paper's own median, read from its Figure 3, is −0.12% on impact, fading to −0.07% by h = 20 (results/irf_vs_paper.md). Until 24 Dec 2026 this row used the fast test fixture (600 draws, unweighted) and read −1.6%. The published run read −1.8% before world CPI was rebuilt on full quarters the same day; the difference is simulation noise from a new set of accepted draws.",
+          "reason": "At h = 8 GDP is −1.5% (scaled to 100bp) against the BoE's −0.2% to −0.35% after about a year: 4–7× the peak, or 2–3× per pp-quarter once the SVAR's longer rate path is allowed for. The effect is there on impact, is about the same at h = 8 and does not revert within 5 years (the rate path has a unit root), against the BoE's fullest effect after about a year.",
+          "draws": "The medians are from the published replication run: 10,000 posterior draws, seed 20260812, 586 accepted, importance-weighted, effective sample size 236.8 (results/irf_reference.json at 1d85435). A one-standard-deviation surprise raises Bank Rate 9bp on impact and lowers GDP by 0.14% on impact and 0.13% at h = 8; the row divides the median responses by the median Bank Rate response. The paper's own median, read from its Figure 3, is −0.12% on impact, fading to −0.07% by h = 20 (results/irf_vs_paper.md). Before the prior was corrected on 25 Dec 2026 the published run read −1.7% for GDP and −2.5% for the CPI level (boe-var-model #57). The 68% band for GDP now includes zero from two quarters after the shock.",
           "issue": "boe-11"
         },
         {

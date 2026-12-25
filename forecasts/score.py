@@ -657,10 +657,9 @@ def latest_edition(editions, fixed, variable, period):
 BAND_CALIBRATION = HERE / "band_calibration.json"
 
 
-def _calibration_k(variable: str) -> dict[str, dict[str, float]]:
-    """Per-horizon widening factors from forecasts/band_calibration.json."""
-    cal = json.loads(BAND_CALIBRATION.read_text())
-    return cal["k"][variable]
+def _calibration_k(variable: str, round_id: str) -> dict[str, dict[str, float]]:
+    """Per-horizon widening factors for one archived round."""
+    return chartkit.band_factors(json.loads(BAND_CALIBRATION.read_text()), variable, round_id)
 
 
 def _quarter_index(period: str) -> int:
@@ -680,7 +679,7 @@ def build_vs_official(variable: str) -> list[dict]:
     rnd = on_simple_basis(rnd)
     fixed = _parse_utc(rnd.get("archived_utc") or "")
     edge = _quarter_index(rnd["information_set"]["data_edge"])
-    k = _calibration_k(variable)
+    k = _calibration_k(variable, SVAR_ROUND.parent.name)
     rows = []
     for period in sorted(rnd["forecast"]):
         efo = latest_edition(OBR_EDITIONS(), fixed, variable, period)
@@ -1167,6 +1166,16 @@ def _gap_days(a: str, b: str) -> int:
     return (_dt.date.fromisoformat(b) - _dt.date.fromisoformat(a)).days
 
 
+SVAR_MODELS = {"boe-svar", "okun-unemployment"}
+PRIOR_CORRECTED = "2026-12-25"  # boe-var-model #57
+
+
+def made_before_the_prior_was_corrected(round_id: str) -> bool:
+    """The boundary the fans use: ``rounds_until`` in band_calibration.json."""
+    calibration = json.loads(BAND_CALIBRATION.read_text())
+    return round_id <= max(block["rounds_until"] for block in calibration["earlier"])
+
+
 def render_rounds(card: dict) -> str:
     """The archive as a timeline: one node per round, oldest first.
 
@@ -1212,6 +1221,16 @@ def render_rounds(card: dict) -> str:
             "</div></div></li>"
         )
     items.append("      </ol>")
+    # The scoreboard compares rounds, so say where the model behind them changed.
+    before = [d for d in details if d["model"] in SVAR_MODELS and made_before_the_prior_was_corrected(d["round_id"])]
+    if before:
+        items.append(
+            f'      <p class="fc-warn" id="model-change">{icon("alert")}<span><strong>Model change on '
+            f'{esc(chartkit.short_date(PRIOR_CORRECTED))}:</strong> '
+            f'the BoE SVAR&rsquo;s prior was corrected (<a href="/svar/validation#prior-fix">what changed</a>). '
+            f'{"All" if len(before) == len(details) else "The first"} {len(before)} rounds '
+            'here were made before it and stay as archived, so compare them with later rounds with care.</span></p>'
+        )
     return "\n".join(items)
 
 

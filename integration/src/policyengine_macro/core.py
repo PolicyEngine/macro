@@ -1808,6 +1808,10 @@ _SVAR_EST_END = "2025Q1"
 # 500 -> 29, ESS 10.8; 1000 -> 68, ESS 23.5; 2000 -> 136, ESS 43.3; 3500 ->
 # 249, ESS 90.6; 4000 -> 286, ESS 104.2; 6000 -> 420, ESS 162.9; 10000 -> 696,
 # ESS 264.8.
+# With the lag decay of the prior corrected (boe-var-model #57, 25 Dec 2026):
+# 500 -> 27, ESS 10.6; 1000 -> 51, ESS 21.9; 2000 -> 120, ESS 60.4; 3500 ->
+# 217, ESS 97.7; 4000 -> 250, ESS 111.6; 6000 -> 368, ESS 168.9; 10000 -> 580,
+# ESS 227.6 ("by_draws" in papers/boe-svar/figures/draw_count_comparison.json).
 # The whole estimate takes about 5 seconds locally and on a GitHub runner; a
 # cold hosted call is not timed yet. This constant is the only place the
 # default is set: the MCP tools and the CLI read it. A run whose ESS is below

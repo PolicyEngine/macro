@@ -10,6 +10,23 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### BoE SVAR: the prior's lag decay corrected
+
+- **Pin.** BoE SVAR `f7c43397` → `1d854357` (boe-var-model #58). Our prior's standard deviation fell with the square of the lag. In Giannone, Lenza and Primiceri (2015) the variance does (ECB Working Paper 1494, p. 11), and the Bank's paper says it follows theirs. It was a coding mistake that shrank older quarters too hard. The tightness, 0.2, does not change. This replaces the note of 24 December that described the difference.
+- **`/evaluation`.** The global share of UK GDP variance goes from pass to fail: 37.7% → 34.1% against about 40%, with a 5pp rule. No other verdict and no rule changes. The average over 256 seeds is 34.8%.
+- **Published run.** 586 accepted draws (was 652), ESS 236.8 (267.8). Global share of UK CPI variance 52.2 → 51.3%. Monetary policy is now the smallest domestic shock to GDP. The paper's median responses are inside our 90% set at 100% of points (92%). The +100bp row on `/models/compare` goes from −1.7 to −1.5% for GDP and from −2.5 to −3.7% for the CPI level. The 68% band for GDP includes zero from two quarters after the shock.
+- **What it costs.** The average density score (CRPS) is 2.4% worse, or 0.9% without forecasts made in 2020Q2. Without Covid dummies, GDP forecasts eight quarters ahead have 1.62 times the error of no-change (1.05). Published forecasts carry the dummies.
+- **Hosted forecast.** 580 accepted draws (696), ESS 227.6 (264.8). Real GDP growth in 2026Q3 goes 1.584 → 1.638% and CPI inflation 2.911 → 2.951%. Medians move by up to 0.18pp for GDP and 0.33pp for CPI. The canary follows. The shock probabilities for 2026Q2 are re-run: world supply is now negative at 71%.
+- **Archived rounds and their fans do not change.** Each round keeps the widening factors of the model that made it (`earlier` in `forecasts/band_calibration.json`). `/forecasts` marks the date of the change.
+- **Working paper.** Not updated. Its page, and every link to it on `/svar`, say that it was written before the correction. Its figures are frozen in `papers/boe-svar/frozen/` with their commit, and a test checks the paper against those files.
+- **Links into a hidden tab.** A link to something in an unselected tab, such as `/svar#more-draws`, now opens that tab.
+- **Run records** name the commit that was run. The hosted figures were run at `3bd8352`, whose model code and data are those of the pin.
+- **`tools/svar_numbers.py`** fills the SVAR figures on the pages, in `/models/compare` and in the model registry from the model's results at the pin, and fails when a sentence stops being true.
+
+### FRB/US: Ramey (2019) quoted from its abstract
+
+- **`/frb-us/validation`** quoted "a surprisingly narrow range". The abstract says "a fairly narrow range". No figure changes.
+
 ### Evaluation page: which choices are ours
 
 - **`/evaluation`** now says that we set the benchmarks, tolerances and thresholds ourselves on 24 December 2026, with the models' values already known. Each rule that uses our own tolerance or threshold says so. `evaluation/README.md` lists the rows that lost a verdict when the benchmarks were first fixed, and the change to the random-walk rule. No rule, tolerance, role, benchmark or verdict changes.

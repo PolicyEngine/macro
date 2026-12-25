@@ -26,16 +26,16 @@
     "path": "results/rolling_evaluation.json",
     "test": "tests/test_evaluation_json.py::test_no_forecast_beats_the_drifting_random_walk_after_adjustment"
    },
-   "note": "Counts forecasts with an RMSE ratio below 1 and a Benjamini-Hochberg q below 0.05. 47 of 64 ratios are below 1, with a median of 0.974, but the smallest q is 0.387, so none of the gains is statistically distinguishable from zero. Published specification, 50 origins, final revised data."
+   "note": "Counts forecasts with an RMSE ratio below 1 and a Benjamini-Hochberg q below 0.05. 35 of 64 ratios are below 1, with a median of 0.994, but the smallest q is 0.703, so none of the gains is statistically distinguishable from zero. Published specification, 50 origins, final revised data."
   },
   {
    "id": "coverage_90_raw",
    "role": "held_out",
-   "value": 0.7659,
+   "value": 0.7809,
    "unit": "share",
    "interval": [
-    0.6316,
-    0.8641
+    0.6613,
+    0.87
    ],
    "benchmark": {
     "kind": "nominal",
@@ -58,11 +58,11 @@
   {
    "id": "coverage_68_raw",
    "role": "held_out",
-   "value": 0.6169,
+   "value": 0.6206,
    "unit": "share",
    "interval": [
-    0.4766,
-    0.7447
+    0.4856,
+    0.7391
    ],
    "benchmark": {
     "kind": "nominal",
@@ -85,11 +85,11 @@
   {
    "id": "coverage_90_split_sample",
    "role": "held_out",
-   "value": 0.8252,
+   "value": 0.8433,
    "unit": "share",
    "interval": [
-    0.6747,
-    0.9517
+    0.7147,
+    0.9521
    ],
    "benchmark": {
     "kind": "nominal",
@@ -112,7 +112,7 @@
   {
    "id": "band_factor_full_sample",
    "role": "calibration_target",
-   "value": 1.4085,
+   "value": 1.361,
    "unit": "multiple of band half-width",
    "interval": null,
    "benchmark": {
@@ -131,16 +131,16 @@
     "path": "results/coverage_evaluation.json",
     "test": "tests/test_evaluation_json.py::test_band_factor_is_the_mean_of_the_committed_factors"
    },
-   "note": "Mean of the 90% band factors over 8 variables and 8 horizons (0.80 to 2.33). Each factor is fitted to past forecast errors on all origins, so coverage after applying it on the same origins is not a test."
+   "note": "Mean of the 90% band factors over 8 variables and 8 horizons (0.87 to 2.33). Each factor is fitted to past forecast errors on all origins, so coverage after applying it on the same origins is not a test."
   },
   {
    "id": "fevd_global_share_uk_gdp",
    "role": "held_out",
-   "value": 0.377,
+   "value": 0.341,
    "unit": "share",
    "interval": [
-    0.145,
-    0.665
+    0.124,
+    0.655
    ],
    "benchmark": {
     "kind": "point",
@@ -158,16 +158,16 @@
     "path": "results/summary.md",
     "test": "tests/test_evaluation_json.py::test_fevd_shares_are_the_committed_posterior_means"
    },
-   "note": "Posterior mean share of the 4-quarter-ahead forecast-error variance due to the world demand, energy and supply shocks. The paper gives a rounded share one year after the shocks and calls the last two world supply-side shocks. Variance shares do not depend on shock size. The interval is the 90% posterior band, not a sampling interval. It is wide, so a close mean is weak evidence. World GDP and CPI are proxies for unpublished Bank series, and the sample ends in 2025Q1, not 2023Q2."
+   "note": "Posterior mean share of the 4-quarter-ahead forecast-error variance due to the world demand, energy and supply shocks. The paper gives a rounded share one year after the shocks and calls the last two world supply-side shocks. Variance shares do not depend on shock size. The interval is the 90% posterior band, not a sampling interval. It is wide, so a close mean is weak evidence. World GDP and CPI are proxies for unpublished Bank series, and the sample ends in 2025Q1, not 2023Q2. The tolerance of 5 points either side is ours; the paper gives none."
   },
   {
    "id": "fevd_global_share_uk_cpi",
    "role": "held_out",
-   "value": 0.522,
+   "value": 0.513,
    "unit": "share",
    "interval": [
-    0.215,
-    0.786
+    0.149,
+    0.752
    ],
    "benchmark": {
     "kind": "point",
@@ -185,12 +185,12 @@
     "path": "results/summary.md",
     "test": "tests/test_evaluation_json.py::test_fevd_shares_are_the_committed_posterior_means"
    },
-   "note": "Posterior mean share of the 4-quarter-ahead forecast-error variance due to the world demand, energy and supply shocks. The paper gives a rounded share one year after the shocks and calls the last two world supply-side shocks. Variance shares do not depend on shock size. The interval is the 90% posterior band, not a sampling interval. It is wide, so a close mean is weak evidence. World GDP and CPI are proxies for unpublished Bank series, and the sample ends in 2025Q1, not 2023Q2."
+   "note": "Posterior mean share of the 4-quarter-ahead forecast-error variance due to the world demand, energy and supply shocks. The paper gives a rounded share one year after the shocks and calls the last two world supply-side shocks. Variance shares do not depend on shock size. The interval is the 90% posterior band, not a sampling interval. It is wide, so a close mean is weak evidence. World GDP and CPI are proxies for unpublished Bank series, and the sample ends in 2025Q1, not 2023Q2. The tolerance of 5 points either side is ours; the paper gives none. This share was 41.5%, outside the tolerance, until the world CPI proxy was seasonally adjusted (data of 17 November 2026, PR #34); it was then 52.0%. The reason recorded for that change was a test for seasonality, not closeness to the paper. Both figures predate later corrections to the importance weights and the prior. The same paragraph of the paper puts domestic shocks at around 40% for both CPI and real GDP. Here they are 26.4% and 41.8%. No check covers the domestic shares."
   },
   {
    "id": "irf_medians_vs_paper",
    "role": "figure_read",
-   "value": 0.9206,
+   "value": 1.0,
    "unit": "share",
    "interval": null,
    "benchmark": {
@@ -209,7 +209,7 @@
     "path": "results/irf_reference.json",
     "test": "tests/test_irf_benchmark.py"
    },
-   "note": "Share of 1008 points (6 shocks, 8 variables, quarters 0 to 20) where the paper's median is inside this model's 90% set. Both are responses in levels to a one-standard-deviation shock. The paper's medians were read from the figures, so there is no verdict. The share rises when this model's sets widen, so it is not a measure of accuracy. Medians agree in sign at 83% of points."
+   "note": "Share of 1008 points (6 shocks, 8 variables, quarters 0 to 20) where the paper's median is inside this model's 90% set. Both are responses in levels to a one-standard-deviation shock. The paper's medians were read from the figures, so there is no verdict. The share rises when this model's sets widen, so it is not a measure of accuracy. Medians agree in sign at 86% of points."
   },
   {
    "id": "sign_zero_restrictions",

@@ -202,6 +202,18 @@ def source_block(source: str, short: str | None = None) -> str:
     )
 
 
+def band_factors(calibration: dict, variable: str, round_id: str) -> dict[str, dict[str, float]]:
+    """The widening factors (forecasts/band_calibration.json) for one archived round.
+
+    The factors belong to the model version that made the round. Rounds up to a
+    ``rounds_until`` date in ``earlier`` use the factors kept there.
+    """
+    for block in sorted(calibration.get("earlier", []), key=lambda b: b["rounds_until"]):
+        if round_id <= block["rounds_until"]:
+            return block["k"][variable]
+    return calibration["k"][variable]
+
+
 def file_source(local: tuple[str, ...], upstream: tuple[str, str, str] | None = None, note: str = "") -> str:
     """The source line of a chart drawn from committed files, every file a link.
 
