@@ -100,7 +100,7 @@
     "path": "scripts/build_evaluation.py",
     "test": "tests/test_scenarios.py::test_spending_tax_path_and_multiplier_are_pinned"
    },
-   "note": "Spending up 1% of quarterly GDP, persistence 0.8, paid for in full each quarter by a tax on labour. NOT LIKE FOR LIKE: Ramey's estimates are mostly cumulative over 0 to 20 quarters and mix ways of paying. The model's 20-quarter cumulative multiplier is -0.015; the nonlinear impact multiplier is 0.251. All are below the range. Main reason, checked by a counterfactual: the labour tax raises the wage unions set, inflation rises and the Taylor rule raises the real rate from the next quarter. With the tax kept out of wage setting the impact multiplier is 0.68 (tests/test_spending_mechanism.py)."
+   "note": "Spending up 1% of quarterly GDP, persistence 0.8, paid for in full each quarter by a tax on labour. NOT LIKE FOR LIKE: Ramey's estimates are mostly cumulative over 0 to 20 quarters and mix ways of paying. Her Table 1 mixes present-value and undiscounted cumulative multipliers. The model's 20-quarter cumulative multiplier is -0.0151 undiscounted and -0.0089 discounted at the 1.25% quarterly steady-state real rate; the nonlinear impact multiplier is 0.251. All are below the range. Main reason, checked by a counterfactual: the labour tax raises the wage unions set, inflation rises and the Taylor rule raises the real rate from the next quarter. With the tax kept out of wage setting the impact multiplier is 0.68 (tests/test_spending_mechanism.py)."
   },
   {
    "id": "mpc_500_quarterly",
@@ -124,7 +124,7 @@
     "path": "scripts/build_evaluation.py",
     "test": "tests/test_refined_mpc.py::test_refined_rebate_mpcs_are_pinned_and_still_below_the_literature"
    },
-   "note": "Unexpected liquid windfall at steady-state prices, on a refined liquid grid. Dollars are scaled by US GDP of $31tn and 133m households. The range is the one this repository already used. The same paper's own estimates are lower: 8-11% for nondurables, and a model-consistent MPC of 7.8-11.4% (Table 3, p. 33), which would contain this value. The evidence is disputed. Reason for the low value: half of households are at the liquid borrowing limit, but most hold illiquid wealth and put most of a rebate there, because small portfolio changes cost almost nothing. That split comes from a test with a $1,000 rebate, not $500 (tests/test_refined_mpc.py). Not recalibrated."
+   "note": "Unexpected liquid windfall at steady-state prices, on a refined liquid grid. Dollars are scaled by US GDP of $31tn and 133m households. The range is the one this repository already used. The same paper's own estimates are lower: 8-11% for nondurables in the text (p. 5), printed as 6.9-10.2% in Table 3 (p. 33), and a model-consistent MPC of 7.8-11.4% (Table 3), which would contain this value. The evidence is disputed. Reason for the low value: half of households are at the liquid borrowing limit, but most hold illiquid wealth and put most of a rebate there, because small portfolio changes cost almost nothing. That split comes from a test with a $1,000 rebate, not $500 (tests/test_refined_mpc.py). Not recalibrated."
   },
   {
    "id": "grid_refinement_max_change",

@@ -329,6 +329,28 @@ def test_coverage_verdicts_show_their_interval(data, built):
                 assert "95% interval" in part.split('data-label="Verdict"')[1]
 
 
+def test_our_own_tolerances_and_thresholds_are_labelled_as_ours(data, built):
+    """A source gives a number. How close is close enough is our choice, and the row says so."""
+    labels = {"point": "the tolerance is ours, not the source's", "coverage": "our rule",
+              "at_least": "We chose both the 32 and the 0.05"}
+    seen = set()
+    for model in data["models"]:
+        for row in model["rows"]:
+            spec = row["spec"]
+            kind = (spec["rule"] or {}).get("type")
+            if kind not in labels:
+                continue
+            assert labels[kind] in build.rule_words(spec), spec["id"]
+            if row["verdict"].result != "none":
+                part = built.split(f'id="{model["id"]}-{spec["id"]}"')[1].split("</tr>")[0]
+                cell = part.split('data-label="Rule"')[1].split("</td>")[0]
+                assert build.esc(labels[kind]) in cell, spec["id"]
+                seen.add(kind)
+            if kind == "at_least":
+                assert spec["benchmark"]["value"] == 32 and "below 0.05" in spec["rule"]["description"]
+    assert seen == set(labels)
+
+
 def test_registry_reasons_and_sources_are_on_the_page(data, built):
     for spec in data["registry"]["checks"]:
         if spec["role"] == "held_out":

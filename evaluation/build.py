@@ -432,6 +432,9 @@ def gap_words(spec: dict, check: dict) -> str:
     return text
 
 
+OUR_TOLERANCE = "(the tolerance is ours, not the source's)"
+
+
 def rule_words(spec: dict) -> str:
     rule = spec["rule"]
     if rule is None:
@@ -441,13 +444,16 @@ def rule_words(spec: dict) -> str:
         return "Inside the published range"
     if kind == "point":
         size = rule["tolerance"]
-        return (f"Within {num((100 * size).normalize())}% of the benchmark, same sign" if rule["kind"] == "relative"
-                else f"Within {num(size)} of the benchmark, same sign")
+        words = (f"Within {num((100 * size).normalize())}% of the benchmark" if rule["kind"] == "relative"
+                 else f"Within {num(size)} of the benchmark")
+        return f"{words}, same sign {OUR_TOLERANCE}"
     if kind == "printed_precision":
         return "Rounds to the printed number"
     if kind == "coverage":
-        return "Nominal level inside the bootstrap 95% interval"
-    return f"At least {exact(spec['benchmark']['value'])}. The {rule['description']}"
+        return ("Nominal level inside the bootstrap 95% interval (our rule; with only about four independent blocks "
+                "the interval is wide, so it passes easily)")
+    threshold = exact(spec["benchmark"]["value"])
+    return f"At least {threshold}. The {rule['description']}. We chose both the {threshold} and the 0.05"
 
 
 VERDICT_WORDS = {"pass": "Pass", "fail": "Fail", "none": "No verdict"}
@@ -699,8 +705,8 @@ def body(data: dict, card: dict) -> str:
     others = " and ".join(link(href, esc(name)) for name, href in NOT_COVERED)
     banner = ('<p class="callout callout-warn"><strong>Test data.</strong> Every number here is made up.</p>\n'
               if data["fixtures"] else "")
-    rules = (f'<p class="callout callout-neutral" id="rules"><strong>The rules came after most of the results.</strong> '
-             f'They were set on {set_on}, with most values already known, so they are not pre-registered. '
+    rules = (f'<p class="callout callout-neutral" id="rules"><strong>The rules came after the results.</strong> '
+             f'They were set on {set_on}, with the values at the time already known, so they are not pre-registered. '
              f'{link(REPO_BLOB + "/README.md", "Read the rules")}. There is no overall score. '
              'On 24 December 2026 the OBR spending benchmark changed from 0.6 (July 2015) to 0.45 (November 2023), '
              'after we had seen our result. The row fails on both.</p>\n'
@@ -711,14 +717,17 @@ def body(data: dict, card: dict) -> str:
         table(data, "calibration", "Checks the models were fitted to or that hold by construction", judged=False))
     sections = "\n".join((
         section("models", "layers", "Held-out checks by model",
-                "Checks not used to build or tune the model. Models are in site order, not ranked.",
+                "Checks against numbers the model was not fitted to. We set each benchmark, tolerance and threshold "
+                f"ourselves on {set_on}, with the model’s value at the time already known. Models are in site "
+                "order, not ranked.",
                 banner + rules + strip(data) + f'<p class="cmp-note">Not covered here: {others}. The rules set no checks for them yet.</p>'),
         section("replication", "book", "Replication of the source",
                 "Does the model reproduce the paper or program it comes from? A pass here shows the source was "
                 "reproduced. It is not evidence that the model fits the data.",
                 table(data, "replication", "Replication checks, by model")),
         section("shocks", "scale", "Response to standard shocks",
-                "Each response against a published benchmark for the same kind of shock.",
+                "Each response against a published benchmark for a similar shock. Horizon, financing and the monetary "
+                "response often differ; each row’s note says what differs or was not checked.",
                 table(data, "shock_response", "Shock-response checks, by model")
                 + f'<p class="cmp-note">{link("/models/compare", "Same question, every model")} puts one shock to all the models at once.</p>'),
         section("forecasts", "clock", "Forecast record", "Forecasts and baselines against what happened or was projected.",

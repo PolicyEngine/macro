@@ -1216,7 +1216,8 @@ def frbus_summary() -> dict:
 #
 # us_hank (PolicyEngine/us-hank-model) is a partial replication of the
 # two-asset HANK of Auclert, Bardóczy, Rognlie & Straub (Econometrica 2021),
-# solved in the sequence space at the paper's production grids. It scores
+# solved in the sequence space at the paper's asset grids (nB=50, nA=70; the
+# third grid, nK=50, is from the authors' toolkit notebook). It scores
 # STYLIZED shocks (monetary / fiscal spending / productivity AR(1) paths),
 # not detailed tax reforms, and it is NOT a forecaster: IRFs are linear
 # deviations around a calibrated steady state. Distributional outputs are
