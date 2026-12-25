@@ -202,7 +202,7 @@ def test_draws_bands_and_domestic_shares_match_the_frozen_summary():
     gdp, (cpi, lo, hi) = run["gdp_domestic"][0], run["cpi_domestic"]
     assert f"it is {gdp} per cent for UK GDP but {cpi} per cent for UK CPI" in VALIDATION
     assert f"$[{lo}, {hi}]$" in VALIDATION and f"$[{lo}, {hi}]$" in COMPARISON
-    assert f"{gdp}\\% / {cpi}\\% & $-{40 - float(gdp):.1f}$ / $-{40 - float(cpi):.1f}$" in COMPARISON
+    assert f"{gdp}\\% / {cpi}\\% & ${float(gdp) - 40:+.1f}$ / ${float(cpi) - 40:+.1f}$" in COMPARISON
     assert f"domestic shocks explain {cpi} per cent of UK CPI variance" in ABSTRACT
     assert f"UK CPI variance is {cpi} per cent" in LIMITATIONS
     identified = [100 - float(run[f"{v}_unidentified"][0]) for v in ("gdp", "cpi")]
