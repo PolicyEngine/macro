@@ -77,6 +77,8 @@ SECTION_WORDS = {
 INTERVAL_WORDS = {
     ("boe-svar", "fevd_global_share_uk_gdp"): "90% posterior band",
     ("boe-svar", "fevd_global_share_uk_cpi"): "90% posterior band",
+    ("boe-svar", "fevd_domestic_share_uk_gdp"): "90% posterior band",
+    ("boe-svar", "fevd_domestic_share_uk_cpi"): "90% posterior band",
 }
 
 # Why a row outside the held-out role has no verdict, in words.
