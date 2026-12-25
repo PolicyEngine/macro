@@ -19,6 +19,8 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 - **Hosted forecast.** 580 accepted draws (696), ESS 227.6 (264.8). Real GDP growth in 2026Q3 goes 1.584 → 1.638% and CPI inflation 2.911 → 2.951%. Medians move by up to 0.18pp for GDP and 0.33pp for CPI. The canary follows. The shock probabilities for 2026Q2 are re-run: world supply is now negative at 71%.
 - **Archived rounds and their fans do not change.** Each round keeps the widening factors of the model that made it (`earlier` in `forecasts/band_calibration.json`). `/forecasts` marks the date of the change.
 - **Working paper.** Not updated. Its page, and every link to it on `/svar`, say that it was written before the correction. Its figures are frozen in `papers/boe-svar/frozen/` with their commit, and a test checks the paper against those files.
+- **Links into a hidden tab.** A link to something in an unselected tab, such as `/svar#more-draws`, now opens that tab.
+- **Run records** name the commit that was run. The hosted figures were run at `3bd8352`, whose model code and data are those of the pin.
 - **`tools/svar_numbers.py`** fills the SVAR figures on the pages, in `/models/compare` and in the model registry from the model's results at the pin, and fails when a sentence stops being true.
 
 ### FRB/US: Ramey (2019) quoted from its abstract
@@ -50,6 +52,10 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 ### CI tests the model commits we deploy
 
 - **`test-integration.yml` and `publish-pypi.yml`** installed the OBR emulator and the BoE SVAR from their main branches, not from our pins. They now read the commits from `integration/pyproject.toml` through `integration/drift/pinned_requirements.py`. A missing or malformed pin fails the job. A test fails if any workflow names a model repository.
+
+### BoE SVAR: how the prior differs from the framework it cites
+
+- **`/svar/methodology` and `/svar/validation`** now say that our prior's standard deviation falls with the square of the lag, while in Giannone, Lenza and Primiceri (2015) the variance does (ECB Working Paper 1494, p. 11). Ours tightens faster on older quarters. The Bank's paper says it follows theirs. A choice between the two is being evaluated in boe-var-model #55. No result changes.
 
 ### BoE SVAR: world CPI on full quarters, and the variance-share check on the paper's statistic
 

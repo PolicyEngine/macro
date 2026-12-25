@@ -161,6 +161,7 @@ def facts() -> dict[str, str]:
             for var in ("bank_rate", "cpisa", "uk_gdp", "world_cpi", "world_gdp"):
                 out[f"{spec}_{var}_{h}"] = f"{rows[h]['relative_rmse_vs_drift_by_variable'][var]:.2f}"
                 out[f"{spec}_{var}_{h}_nc"] = f"{rows[h]['relative_rmse_by_variable'][var]:.2f}"
+        out[f"{spec}_bank_rate_4_nc"] = f"{rows[4]['relative_rmse_by_variable']['bank_rate']:.2f}"
         p = [row["dm_pvalue_vs_drift_by_variable"]["uk_gdp"] for row in rows.values()]
         out[f"{spec}_gdp_p_lo"], out[f"{spec}_gdp_p_hi"] = f"{min(p):.2f}", f"{max(p):.2f}"
         out[f"{spec}_q_nc"] = f"{rolling['multiplicity'][{'eval': 'headline', 'pub': 'production_spec'}[spec]]['random_walk']['min_q']:.3f}"
@@ -194,6 +195,8 @@ def facts() -> dict[str, str]:
             out |= {f"sat_{name}_{lv}_{h}": pct(v) for h, v in enumerate(values, 1)}
     ratios = [h["ratio_vs_rw"]["svar"] for h in satellite["ex_covid_targets"][:4]]
     out["sat_lo"], out["sat_hi"] = f"{min(ratios):.2f}", f"{max(ratios):.2f}"
+    ratios = [h["ratio_vs_rw"]["svar"] for h in satellite["ex_covid_targets"][4:]]
+    out["sat_far_lo"], out["sat_far_hi"] = f"{min(ratios):.2f}", f"{max(ratios):.2f}"
     ratios = [h["ratio_vs_rw"]["svar"] for h in satellite["all_targets"][:4]]
     out["sat_all_1"] = f"{ratios[0]:.2f}"
     out["sat_all_lo"], out["sat_all_hi"] = f"{min(ratios[1:]):.2f}", f"{max(ratios[1:]):.2f}"
@@ -300,6 +303,9 @@ PLACES = [
     (V, "GDP is about {mp_gdp_8}% lower at h8 (posterior medians of the production run, scaled by its Bank Rate "
         "response of {mp_sd_bp}bp on impact", 1),
     (V, "Scaled linearly to 100bp that is about {mp_gdp_100}%,", 1),
+    (V, "is now {pub_bank_rate_1_nc}, {pub_bank_rate_4_nc} and {pub_bank_rate_8_nc} times a no-change forecast", 1),
+    (V, "{sat_far_lo} to {sat_far_hi} times the error of no-change at five to eight quarters", 1),
+    (V, "are inside our 90% set at {irf_in90}% of points", 1),
     # the hosted run
     (I, "({host_acc} of 10,000 draws accepted, <a class=\"gloss-link\" href=\"/glossary#ess\">ESS</a> {host_ess_0})", 1),
     (I, "it is now {host_ess_0}, from {host_acc} accepted draws", 1),

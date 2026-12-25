@@ -1170,6 +1170,12 @@ SVAR_MODELS = {"boe-svar", "okun-unemployment"}
 PRIOR_CORRECTED = "2026-12-25"  # boe-var-model #57
 
 
+def made_before_the_prior_was_corrected(round_id: str) -> bool:
+    """The boundary the fans use: ``rounds_until`` in band_calibration.json."""
+    calibration = json.loads(BAND_CALIBRATION.read_text())
+    return round_id <= max(block["rounds_until"] for block in calibration["earlier"])
+
+
 def render_rounds(card: dict) -> str:
     """The archive as a timeline: one node per round, oldest first.
 
@@ -1216,7 +1222,7 @@ def render_rounds(card: dict) -> str:
         )
     items.append("      </ol>")
     # The scoreboard compares rounds, so say where the model behind them changed.
-    before = [d for d in details if d["model"] in SVAR_MODELS and d["round_id"] <= PRIOR_CORRECTED]
+    before = [d for d in details if d["model"] in SVAR_MODELS and made_before_the_prior_was_corrected(d["round_id"])]
     if before:
         items.append(
             f'      <p class="fc-warn" id="model-change">{icon("alert")}<span><strong>Model change on '

@@ -228,8 +228,9 @@ def unmarked_links(html: str) -> list[str]:
 
     The files under ``figures/`` are data with their own dates, not the paper.
     """
-    blocks = re.findall(r"<(?:p|li|td|a class=\"pp-row\")\b(?:(?!</(?:p|li|td)>).)*?href=\"/papers/boe-svar(?!/figures/)[/\"]"
+    blocks = re.findall(r"<(?:p|li|td)\b(?:(?!</(?:p|li|td)>).)*?href=\"/papers/boe-svar(?!/figures/)[/\"]"
                         r".*?</(?:p|li|td)>", html, re.S)
+    blocks += [row for row in re.findall(r'<a class="pp-row".*?</a>', html, re.S) if 'href="/papers/boe-svar"' in row]
     return [block for block in blocks if NOTE.lower() not in block.lower()]
 
 
@@ -238,11 +239,12 @@ def test_a_paper_older_than_the_pin_says_so_wherever_it_is_linked():
     page = (PAPER / "index.html").read_text(encoding="utf-8")
     assert NOTE in page and "<strong>" + NOTE in page
     assert RUN["commit"][:7] in page
-    for rel in ("index", "methodology/index", "validation/index", "code/index"):
-        path = ROOT / "svar" / f"{rel}.html"
+    for rel in ("svar/index", "svar/methodology/index", "svar/validation/index", "svar/code/index", "models/index"):
+        path = ROOT / f"{rel}.html"
         assert not unmarked_links(path.read_text(encoding="utf-8")), path
 
 
 def test_the_link_check_finds_a_link_without_the_note():
     assert unmarked_links('<p>See the <a href="/papers/boe-svar">paper</a>.</p>')
+    assert unmarked_links('<a class="pp-row" href="/papers/boe-svar"><span>BoE SVAR</span></a><p>x</p>')
     assert not unmarked_links(f'<p>See the <a href="/papers/boe-svar">paper</a>. {NOTE}.</p>')

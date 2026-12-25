@@ -31,6 +31,16 @@
     var current = tabs.filter(function (t) { return t.getAttribute('aria-selected') === 'true'; })[0] || tabs[0];
     list.classList.add('is-live');
     select(current, false, true);
+    // A link to something inside a hidden panel opens that panel.
+    function openTarget() {
+      var target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+      var tab = target && tabs.filter(function (t) { return panel(t) && panel(t).contains(target); })[0];
+      if (!tab || tab.getAttribute('aria-selected') === 'true') return;
+      select(tab, false);
+      target.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
+    window.addEventListener('hashchange', openTarget);
+    openTarget();
   }
   function run() { Array.prototype.forEach.call(document.querySelectorAll('.scen-switch[role="tablist"]'), init); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();

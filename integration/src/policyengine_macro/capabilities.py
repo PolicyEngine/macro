@@ -299,12 +299,13 @@ MODEL_QUALITY = {
         "predictive_validation": _quality(
             "weak",
             "No demonstrated skill against a random walk with drift on any "
-            "variable at any horizon. The grid runs 64 variable-by-horizon "
-            "tests; adjusted together, the smallest Benjamini-Hochberg q is "
+            "variable at any horizon. In the evaluation run, without Covid "
+            "dummies, the grid runs 64 variable-by-horizon tests; adjusted "
+            "together, the smallest Benjamini-Hochberg q is "
             "0.46. UK CPI comes closest (0.74 at h=1) and does not "
             "survive. The model looks strong against a driftless walk, but "
             "that benchmark forfeits the trend on a trending log level and "
-            "is too weak to learn from. Under the published specification "
+            "is too weak to learn from. Under the published specification, with the dummies, "
             "UK GDP is level with naive rather than worse -- an "
             "improvement, not a win. Benchmarks, horizons and the "
             "multiplicity table are on the validation page.",
@@ -335,7 +336,7 @@ MODEL_QUALITY = {
         "uncertainty_calibration": _quality(
             "moderate",
             "Posterior 68% and 90% intervals are produced. A 50-origin "
-            "out-of-sample coverage study finds they run narrow: the 90% band "
+            "out-of-sample coverage study, without Covid dummies, finds they run narrow: the 90% band "
             "covers about 77% of outturns and the 68% band about 62%.",
             "Report rolling empirical coverage and proper predictive scores.",
         ),
