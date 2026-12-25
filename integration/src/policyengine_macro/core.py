@@ -141,7 +141,7 @@ OBR_VARIABLES = [
         "description": "Real government consumption",
         "units": "£m per quarter (e.g. 1250 = £5bn/year increase)",
         "investment_closure": False,
-        # Measured at obr 0e44ec8 and unchanged at d3deaec (October 2026 EFO,
+        # Measured at obr 0e44ec8 and unchanged at 7159725 (October 2026 EFO,
         # nominal-GDP pin, every quarter converged; results/demo_shocks.json
         # row cgg): +1250/qtr
         # moves GDP +1.266bn in the first quarter, rising to +1.300bn by the
@@ -150,7 +150,7 @@ OBR_VARIABLES = [
         # #75 the shock is nominal-consistent by default (run_reform
         # nominal_consistent=True): nominal spending moves by the same cash
         # amount, so borrowing (CGNB) rises by the cash cost, +1.336bn to
-        # +1.419bn a quarter; this adapter does not return borrowing. Under the published closure (pin e4d7faa) it was
+        # +1.419bn a quarter. Under the published closure (pin e4d7faa) it was
         # exactly 1.0000 and flat. Either way it is far above the OBR's
         # published 0.45 for public services in year 0 (November 2023),
         # falling to zero by year 5,
@@ -163,8 +163,7 @@ OBR_VARIABLES = [
             "public services is 0.45 in the first year, falling to zero by "
             "year 5 (November 2023), so read this as an upper bound. In the model the shock is "
             "nominal-consistent by default, so borrowing rises by the cash "
-            "cost (receipts do not respond); this tool returns GDP, "
-            "consumption and investment only, not borrowing"
+            "cost (receipts do not respond)"
         ),
     },
     {
@@ -196,7 +195,7 @@ OBR_VARIABLES = [
         "description": "Bank Rate",
         "units": "percentage points, held each shocked quarter (e.g. 1.0 = +1pp)",
         "investment_closure": False,
-        # Measured at obr 0e44ec8 and unchanged at d3deaec (October 2026 EFO):
+        # Measured at obr 0e44ec8 and unchanged at 7159725 (October 2026 EFO):
         # +1pp held 12 quarters
         # lowers GDP by £128m, £406m, £472m and £500m at q1/q4/q8/q12; +1pp
         # for four quarters peaks at about -0.06% of GDP, against the Bank of
@@ -215,7 +214,7 @@ OBR_VARIABLES = [
         "units": "£m per quarter of revenue raised (positive = household income falls; e.g. 1637.5 = £6.55bn/year)",
         "investment_closure": False,
         # The channel score_reform feeds with the microsimulation's costing.
-        # Measured at obr 0e44ec8 and unchanged at d3deaec: +1,637.5/qtr lowers
+        # Measured at obr 0e44ec8 and unchanged at 7159725: +1,637.5/qtr lowers
         # real GDP by £536m at
         # q12; GDP per pound raised is 0.211 after a year and 0.374 after three
         # in current prices (0.33 at q12 in real GDP).
@@ -232,18 +231,19 @@ OBR_VARIABLES = [
         "description": "VAT receipts (the indirect-tax lever)",
         "units": "£m per quarter of receipts (e.g. 2200 = a 1pp rise in the standard rate)",
         "investment_closure": False,
-        # obr results/demo_shocks.json at d3deaec (run at e2886ef, 24 Dec
-        # 2026, identical to the 18 Nov run at a822045; October 2026 EFO,
+        # obr results/demo_shocks.json at 7159725 (run at d77a646, 24 Dec
+        # 2026, same figures as the 18 Nov run at a822045; October 2026 EFO,
         # every quarter converged): +2,200/qtr for 12
         # quarters gives current-price GDP per pound of 0.013 / 0.026 / 0.043
         # at q1/q4/q12 by default, and 0.175 / 0.345 / 0.638 with
-        # price_passthrough=True (CPI up about 0.4%). The OBR's published VAT
-        # multiplier is 0.35, fading.
+        # price_passthrough=True (CPI up about 0.4%). The OBR's figures: 0.35
+        # for VAT (July 2015), 0.33 for any tax in year 0 (November 2023),
+        # both fading.
         "caveat": (
             "by default VAT barely reaches GDP: CPI is exogenous in the "
             "OBR's listing, so the tax lands on company profits (about 0.03 "
-            "of GDP per pound after a year, against the OBR's published "
-            "0.35). price_passthrough=True is an opt-in, labelled judgement "
+            "of GDP per pound after a year, against the OBR's 0.35 for VAT "
+            "in July 2015 and 0.33 for any tax in November 2023). price_passthrough=True is an opt-in, labelled judgement "
             "overlay that passes the tax into CPI through the listing's own "
             "cost-push weights with the retail markup held (about 0.35 per "
             "pound after a year, still rising after that where the OBR's "
@@ -256,15 +256,15 @@ OBR_VARIABLES = [
         "units": "£m nominal per quarter (e.g. 3000 ≈ £2.5bn real per quarter)",
         "investment_closure": False,
         # Default (demand closure). Measured at obr 0e44ec8 and unchanged at
-        # d3deaec (October 2026 EFO, nominal-GDP pin, every quarter
-        # converged; obr results/site_figures.json at d3deaec, run at
+        # 7159725 (October 2026 EFO, nominal-GDP pin, every quarter
+        # converged; obr results/site_figures.json at 7159725, run at
         # 4f03403): delta_IF is
         # exactly 0.0 because IF has no live equation; business investment
         # (IBUSX) is the residual of IBUS = IF - GGI - ... (l.84) and falls by
         # exactly -delta GGI (+1500/qtr over 8 quarters from 2026Q1: -1,408 at
         # q4); GDP falls only by the induced consumption (-3.8 at q4).
         # Opt-in (investment_closure=True; obr results/demo_shocks.json at
-        # d3deaec, run at e2886ef, every quarter converged): the listing's
+        # 7159725, run at d77a646, every quarter converged): the listing's
         # commented-out IF identity (l.86) is live, and +3,000/qtr for 12
         # quarters from 2025Q1 moves GDP +3,075 / +2,901 / +2,903 at
         # q1/q4/q12. The OBR's published capital multiplier is 1.0, tapering.
@@ -294,9 +294,22 @@ _OBR_CGIPS_INVESTMENT_CLOSURE_CAVEAT = (
     "1.0 on impact, tapering to zero"
 )
 
-_OBR_NO_BORROWING_NOTE = (
-    "Through this tool: the nominal_consistent option is not available, and "
-    "the result gives GDP, consumption and investment only, not borrowing."
+_OBR_NO_OPTION_NOTE = (
+    "The nominal_consistent option is not available through this tool."
+)
+
+# The change in public borrowing (obr #102). The label says what a figure is
+# worth, so it stays in the row with the figures.
+_OBR_BORROWING_FIGURES = (
+    "delta_psnb_m", "delta_psce_m", "delta_pscr_m", "delta_dep_m",
+    "delta_psni_m", "delta_current_deficit_m",
+    "delta_ggnb_m", "delta_cgnb_m", "delta_lanb_m",
+)
+_OBR_BORROWING_BASIS = (
+    "£m in that quarter, current prices, shocked run minus baseline. Positive "
+    "means more borrowing; spending and receipts are positive when they rise. "
+    "null means the model gives no figure, not zero. Receipts never respond "
+    "to the economy in this model, so no figure is a full costing."
 )
 
 # The model's opt-in indirect-tax price pass-through (obr #60/#70) is defined
@@ -334,8 +347,13 @@ def _obr_solver_diagnostics(df) -> dict | None:
 
 
 def _obr_result_rows(df) -> list[dict]:
-    """run_reform results DataFrame -> plain per-quarter row dicts."""
-    return [
+    """run_reform results DataFrame -> plain per-quarter row dicts.
+
+    The borrowing columns come from obr #102; an older model has none and its
+    rows are unchanged. A figure the model withholds is NaN there and None
+    here, never 0.0.
+    """
+    rows = [
         {
             "period": str(r.period),
             "delta_gdp_bn": round(float(r.delta_gdp_bn), 4),
@@ -345,6 +363,34 @@ def _obr_result_rows(df) -> list[dict]:
         }
         for r in df.itertuples()
     ]
+    if "borrowing_label" not in df.columns:
+        return rows
+    for column in _OBR_BORROWING_FIGURES:
+        for row, value in zip(rows, _rounded_or_none(df[column], len(rows), 1)):
+            row[column] = value
+    for column in ("borrowing_label", "borrowing_split_label"):
+        for row, value in zip(rows, df[column]):
+            row[column] = str(value)
+    return rows
+
+
+def _obr_borrowing_note(df) -> dict | None:
+    """What the borrowing figures of a run are worth, or None on an older model.
+
+    One shock has one label, so the reasons are given once and not in every
+    row. The split label is for general, central and local government
+    borrowing: in some runs the public sector figure is right and they are not.
+    """
+    if "borrowing_label" not in df.columns:
+        return None
+    first = df.iloc[0]
+    return {
+        "label": str(first["borrowing_label"]),
+        "reason": str(first["borrowing_reason"]),
+        "split_label": str(first["borrowing_split_label"]),
+        "split_reason": str(first["borrowing_split_reason"]),
+        "basis": _OBR_BORROWING_BASIS,
+    }
 
 
 def _rounded_or_none(values, n: int, digits: int = 4) -> list:
@@ -472,6 +518,7 @@ def obr_shock(
         "periods": int(periods),
         "window": {"start": _OBR_START, "end": end},
         "investment_closure": bool(investment_closure),
+        "borrowing": _obr_borrowing_note(df),
         "investment_closure_plateau_fraction": (
             round(float(plateau_fraction), 4)
             if plateau_fraction is not None
@@ -531,11 +578,11 @@ def obr_shock(
         ]
     # obr #88, #100: the model's note on such a run: borrowing rises by the
     # shock, who pays, and what does not respond (companies do not see LATSUB;
-    # the EU payments ended, so shocking them is hypothetical). The figures it
-    # speaks of are not in this payload, so the last sentence says that.
+    # the EU payments ended, so shocking them is hypothetical). It ends by
+    # naming an option this tool does not have, so the last sentence says that.
     if attrs.get("nominal_consistent_note"):
         result["nominal_consistent_note"] = (
-            f"{attrs['nominal_consistent_note']} {_OBR_NO_BORROWING_NOTE}"
+            f"{attrs['nominal_consistent_note']} {_OBR_NO_OPTION_NOTE}"
         )
     # obr #95: which borrowing aggregate a shock moved. la_borrowing_identity
     # is a bool and False is the informative value (local authority net
@@ -3885,6 +3932,7 @@ def obr_score_reform(
             for y, bn in zip(window, annual_bn)
         ],
         "quarterly_shock_path_m": shock_path,
+        "borrowing": _obr_borrowing_note(df),
         "solver": solver_diagnostics,
         "results": rows,
         "cumulative_delta_gdp_bn_over_shock_periods": cumulative_gdp_bn,

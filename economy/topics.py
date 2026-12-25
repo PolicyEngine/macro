@@ -1194,7 +1194,7 @@ def inflation_model() -> str:
         peak_q, peak_v = max(later, key=lambda r: r[1])
         tail = [v for q, v in later if q > peak_q][-4:]
         settle = f", then settles near {sum(tail) / len(tail):.1f}%" if tail else ""
-        # The plateau is the model, not a call: boe-var-model README at 339c61c
+        # The plateau is the model, not a call: boe-var-model README at af2e5f7
         # ("no inflation anchor"); /svar/validation#no-anchor carries the detail.
         anchor = (': the model has a unit root and no inflation anchor, so it extends '
                   'recent inflation rather than returning to 2% '
@@ -1516,8 +1516,8 @@ def public_finances_model() -> str:
     return f"""    <div class="prose">
 {icon_items([
         ("landmark", '<strong><a href="/obr">OBR emulator</a>: shock questions, not forecasts.</strong>'),
-        ("list", f"Outputs: {registry_terms(model['outputs'])}; not borrowing or debt."),
-        ("x-circle", "No reform incidence or borrowing."),
+        ("list", f"Outputs: {registry_terms(model['outputs'])}; not debt."),
+        ("x-circle", "No reform incidence. Receipts do not respond to the economy, so no borrowing figure is a full costing."),
         ("clock", f"Baseline: {esc(model['data_vintage'].removesuffix(' baseline'))}; scenarios are deviations from it."),
     ])}
       <p class="callout"><span><strong>Predictive validation: {esc(level_label(predictive["level"]))}.</strong>
@@ -1542,7 +1542,8 @@ def public_finances_run() -> str:
       <p>
         Over MCP: {tool("list_reform_variables")} and {tool("obr_shock")}. The
         result carries the per-quarter GDP, consumption and investment
-        deviations, and nothing about borrowing, for the reason stated above.
+        deviations, and the change in borrowing with
+        <a href="/obr/validation#borrowing">a label saying what it is worth</a>.
         <a href="/connect">Connect a client →</a>
       </p>
     </div>"""
