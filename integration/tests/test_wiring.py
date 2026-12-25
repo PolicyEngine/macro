@@ -422,7 +422,7 @@ def test_obr_shock_carries_the_lever_caveat_in_the_payload():
     "~1 by construction" reading was documented on the website -- but the
     website is exactly what an MCP caller never sees, which is the reason
     the other two levers carry caveats at all. Measured at obr 0e44ec8
-    and unchanged at d3deaec (October 2026 EFO): +1250/qtr gives GDP +1.266bn rising to +1.300bn, a multiplier of 1.01
+    and unchanged at 7159725 (October 2026 EFO): +1250/qtr gives GDP +1.266bn rising to +1.300bn, a multiplier of 1.01
     rising to 1.04, against the OBR's published 0.45 (1.0000 and flat under
     the old published closure). That is the largest published-vs-modelled gap of any
     lever here, so it is the last one that should have shipped silent.
@@ -744,7 +744,7 @@ def test_obr_shock_forwards_the_residual_warnings_and_spending_legs(monkeypatch)
 
 def test_obr_shock_forwards_the_spending_note(monkeypatch):
     """obr #100: the note that says borrowing rises by the shock, and what does
-    not respond, travels; so does the fact that borrowing is not returned."""
+    not respond, travels; so does the fact that the option it names is not offered here."""
     from policyengine_macro import core
 
     note = "The LATSUB shock is matched on PSCE. LATSUB is a sum companies do not see."
@@ -752,8 +752,68 @@ def test_obr_shock_forwards_the_spending_note(monkeypatch):
         {"nominal_consistent_legs": ["PSCE"], "nominal_consistent_note": note}))
     monkeypatch.setattr(core, "_obr_window_end", lambda periods: "2025Q2")
     out = core.obr_shock("LATSUB", 1000.0, periods=2)
-    assert out["nominal_consistent_note"] == f"{note} {core._OBR_NO_BORROWING_NOTE}"
-    assert "not borrowing" in core._OBR_NO_BORROWING_NOTE
+    assert out["nominal_consistent_note"] == f"{note} {core._OBR_NO_OPTION_NOTE}"
+
+
+def _borrowing_frame(label, figure, split_label=None, split_figure=None):
+    df = _obr_frame()
+    for column in core._OBR_BORROWING_FIGURES:
+        split = column in ("delta_ggnb_m", "delta_cgnb_m", "delta_lanb_m")
+        df[column] = split_figure if split and split_label else figure
+    df["borrowing_label"], df["borrowing_reason"] = label, f"why {label}"
+    df["borrowing_split_label"] = split_label or label
+    df["borrowing_split_reason"] = f"why {split_label or label}"
+    return df
+
+
+def _run_with(monkeypatch, df, var="CGG"):
+    monkeypatch.setattr(core, "_import_obr", lambda: lambda **kw: df)
+    monkeypatch.setattr(core, "_obr_window_end", lambda periods: "2025Q2")
+    return core.obr_shock(var, 1000.0, periods=2)
+
+
+def test_obr_borrowing_travels_with_its_label(monkeypatch):
+    """obr #102: the figures, and beside each one what it is worth."""
+    out = _run_with(monkeypatch, _borrowing_frame(
+        "accounting_only", 1336.04, "artefact", -5.0), "EMPNIC")
+    for row in out["results"]:
+        assert row["delta_psnb_m"] == 1336.0
+        assert row["borrowing_label"] == "accounting_only"
+        assert row["delta_cgnb_m"] == -5.0
+        assert row["borrowing_split_label"] == "artefact"
+    note = out["borrowing"]
+    assert note["reason"] == "why accounting_only"
+    assert note["split_reason"] == "why artefact"
+    assert "Positive means more borrowing" in note["basis"]
+    assert "not zero" in note["basis"]
+
+
+@pytest.mark.parametrize("label", ["not_modelled", "not_assessed"])
+def test_obr_borrowing_the_model_withholds_is_null_and_never_zero(monkeypatch, label):
+    out = _run_with(monkeypatch, _borrowing_frame(label, float("nan")), "R")
+    for row in out["results"]:
+        assert all(row[c] is None for c in core._OBR_BORROWING_FIGURES)
+        assert row["borrowing_label"] == label
+    json.dumps(out, allow_nan=False)
+
+
+def test_obr_run_on_a_model_without_borrowing_adds_no_figures(monkeypatch):
+    out = _run_with(monkeypatch, _obr_frame())
+    assert out["borrowing"] is None
+    assert not any("borrowing_label" in row or "delta_psnb_m" in row for row in out["results"])
+
+
+def test_the_pinned_obr_model_has_the_columns_this_adapter_reads():
+    """The installed model, not a stub: a renamed column would drop figures,
+    and a new one would be missed."""
+    borrowing = pytest.importorskip("obr_macro.borrowing")
+    assert set(borrowing.BORROWING_COLUMNS) == {
+        *core._OBR_BORROWING_FIGURES, "borrowing_label", "borrowing_reason",
+        "borrowing_split_label", "borrowing_split_reason"}
+    # The labels /obr/validation#borrowing and the tool's help explain.
+    assert set(borrowing.LABELS) == {
+        "complete_within_listing", "accounting_only", "artefact",
+        "not_modelled", "not_assessed"}
 
 
 OBR_100_LINES = ("DICGOP", "CGSUBPR", "EUVAT", "GNP4", "LATSUB", "LASUBP",
