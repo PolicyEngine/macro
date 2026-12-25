@@ -10,6 +10,11 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### BoE SVAR: the frozen 2024Q2 forecast owed its CPI fit to a prior error
+
+- **`/svar/validation` and the paper** now give the corrected error beside the published one. With only the prior corrected, the CPI root-mean-squared error goes from 0.32pp to 0.76pp (averages over 20 seeds, July 2026 data) and GDP from 0.31pp to 0.32pp. All 14 outturns stay inside the 68% band. The chart and the paper's table still show the published run, and say so.
+- **Evidence:** `papers/boe-svar/figures/edge_prior_check.{py,json}`, tied to the text by a test. The paper's other figures still use the old prior.
+
 ### Tests see the models and the deployment they are about
 
 - **Validation after a deploy** checks out the commit that was deployed, not the newest main. A model repository's merge redeploys the old main, and on 25 Dec 2026 that run was compared with pins merged a minute earlier and failed.
