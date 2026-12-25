@@ -24,7 +24,7 @@ Each model repository commits `results/evaluation.json` (DEFINE-UK: `validation/
 - `coverage`: pass when the nominal level is inside the bootstrap 95% interval, ends included. A wide interval passes easily, so the page shows the interval beside the verdict.
 - `at_least`: pass when the value is at or above `benchmark.value`. The registry describes what is counted.
 - There is no composite score and no ranking of models.
-- A rule or benchmark changes only in its own pull request, with the reason. The rules were set on 24 December 2026, after most values were already known, so they are not pre-registered.
+- A rule or benchmark changes only in its own pull request, with the reason. The rules were set on 24 December 2026, after the values at the time were already known, so they are not pre-registered.
 
 ## Changes to the rules
 

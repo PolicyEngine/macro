@@ -718,7 +718,7 @@ def body(data: dict, card: dict) -> str:
     sections = "\n".join((
         section("models", "layers", "Held-out checks by model",
                 "Checks against numbers the model was not fitted to. We set each benchmark, tolerance and threshold "
-                "ourselves on 24 December 2026, with the model’s value at the time already known. Models are in site "
+                f"ourselves on {set_on}, with the model’s value at the time already known. Models are in site "
                 "order, not ranked.",
                 banner + rules + strip(data) + f'<p class="cmp-note">Not covered here: {others}. The rules set no checks for them yet.</p>'),
         section("replication", "book", "Replication of the source",
