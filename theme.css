@@ -49,7 +49,7 @@ header.nav a:focus-visible { outline: 2px solid var(--on-band); outline-offset: 
 .doc main > section.hero .lede { margin: 14px 0 0 !important; padding: 0 !important; max-width: 62ch; font-size: 18px !important; line-height: 1.5; }
 .doc main > section.hero :is(.eyebrow, .kicker) { margin: 0 0 8px; font-family: var(--body) !important; font-size: 15px !important; font-weight: 500 !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--on-band-dim) !important; }
 .doc main > section.hero a:not(.btn) { color: var(--on-band) !important; }
-.doc main > section.hero h1 svg { color: var(--on-band-dim); }
+.doc main > section.hero h1 :is(svg, span:has(> svg)) { color: var(--on-band-dim) !important; }
 .doc main > section.hero a:focus-visible { outline: 2px solid var(--on-band); outline-offset: 2px; }
 
 /* model pages: name on the left, checks on the right */
@@ -158,7 +158,7 @@ header.nav a:focus-visible { outline: 2px solid var(--on-band); outline-offset: 
   .hq-band .hq:nth-child(odd) { border-left: 0 !important; }
   .hq-band .hq:nth-child(4) { border-left: 1px solid var(--hairline) !important; }
   .hq-band .hq:nth-child(3) { border-top: 1px solid var(--hairline) !important; }
-  .mh-checks { grid-template-columns: 1fr; gap: 8px; min-width: 0; padding-left: 0; }
+  .mh-checks { grid-template-columns: 1fr; gap: 8px; min-width: 0; padding-left: 0 !important; margin-left: 0 !important; }
 }
 
 /* ---------- 7. verdict line, fit lists, tiles, disclosure ---------- */
@@ -206,4 +206,8 @@ header.nav > .rv-progress { display: none !important; }
   .ev-fold > summary > :is(.sqs, .ev-fold-words) { grid-column: 1; }
 }
 .ev-table tbody tr[id] { scroll-margin-top: calc(var(--nav-h) + 20px); }
-.doc main :is(.st-no, .stat-sub, .stat-sub *) { color: var(--text-body); }
+.doc main :is(.st-no, .stat-sub, .stat-sub *) { color: var(--text-body) !important; }
+.doc main > section.hero .mh-kind { margin-bottom: 8px !important; }
+.ev-short ul { margin: 8px 0 12px; padding-left: 20px; list-style: disc; }
+.ev-short li { margin: 0 0 8px; padding: 0; line-height: 1.5; }
+.ev-short li::marker { color: var(--primary); }

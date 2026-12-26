@@ -37,7 +37,9 @@ over everything.
    Shape carries the result, never colour, and the count in words always sits beside them.
    `evaluation/build.py` makes them from the registry: on the home model board, in each model's
    title band and on `/evaluation`. Never type them by hand, and never show squares without a key
-   or words.
+   or words. **Exception to §1.1:** a model's pass, fail and no-verdict counts may repeat on the
+   home board, its title band and `/evaluation`, because all three are generated from the registry
+   and link to `/evaluation`. No other figure gets this exception.
 4. **Result first, explanation on click.** `/evaluation` shows one row of squares per model
    (`.ev-fold`), and its table opens on click or from a link into it. An Overview shows its verdict,
    and "Why" opens the reason. A verdict, a failure count and a model's limit are never folded.

@@ -653,7 +653,7 @@ def table(data: dict, section: str, caption: str, judged: bool = True) -> str:
         for row in rows:
             spec, check, result = row["spec"], row["check"], row["verdict"]
             note = ""
-            if check.get("note"):  # a missing value's reason stays in view; other notes open on click
+            if check.get("note"):  # a missing value's reason shows with the table; other notes open on click
                 note = (f'<span class="cmp-why">{esc(check["note"])}</span>' if check.get("value") is None else
                         f'<details class="ev-quote"><summary>Note<span class="visually-hidden"> on {esc(spec["label"])}</span></summary>{esc(check["note"])}</details>')
             cells = [value_cell(spec, check), benchmark_cell(spec, check)]
@@ -740,10 +740,9 @@ def falls_short(data: dict) -> str:
             anchor, words = WHY[model["id"]]
             body += f'<p>{link(f"{href}/validation#{anchor}", words)}.</p>'
         if open_rows:
-            body += (f'<details class="ev-quote"><summary>Other rows with no verdict ({len(open_rows)})'
-                     f'<span class="visually-hidden"> for {esc(name)}</span></summary><ul>') + "".join(
+            body += "<p>Other rows with no verdict:</p><ul>" + "".join(
                 f'<li>{esc(r["spec"]["label"])}: {esc(r["verdict"].reason[:1].upper() + r["verdict"].reason[1:])}.</li>'
-                for r in open_rows) + "</ul></details>"
+                for r in open_rows) + "</ul>"
         out.append(f'<div class="ev-short"><h3>{esc(name)}</h3>{body}'
                    f'<p>{link(href + "/validation#" + LIMITS.get(model["id"], "caveats"), f"Known limits of {esc(name)}")}</p></div>')
     return "\n".join(out)
