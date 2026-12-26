@@ -7,7 +7,7 @@
   {
    "id": "bank_rate_100bp_gdp_peak",
    "role": "held_out",
-   "value": -0.0575,
+   "value": -0.982,
    "unit": "% of baseline real GDP",
    "interval": null,
    "benchmark": {
@@ -26,12 +26,12 @@
     "path": "results/demo_shocks.json",
     "test": "tests/test_demo_shocks_fresh.py::test_run_reform_reproduces_the_committed_shock"
    },
-   "note": "Same shock as the Bank's: +1pp held for one year, then back to base. The peak here is in quarter 4. Bank Rate reaches GDP only through household interest flows and consumption; investment, sterling, house prices and gilt yields do not respond. The Bank's simulation assumes a monetary policy rule (p. 170) and this one has none. The opt-in monetary_conditioning overlay is not used."
+   "note": "The answer of the OBR's separate small model (July 2026), which is what run_reform quotes for Bank Rate held for up to four quarters. Same shock as the Bank's: +1pp for one year; after that Bank Rate follows the small model's rule. It was rebuilt without the exchange rate. The large model alone gives -0.04%, through household interest and consumption only. The small model became the default on 26 December 2026, after both values were known; the row fails on both, now because the fall is too large."
   },
   {
    "id": "bank_rate_100bp_inflation_peak",
    "role": "held_out",
-   "value": 0.0,
+   "value": -0.3,
    "unit": "percentage points, annual CPI inflation",
    "interval": null,
    "benchmark": {
@@ -50,12 +50,12 @@
     "path": "results/demo_shocks.json",
     "test": "tests/test_demo_shocks_fresh.py::test_run_reform_reproduces_the_committed_shock"
    },
-   "note": "Same run as the GDP row, over 12 quarters, so it covers the second and third years where the Bank finds the peak. CPI is an input in the published listing, so it cannot respond: the zero is a missing channel, not an estimate of no effect."
+   "note": "Same run as the GDP row: the OBR's separate small model, over 12 quarters, so it covers the second and third years where the Bank finds the peak. The large model gives zero, because CPI is an input in its published listing; that is a missing channel, not an estimate. The small model became the default on 26 December 2026, after this value was known to be inside the range. The effect on GDP behind it is about three times the Bank's."
   },
   {
    "id": "gov_consumption_multiplier_y1",
    "role": "held_out",
-   "value": 1.0184,
+   "value": 0.9112,
    "unit": "real GDP per real pound, first-year total",
    "interval": null,
    "benchmark": {
@@ -74,12 +74,12 @@
     "path": "results/demo_shocks.json",
     "test": "tests/test_demo_shocks_fresh.py::test_run_reform_reproduces_the_committed_shock"
    },
-   "note": "The benchmark is year 0 of the OBR's table. The shock starts in the first of these four quarters, so year 0 is our match for them. The article does not define year 0, though its text calls public investment's year-0 value a first-year multiplier. Year 1 is 0.42. The table does not say if the spending is real or cash; the shock here is real (+£1.25bn a quarter, chained volumes). Until 24 December 2026 the benchmark was the July 2015 figure, 0.6, and was changed after this value was known; the row fails on both. Spending enters the GDP identity directly and imports do not respond, so about 1 is accounting, not behaviour. The opt-in published_conventions run imposes the OBR's 0.45 and is not used here."
+   "note": "The benchmark is year 0 of the OBR's table. The shock starts in the first of these four quarters, so year 0 is our match for them. The article does not define year 0, though its text calls public investment's year-0 value a first-year multiplier. Year 1 is 0.42. The table does not say if the spending is real or cash; the shock here is real (+£1.25bn a quarter, chained volumes). Until 24 December 2026 the benchmark was the July 2015 figure, 0.6, and was changed after this value was known; the row fails on both. Spending enters the GDP identity directly, so a value near 1 is mostly accounting, not behaviour. Imports respond by default since 26 December 2026; with imports held the value is 1.02. The opt-in published_conventions run imposes the OBR's 0.45 and is not used here."
   },
   {
    "id": "gov_consumption_multiplier_vs_ramey",
    "role": "held_out",
-   "value": 1.029,
+   "value": 0.9138,
    "unit": "real GDP per real pound, cumulative over 12 quarters",
    "interval": null,
    "benchmark": {
@@ -98,12 +98,12 @@
     "path": "results/demo_shocks.json",
     "test": "tests/test_demo_shocks_fresh.py::test_run_reform_reproduces_the_committed_shock"
    },
-   "note": "Cumulative over the full 12-quarter run, the nearest match to the average multipliers the paper surveys; the first-year figure is above 1 too. Only the abstract was read. It prints this range for average spending multipliers, but the match on country, financing and monetary response was not checked. In this run Bank Rate and taxes do not respond, and the spending is borrowed."
+   "note": "Cumulative over the full 12-quarter run, the nearest match to the average multipliers the paper surveys. It is inside the range because imports respond, the default since 26 December 2026, a change made after this value was known. With imports held it is 1.03, outside. About two-thirds of the import response rests on an assumed elasticity of 1 for goods imports. Only the abstract was read. It prints this range for average spending multipliers, but the match on country, financing and monetary response was not checked. In this run Bank Rate and taxes do not respond, and the spending is borrowed."
   },
   {
    "id": "income_tax_multiplier_y1",
    "role": "held_out",
-   "value": 0.1575,
+   "value": 0.1136,
    "unit": "current-price GDP lost per pound raised, first-year total",
    "interval": null,
    "benchmark": {
@@ -122,7 +122,7 @@
     "path": "results/demo_shocks.json",
     "test": "tests/test_tax_scenarios.py::test_income_tax_gdp_per_pound_raised_is_pinned"
    },
-   "note": "1p on the basic rate (£1.725bn a quarter from 2025Q1). GDP and revenue are both in current prices and prices do not move, which equals the real GDP change in per cent for a tax rise of 1% of GDP, the OBR's basis. The 0.3 is the article's figure for income tax. Its table has a single row for all tax, 0.33 in year 0; against 0.33 the gap would be wider, and the row fails on both. The source moved from the OBR's July 2015 outlook to this article on 24 December 2026, with the value unchanged. The profile also differs: the OBR's fades to zero over five years, and this one keeps rising through quarter 12."
+   "note": "1p on the basic rate (£1.725bn a quarter from 2025Q1). GDP and revenue are both in current prices and prices do not move, which equals the real GDP change in per cent for a tax rise of 1% of GDP, the OBR's basis. The 0.3 is the article's figure for income tax. Its table has a single row for all tax, 0.33 in year 0; against 0.33 the gap would be wider, and the row fails on both. The source moved from the OBR's July 2015 outlook to this article on 24 December 2026, with the value unchanged. Imports respond by default since 26 December 2026, which moves this row further from the 0.3: with imports held it is 0.16. The profile also differs: the OBR's fades to zero over five years, and this one keeps rising through quarter 12."
   },
   {
    "id": "basic_rate_1p_costing",

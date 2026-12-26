@@ -11,7 +11,7 @@
       "country": "UK",
       "href": "/obr",
       "repo": "https://github.com/PolicyEngine/obr-macroeconomic-model",
-      "revision": "7159725 (October 2026 EFO, anchored, nominal-GDP pin; forecast population on the EFO path, #74; nominal-consistent spending shock, #75; rate, spending and tax rows run 2026-12-14 at 05f34fb; the committed results at 7159725 hold the same numbers)"
+      "revision": "7159725 (October 2026 EFO, anchored, nominal-GDP pin; imports respond by default; Bank Rate rows are the OBR small model; rate, spending and tax rows run 2026-12-26)"
     },
     "svar": {
       "name": "BoE SVAR",
@@ -146,8 +146,8 @@
         "HANK reports inflation as a quarterly rate; this page multiplies it by 4 to give an annual rate."
       ],
       "gaps": {
-        "title": "Why the two UK rows sit either side of the Bank of England's range",
-        "intro": "The OBR emulator is 3–6× below the range and the BoE SVAR is above it. The three are different models answering different experiments.",
+        "title": "Why the two UK rows sit above the Bank of England's range",
+        "intro": "Both UK rows show a larger fall in GDP than the range. The three are different models answering different experiments.",
         "items": [
           {
             "label": "Benchmark",
@@ -155,7 +155,7 @@
           },
           {
             "label": "Model, OBR emulator",
-            "text": "The OBR's published equations. Bank Rate reaches consumption and household interest payments, and nothing else. The mortgage rate, gilt yields, sterling and house prices are inputs with no equation; investment, trade, prices and unemployment do not respond. A small answer is the expected result of the missing channels."
+            "text": "The OBR's small model, published in July 2026 for interest-rate questions. Its output equation is close to a unit root, so a fall in GDP builds up and lasts. The large model gives only −0.042%, because Bank Rate reaches consumption and household interest payments and nothing else."
           },
           {
             "label": "Model, BoE SVAR",
@@ -167,15 +167,15 @@
           },
           {
             "label": "Horizon",
-            "text": "The benchmark and the OBR row are read at about a year (the OBR row peaks at q4). The SVAR row is read at h = 8; its response is there on impact, is about the same at h = 8, and does not fade: its rate path has a unit root (a shock never fully dies out), so neither Bank Rate nor GDP returns within five years."
+            "text": "The benchmark and the OBR row are read at about a year (the OBR row peaks at q6). The SVAR row is read at h = 8; its response is there on impact, is about the same at h = 8, and does not fade: its rate path has a unit root (a shock never fully dies out), so neither Bank Rate nor GDP returns within five years."
           },
           {
             "label": "Monetary response",
-            "text": "In the benchmark the rate returns after a year by assumption. The OBR emulator has no policy rule and no price response, so nothing feeds back to the rate. In the SVAR the Bank's usual reaction is part of the estimated dynamics and the rate stays high, so more tightening accumulates: per pp-quarter the gap narrows from 4–7× to 2–3×."
+            "text": "In the benchmark the rate returns after a year by assumption. The OBR row holds the same path for a year; after that the small model sets the rate by its own rule. In the SVAR the Bank's usual reaction is part of the estimated dynamics and the rate stays high, so more tightening accumulates: per pp-quarter the gap narrows from 4–7× to 2–3×."
           },
           {
-            "label": "What narrows the gap, OBR emulator",
-            "text": "Moving the mortgage rate with Bank Rate at the listing's own 0.9 pass-through (the opt-in monetary_conditioning) gives −0.149% at the peak, still below the range. Interest received has no equation, so neither figure is a bound on the full effect.",
+            "label": "How the large model compares",
+            "text": "Moving the mortgage rate with Bank Rate at the listing's own 0.9 pass-through (the opt-in monetary_conditioning) gives −0.149% at the peak in the large model, below the range. So the two OBR models miss it on opposite sides.",
             "source": {
               "label": "obr-macroeconomic-model docs/monetary_conditioning.md",
               "url": "https://github.com/PolicyEngine/obr-macroeconomic-model/blob/71597258571e6dc5ea7bf0d8faac1a7c99da667c/docs/monetary_conditioning.md"
@@ -197,9 +197,9 @@
           "status": "answered",
           "short": {
             "tag": "Off",
-            "why": "GDP 3–6× below the BoE range; prices flat",
-            "timing": "GDP peak q4",
-            "inflation": "no response"
+            "why": "GDP about 3× the BoE range; inflation inside it",
+            "timing": "GDP lowest at q6",
+            "inflation": "−0.30 pp"
           },
           "run": {
             "kind": "battery",
@@ -209,28 +209,28 @@
               "shock": 1,
               "periods": 4
             },
-            "date": "2026-12-14",
+            "date": "2026-12-26",
             "adapter": "0.2.0",
-            "label": "local run at obr-macroeconomic-model 05f34fb (October 2026 EFO), 2026-12-14"
+            "label": "local run at obr-macroeconomic-model 7159725 (October 2026 EFO), 2026-12-26"
           },
           "rate_path": "+1pp held 4 quarters, then zero",
           "pp_quarters": 4.0,
           "gdp": {
-            "value": -0.058,
+            "value": -0.982,
             "units": "% of GDP, peak",
-            "when": "q4"
+            "when": "q6"
           },
           "inflation": {
-            "value": 0,
+            "value": -0.3,
             "units": "pp, annual rate",
-            "measure": "CPI does not respond"
+            "measure": "CPI inflation, lowest at q11"
           },
-          "timing": "GDP peaks at q4; no price response",
-          "gdp_per_ppq": 0.014,
-          "solver": "converged in all 12 quarters (nominal-GDP pin)",
+          "timing": "GDP lowest at q6; inflation lowest at q11",
+          "gdp_per_ppq": 0.246,
+          "solver": "the OBR's small model, solved directly; the large model's run converged in all 12 quarters",
           "verdict": "off",
           "verdict_label": "Off",
-          "reason": "GDP is 3–6× below the BoE 1999 range (−0.2% to −0.35%), through consumption only; inflation and unemployment are exactly zero.",
+          "reason": "From the OBR's small model. GDP falls about 3× as much as the BoE 1999 range's largest figure (−0.35%). Inflation is inside its −0.2 to −0.4 points. The large model gives −0.042% and no inflation response.",
           "issue": "obr-50"
         },
         {
@@ -315,7 +315,7 @@
           "gdp_per_ppq": 0.15,
           "verdict": "plausible",
           "verdict_label": "Plausible; within 10% of the Board on its own design",
-          "reason": "The Board's simulation of the current model gives an output-gap trough of −0.486pp, core PCE −0.0345pp and an unemployment peak of +0.219pp at quarter 8 (Laforte 2018). This run gives core PCE −0.034pp at quarter 8 and an output-gap trough of −0.50pp, and an unemployment peak of +0.28pp, 1.28× the Board's. That ratio depends on the start date: on the Board's own 2020Q1 design the model gives +0.228pp, 1.04×, with core PCE 0.96× and the output gap 0.97× (us-frb-model results/inflation_transmission.md at fbc39f7). The evaluation page gives these comparisons no verdict, because the start dates differ. The −0.08pp in earlier Fed notes describes the pre-2018 model.",
+          "reason": "The Board's simulation of the current model gives an output-gap trough of −0.486pp, core PCE −0.0345pp and an unemployment peak of +0.219pp at quarter 8 (Laforte 2018). This run gives core PCE −0.034pp at quarter 8 and an output-gap trough of −0.50pp, and an unemployment peak of +0.28pp, 1.28× the Board's. That ratio depends on the start date: on the Board's own 2020Q1 design the model gives +0.228pp, 1.04×, with core PCE 0.96× and the output gap 0.97× (us-frb-model results/inflation_transmission.md at fbc39f7). The evaluation page scores the 2020Q1 run, which passes; from 2026Q3 unemployment would not. The −0.08pp in earlier Fed notes describes the pre-2018 model.",
           "issue": null,
           "benchmark": "fed-2018",
           "path": {
@@ -492,8 +492,8 @@
           "status": "answered",
           "short": {
             "tag": "Plausible in-model",
-            "why": "Close to symmetric; size off, see +100bp row",
-            "result": "+0.059 vs −0.058"
+            "why": "Symmetric by construction; size off, see +100bp row",
+            "result": "+0.982 vs −0.982"
           },
           "run": {
             "kind": "battery",
@@ -503,20 +503,20 @@
               "shock": -1,
               "periods": 4
             },
-            "date": "2026-12-14",
+            "date": "2026-12-26",
             "adapter": "0.2.0",
-            "label": "local run at obr-macroeconomic-model 05f34fb (October 2026 EFO), 2026-12-14"
+            "label": "local run at obr-macroeconomic-model 7159725 (October 2026 EFO), 2026-12-26"
           },
           "gdp": {
-            "value": 0.059,
+            "value": 0.982,
             "units": "% of GDP, peak",
-            "when": "q4"
+            "when": "q6"
           },
-          "symmetry": "Peak +0.059 against −0.058 for the rise (2.8% apart); at q12 +0.0060 against −0.0055.",
-          "solver": "converged in all 12 quarters (nominal-GDP pin)",
+          "symmetry": "Exactly symmetric: the OBR's small model is linear. In the large model +0.0434 against −0.0422.",
+          "solver": "the OBR's small model, solved directly; the large model's run converged in all 12 quarters",
           "verdict": "plausible-in-model",
           "verdict_label": "Plausible in-model; size off",
-          "reason": "Close to symmetric. The size is judged in the +100bp row, where it is off.",
+          "reason": "Symmetric because the small model is linear. The size is judged in the +100bp row, where it is off.",
           "issue": null
         },
         {
@@ -623,8 +623,8 @@
           "status": "answered",
           "short": {
             "tag": "Plausible in-model",
-            "why": "Close to proportional; size off, see +100bp row",
-            "result": "0.9% apart"
+            "why": "Proportional by construction; size off, see +100bp row",
+            "result": "proportional"
           },
           "run": {
             "kind": "battery",
@@ -634,15 +634,15 @@
               "shock": 0.25,
               "periods": 4
             },
-            "date": "2026-12-14",
+            "date": "2026-12-26",
             "adapter": "0.2.0",
-            "label": "local run at obr-macroeconomic-model 05f34fb (October 2026 EFO), 2026-12-14"
+            "label": "local run at obr-macroeconomic-model 7159725 (October 2026 EFO), 2026-12-26"
           },
-          "linearity": "Peak GDP per 100bp: 0.058 at 25bp, 0.0575 at 100bp, 0.057 at 200bp. 25bp × 4 is 0.9% from the 100bp peak.",
-          "solver": "converged in all 12 quarters (nominal-GDP pin)",
+          "linearity": "Peak GDP: −0.245 at 25bp, −0.982 at 100bp, −1.964 at 200bp, proportional apart from rounding. In the large model, per 100bp: 0.0428, 0.0422 and 0.0417.",
+          "solver": "the OBR's small model, solved directly; the large model's runs converged in all 12 quarters",
           "verdict": "plausible-in-model",
           "verdict_label": "Plausible in-model; size off",
-          "reason": "Close to proportional across 25bp to 200bp. The size is judged in the +100bp row, where it is off.",
+          "reason": "Proportional because the small model is linear. The size is judged in the +100bp row, where it is off.",
           "issue": null
         },
         {
@@ -755,8 +755,8 @@
           "status": "answered",
           "short": {
             "tag": "Off",
-            "why": "An accounting identity; the OBR's own figure is 0.45",
-            "multiplier": "1.01–1.02",
+            "why": "Mostly an accounting identity; the OBR's own figure is 0.45",
+            "multiplier": "0.90–0.93",
             "inflation": "no response"
           },
           "run": {
@@ -767,17 +767,17 @@
               "shock": 7000,
               "periods": 4
             },
-            "date": "2026-12-14",
+            "date": "2026-12-26",
             "adapter": "0.2.0",
-            "label": "local run at obr-macroeconomic-model 05f34fb (October 2026 EFO), 2026-12-14"
+            "label": "local run at obr-macroeconomic-model 7159725 (October 2026 EFO), 2026-12-26"
           },
           "experiment": "CGG +£7,000m a quarter (about 1.0% of GDP) for 4 quarters",
           "gdp": {
-            "value": 1.014,
-            "units": "% of GDP, peak (+1.007% to +1.014% over q1–q4, +0.01% at q5, fading)",
+            "value": 0.92,
+            "units": "% of GDP, peak (+0.896% to +0.920% over q1–q4, +0.01% at q5, fading)",
             "when": "q1–q4"
           },
-          "multiplier": "1.01 on impact, 1.02 by q4. In the model, borrowing rises by the cash cost (obr #75)",
+          "multiplier": "0.91 on impact and at q4. About a tenth of the shock goes on imports, on an assumed elasticity. In the model, borrowing rises by the cash cost (obr #75)",
           "inflation": {
             "value": 0,
             "units": "pp, annual rate",
@@ -786,7 +786,7 @@
           "solver": "converged in all 12 quarters (nominal-GDP pin); the tool's own caveat calls the result an upper bound",
           "verdict": "off",
           "verdict_label": "Off",
-          "reason": "1.01→1.02 comes from an identity, not estimated behaviour. It falls inside CBO's range but sits above Ramey's upper bound of 1 and the OBR's own 0.45.",
+          "reason": "0.90 to 0.93 comes mostly from an identity, not estimated behaviour. It falls inside CBO's and Ramey's ranges but is twice the OBR's own 0.45.",
           "issue": null,
           "link": {
             "label": "OBR emulator limits",
@@ -1049,7 +1049,7 @@
           "short": {
             "tag": "Off",
             "why": "Rises where the OBR's 0.3 decays",
-            "multiplier": "0.21 at q4 → 0.37 q12, current prices"
+            "multiplier": "0.15 at q4 → 0.26 q12, current prices"
           },
           "run": {
             "kind": "battery",
@@ -1059,11 +1059,11 @@
               "shock": 1637.5,
               "periods": 12
             },
-            "date": "2026-12-14",
+            "date": "2026-12-26",
             "adapter": "0.2.0",
-            "label": "local run at obr-macroeconomic-model 05f34fb (October 2026 EFO), 2026-12-14"
+            "label": "local run at obr-macroeconomic-model 7159725 (October 2026 EFO), 2026-12-26"
           },
-          "multiplier": "0.21 at q4, rising to 0.37 by q12, in current prices, the basis of the OBR's 0.3 and of the Overview (0.19 and 0.33 in real GDP)",
+          "multiplier": "0.15 at q4, rising to 0.26 by q12, in current prices, the basis of the OBR's 0.3 and of the Overview (0.14 and 0.23 in real GDP)",
           "verdict": "off",
           "verdict_label": "Off: wrong profile",
           "reason": "Right order of magnitude, but it rises where the OBR's 0.3 decays.",

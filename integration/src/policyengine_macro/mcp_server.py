@@ -223,7 +223,7 @@ def score_reform(
 def obr_shock(
     var: str,
     shock: float,
-    periods: Annotated[int, Field(ge=1, le=25)] = 12,
+    periods: Annotated[int, Field(ge=1, le=25)] | None = None,
     name: str | None = None,
     investment_closure: bool | None = None,
     price_passthrough: bool = False,
@@ -247,8 +247,9 @@ def obr_shock(
             (e.g. 1250 = £5bn/year); VREC is £ million of receipts per quarter
             (2200 = a 1pp VAT rise); TCPRO is a rate change in decimal (e.g.
             -0.05 = 5 percentage point cut).
-        periods: Number of quarters the shock is applied from 2025Q1 (1-25;
-            default 12 = 3 years). The solve runs to 2027Q4 or to the last
+        periods: Number of quarters the shock is applied from 2025Q1 (1-25).
+            Omit for 12 (3 years), or 4 (1 year) for Bank Rate, the longest
+            rise the OBR's small model covers. The solve runs to 2027Q4 or to the last
             shocked quarter if later; the databank ends 2031Q1.
         name: Optional label for the reform.
         investment_closure: Omit to use the safe per-variable default (True
@@ -276,6 +277,12 @@ def obr_shock(
     (gdp_per_revenue_current_price is the one to compare with the OBR's 0.3).
     The ratio lists line up with the rows and are null in the quarters after
     the shock ends, where there is no revenue to divide by.
+    For Bank Rate (R) the answer to quote is the small_model block: GDP,
+    inflation and Bank Rate from the OBR's separate small model, for a rise of
+    up to 4 quarters. The rows are the large model's, which leaves most of the
+    effect out; never add the two.
+    Imports respond to demand by default (import_response); the note says what
+    that assumes, and import_response_off_reason why a run holds them.
     Identity-passthrough and overlay runs are labelled in the payload
     (mechanical_passthrough, transmission_note, price_passthrough_note).
     Each row also has the change in public borrowing in £m that quarter

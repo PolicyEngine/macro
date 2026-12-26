@@ -201,11 +201,14 @@ OBR_VARIABLES = [
         # for four quarters peaks at about -0.06% of GDP, against the Bank of
         # England's published -0.2% to -0.35% for a comparable rise.
         "caveat": (
-            "only consumption and interest flows respond to the policy rate in "
-            "this model; business investment and CPI do not, so the GDP fall is "
-            "about 3.5-6 times smaller than the Bank of England's published range "
-            "for a comparable rise. Read the sign and rough size, not the "
-            "magnitude"
+            "quote the small_model block, not the rows. It is the OBR's separate "
+            "small model: +1pp for a year lowers GDP by up to 0.98% and "
+            "inflation by up to 0.30 points. The Bank of England's 1999 ranges "
+            "are 0.2-0.35% and 0.2-0.4 points, so the GDP fall is about three "
+            "times the Bank's largest figure. It covers rises of up to four quarters. The "
+            "rows are the large model's, where business investment and CPI do "
+            "not respond, so their GDP fall (about 0.04%) is far too small. Do "
+            "not add the two"
         ),
     },
     {
@@ -294,6 +297,9 @@ _OBR_CGIPS_INVESTMENT_CLOSURE_CAVEAT = (
     "1.0 on impact, tapering to zero"
 )
 
+# The length used for Bank Rate when a caller gives none (obr_shock).
+_OBR_BANK_RATE_PERIODS = 4
+
 _OBR_NO_OPTION_NOTE = (
     "The nominal_consistent option is not available through this tool."
 )
@@ -374,6 +380,34 @@ def _obr_result_rows(df) -> list[dict]:
     return rows
 
 
+def _obr_small_model(df) -> dict:
+    """The OBR's small model's answer to a Bank Rate shock.
+
+    ``available`` is False for a rise of more than four quarters, which the
+    small model does not cover; ``note`` then says what the rows leave out.
+    """
+    attrs = getattr(df, "attrs", {}) or {}
+    note = attrs.get("small_model_note")
+    out = {"available": "small_model_gdp_pct" in df.columns}
+    if note:
+        out["note"] = str(note)
+    if not out["available"]:
+        return out
+    periods = [str(p) for p in df["period"]]
+    for name, column in (
+        ("gdp_pct", "small_model_gdp_pct"),
+        ("inflation_pp", "small_model_inflation_pp"),
+        ("bank_rate_pp", "small_model_bank_rate_pp"),
+    ):
+        values = _rounded_or_none(df[column], len(df), 3)
+        out[name] = values
+        if name != "bank_rate_pp":
+            peak = max(range(len(values)), key=lambda q: abs(values[q] or 0.0))
+            out[f"peak_{name}"] = values[peak]
+            out[f"peak_{name}_period"] = periods[peak]
+    return out
+
+
 def _obr_borrowing_note(df) -> dict | None:
     """What the borrowing figures of a run are worth, or None on an older model.
 
@@ -413,7 +447,7 @@ def _rounded_or_none(values, n: int, digits: int = 4) -> list:
 def obr_shock(
     var: str,
     shock: float,
-    periods: int = 12,
+    periods: int | None = None,
     name: str | None = None,
     investment_closure: bool | None = None,
     price_passthrough: bool = False,
@@ -437,7 +471,14 @@ def obr_shock(
     overlay for an indirect-tax shock (VREC, TXFUEL): it passes the tax into
     CPI through the listing's own cost-push weights with the retail markup
     held. It is defined only under the demand closure.
+
+    ``periods`` defaults to 12 quarters, and to 4 for Bank Rate: the one-year
+    rise the OBR and the Bank of England publish, and the longest the OBR's
+    small model covers. For such a run the ``small_model`` block is the answer
+    to quote; the rows are the large model's, which leaves most of it out.
     """
+    if periods is None:
+        periods = _OBR_BANK_RATE_PERIODS if var == "R" else 12
     periods = _bounded_int(
         "periods", periods, _OBR_MIN_PERIODS, _OBR_MAX_PERIODS
     )
@@ -572,6 +613,15 @@ def obr_shock(
     # Absent on older pins, hence .get.
     if attrs.get("imports_note"):
         result["imports_note"] = str(attrs["imports_note"])
+    # Imports respond by default since 26 December 2026. The model says when
+    # they do, on what assumption, and why they are held when they are.
+    if attrs.get("import_response") is not None:
+        result["import_response"] = bool(attrs["import_response"])
+    for key in ("import_response_note", "import_response_off_reason"):
+        if attrs.get(key):
+            result[key] = str(attrs[key])
+    if var == "R":
+        result["small_model"] = _obr_small_model(df)
     if attrs.get("nominal_consistent_legs"):
         result["nominal_consistent_legs"] = [
             str(v) for v in attrs["nominal_consistent_legs"]
@@ -3918,6 +3968,12 @@ def obr_score_reform(
     solver_diagnostics = _obr_solver_diagnostics(df)
     if solver_diagnostics and solver_diagnostics.get("warning"):
         caveats.append(solver_diagnostics["warning"])
+    if (getattr(df, "attrs", {}) or {}).get("import_response"):
+        caveats.append(
+            "imports respond to demand, so about a quarter of the change in "
+            "consumption falls on imports and not on UK output; the split "
+            "rests on an assumed elasticity of 1 for goods imports"
+        )
     out = {
         "model": "OBR emulator via PolicyEngine static costing",
         "country": "uk",

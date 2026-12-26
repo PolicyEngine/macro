@@ -92,7 +92,11 @@ def test_the_price_shock_panel():
 def test_one_income_tax_ratio():
     """The paper gave the same ratio as 0.34 in one section and 0.37 in another."""
     comparison, experiments = _tex("sections/comparison.tex"), _tex("sections/experiments.tex")
-    first_year = _evaluation()["income_tax_multiplier_y1"]
+    # The paper's runs hold imports. They respond by default since 26 December
+    # 2026, so the comparable value is the "imports held" variant.
+    rows = json.loads((ROOT / "evaluation/sources/obr-macro/evaluation_variants.json").read_text())["rows"]
+    row = next(r for r in rows if r["id"] == "income_tax_multiplier_y1")
+    first_year = next(v["value"] for v in row["variants"] if v["switches"] == ["import_response"])
     assert f"averages {first_year:.2f} over the first year" in comparison
     assert "0.37 in the twelfth" in comparison and "0.37 in the twelfth" in experiments
     assert "passes 0.3 in the eighth quarter" in comparison

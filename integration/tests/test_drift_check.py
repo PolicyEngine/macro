@@ -29,6 +29,7 @@ OBR_URL = REGISTRY["obr-macro"]["source_url"]
 
 def _obr_response(gdp_m, revision, model_id="obr-macro", url=OBR_URL):
     return {
+        "small_model": {"available": True, "gdp_pct": SMALL_GDP, "inflation_pp": SMALL_INFLATION},
         "results": [{"period": f"q{i + 1}", "delta_gdp_bn": g / 1000}
                     for i, g in enumerate(gdp_m)],
         "provenance": {"model_id": model_id, "source_url": url,
@@ -36,11 +37,13 @@ def _obr_response(gdp_m, revision, model_id="obr-macro", url=OBR_URL):
     }
 
 
-# Bank Rate +1 x12, quarter-by-quarter ΔGDP (£m). NEW is the current pin
-# (obr 7159725, unchanged from 0e44ec8; October 2026 EFO, every quarter
-# converged); OLD is the
-# earlier pin e4d7faa, which the canaries must reject.
-NEW_PIN_PATH = [-128, -356, -381, -406, -431, -446, -461, -472, -481, -488, -494, -500]
+# Bank Rate +1 for four quarters. The small model's paths (obr
+# results/demo_shocks.json, bank_rate) are what the site quotes.
+SMALL_GDP = [-0.104, -0.347, -0.582, -0.795, -0.955, -0.982, -0.936, -0.857, -0.764, -0.671, -0.583, -0.502]
+SMALL_INFLATION = [0.0, 0.0, -0.01, -0.043, -0.09, -0.147, -0.206, -0.253, -0.283, -0.298, -0.3, -0.292]
+# The large model's ΔGDP (£m). NEW is the current pin, with imports
+# responding; OLD is a made-up path the canaries must reject.
+NEW_PIN_PATH = [-93, -255, -275, -298, -209, -60, -48, -35, -39, -32, -29, -25]
 OLD_PIN_PATH = [-121, -200, -300, -431, -460, -470, -480, -482, -470, -450, -430, -416]
 
 
@@ -119,7 +122,7 @@ def test_stale_pin_fails_on_value_and_revision():
     kinds = {k for k, _ in row["failures"]}
     assert row["status"] == "fail"
     assert {"value", "revision"} <= kinds
-    assert any("dgdp_q12_m" in m and "-416" in m for _, m in row["failures"])
+    assert any("dgdp_q4_m" in m and "-431" in m for _, m in row["failures"])
 
 
 def test_wrong_model_id_and_url_fail_provenance():
@@ -139,7 +142,8 @@ def test_provenance_inside_score_block_is_found():
 
 def test_missing_provenance_is_a_failure_unless_opted_out():
     c = dict(CANARIES["obr_bank_rate_100bp"])
-    resp = {"results": [{"delta_gdp_bn": g / 1000} for g in NEW_PIN_PATH]}
+    resp = _obr_response(NEW_PIN_PATH, None)
+    del resp["provenance"]
     assert dc.evaluate(c, resp, REGISTRY, PINS)["status"] == "fail"
     c["check_provenance"] = False
     assert dc.evaluate(c, resp, REGISTRY, PINS)["status"] == "pass"
@@ -147,7 +151,8 @@ def test_missing_provenance_is_a_failure_unless_opted_out():
 
 def test_local_rows_skip_provenance():
     c = CANARIES["obr_bank_rate_100bp"]
-    resp = {"results": [{"delta_gdp_bn": g / 1000} for g in NEW_PIN_PATH]}
+    resp = _obr_response(NEW_PIN_PATH, None)
+    del resp["provenance"]
     assert dc.evaluate(c, resp, REGISTRY, PINS, source="local")["status"] == "pass"
 
 
@@ -216,8 +221,8 @@ def test_quoted_anchor_is_on_the_page_once(cid):
 def test_bank_rate_canary_matches_the_page():
     c = CANARIES["obr_bank_rate_100bp"]
     line = int(dc.quoted_location(c).rsplit(":", 1)[1])
-    text = (REPO / c["quoted_at"]).read_text().splitlines()[line - 1]
-    for figure in ("£128m", "£406m", "£472m", "£500m"):
+    text = "".join((REPO / c["quoted_at"]).read_text().splitlines()[line - 1 : line + 4])
+    for figure in ("(q6)", "&minus;0.98%", "(q11)", "&minus;0.30pp"):
         assert figure in text
 
 
@@ -267,10 +272,10 @@ def test_local_checks_replace_hosted_checks_for_local_rows():
 def test_household_ratio_sign_matches_a_tax_rise():
     """The add-factor carries revenue raised: GDP falls, the ratio is positive."""
     c = CANARIES["obr_household_ratio_q12"]
-    resp = _obr_response([-300] * 11 + [-0.330 * 1637.5], PINS["OBR_REVISION"])
+    resp = _obr_response([-300] * 11 + [-0.231 * 1637.5], PINS["OBR_REVISION"])
     row = dc.evaluate(c, resp, REGISTRY, PINS)
     assert row["status"] == "pass", row["failures"]
-    assert row["observed"]["gdp_per_revenue_q12"] == pytest.approx(0.330, abs=1e-6)
+    assert row["observed"]["gdp_per_revenue_q12"] == pytest.approx(0.231, abs=1e-6)
 
 
 def test_svar_canary_matches_the_committed_run_at_the_default_draws():

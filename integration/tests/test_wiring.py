@@ -81,6 +81,9 @@ def test_expensive_mcp_inputs_publish_safe_schema_bounds():
     shocks_draws = tools["latest_shocks"].inputSchema["properties"]["draws"]
 
     # 25 = 2025Q1..2031Q1, the OBR databank window (core._OBR_MAX_PERIODS).
+    # Optional since 26 Dec 2026 (Bank Rate has its own default length), so the
+    # bounds sit on the integer branch of the schema.
+    (obr_periods,) = (s for s in obr_periods["anyOf"] if s["type"] == "integer")
     assert (obr_periods["minimum"], obr_periods["maximum"]) == (1, core._OBR_MAX_PERIODS) == (1, 25)
     assert (forecast["horizons"]["minimum"], forecast["horizons"]["maximum"]) == (
         1,
@@ -449,7 +452,8 @@ def test_obr_bank_rate_and_household_levers_are_listed_with_caveats():
     from policyengine_macro import core
 
     levers = {v["var"]: v for v in core.obr_list_variables()}
-    assert "3.5-6 times" in levers["R"]["caveat"]
+    assert "quote the small_model block" in levers["R"]["caveat"]
+    assert "about three times the Bank's" in levers["R"]["caveat"]
     assert "pp" in levers["R"]["units"]
     assert "current_price" in levers["HHDI_ADDFACTOR"]["caveat"]
     assert "positive = household income falls" in levers["HHDI_ADDFACTOR"]["units"]
@@ -622,6 +626,68 @@ def test_obr_shock_forwards_the_imports_note(monkeypatch):
     assert core.obr_shock("CGG", 1250.0, periods=2)["imports_note"] == note
     attrs.clear()
     assert "imports_note" not in core.obr_shock("CGG", 1250.0, periods=2)
+
+
+def test_obr_shock_says_when_imports_respond_and_why_not(monkeypatch):
+    """Imports respond by default since 26 December 2026, on an assumption the
+    caller must see; a run that holds them must say why."""
+    from policyengine_macro import core
+
+    attrs = {"import_response": True, "import_response_note": "elasticity of 1"}
+    monkeypatch.setattr(core, "_import_obr", lambda: lambda **kw: _obr_frame(dict(attrs)))
+    monkeypatch.setattr(core, "_obr_window_end", lambda periods: "2025Q2")
+    out = core.obr_shock("CGG", 1250.0, periods=2)
+    assert out["import_response"] is True
+    assert out["import_response_note"] == "elasticity of 1"
+    attrs.clear()
+    attrs.update(import_response=False, import_response_off_reason="with X")
+    out = core.obr_shock("CGG", 1250.0, periods=2)
+    assert out["import_response"] is False
+    assert out["import_response_off_reason"] == "with X"
+    assert "small_model" not in out
+
+
+def test_obr_bank_rate_defaults_to_a_year_and_carries_the_small_model(monkeypatch):
+    """A Bank Rate question must reach the small model without the caller
+    knowing that it covers four quarters at most."""
+    from policyengine_macro import core
+
+    seen = []
+
+    def fake(**kw):
+        seen.append(kw)
+        df = _obr_frame({"small_model": True, "small_model_note": "a note"})
+        if kw["periods"] <= 4:
+            df["small_model_gdp_pct"] = [-0.107, -0.982]
+            df["small_model_inflation_pp"] = [0.0, -0.3]
+            df["small_model_bank_rate_pp"] = [1.0, 1.0]
+        return df
+
+    monkeypatch.setattr(core, "_import_obr", lambda: fake)
+    monkeypatch.setattr(core, "_obr_window_end", lambda periods: "2025Q2")
+    monkeypatch.setattr(core, "_OBR_BANK_RATE_PERIODS", 2)
+    small = core.obr_shock("R", 1.0)["small_model"]
+    assert seen[-1]["periods"] == 2
+    assert small["available"] is True
+    assert (small["peak_gdp_pct"], small["peak_gdp_pct_period"]) == (-0.982, "2025Q2")
+    assert small["peak_inflation_pp"] == -0.3
+    assert small["note"] == "a note"
+
+
+def test_obr_default_lengths(monkeypatch):
+    from policyengine_macro import core
+
+    seen = []
+
+    def fake(**kw):
+        seen.append(kw["periods"])
+        raise RuntimeError("stop")
+
+    monkeypatch.setattr(core, "_import_obr", lambda: fake)
+    for var, periods in (("R", None), ("CGG", None), ("R", 12)):
+        with pytest.raises(RuntimeError, match="stop"):
+            core.obr_shock(var, 1.0, periods=periods)
+    assert seen == [4, 12, 12]
 
 
 def test_obr_shock_price_passthrough_is_forwarded_and_labelled(monkeypatch):

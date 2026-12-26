@@ -238,7 +238,7 @@ def compare(country, reform, models, year, as_json):
 @click.option("--var", required=True, help="Policy variable to shock (see `pe-macro variables`).")
 @click.option("--shock", required=True, type=float,
               help="Shock size; units depend on the variable (£m/quarter for CGG, decimal for TCPRO).")
-@click.option("--periods", default=12, show_default=True, help="Quarters the shock is applied from 2025Q1 (1-25; the databank ends 2031Q1).")
+@click.option("--periods", default=None, type=int, help="Quarters the shock is applied from 2025Q1 (1-25; the databank ends 2031Q1). Omit for 12, or 4 for Bank Rate.")
 @click.option("--name", default=None, help="Label for the reform.")
 @click.option("--investment-closure/--no-investment-closure", default=None,
               help="Cost-of-capital investment channel; omit for the safe "
@@ -275,6 +275,15 @@ def obr_shock(var, shock, periods, name, investment_closure, price_passthrough, 
     click.echo(f"\nCumulative GDP effect over shocked periods: "
                f"£{res['cumulative_delta_gdp_bn_over_shock_periods']}bn")
     click.echo(f"Peak GDP effect: {res['peak_pct_gdp']}% in {res['peak_period']}")
+    small = res.get("small_model") or {}
+    if small.get("available"):
+        click.echo(
+            f"\nQuote this for Bank Rate (the OBR's small model): GDP "
+            f"{small['peak_gdp_pct']}% in {small['peak_gdp_pct_period']}, inflation "
+            f"{small['peak_inflation_pp']}pp in {small['peak_inflation_pp_period']}"
+        )
+    elif small.get("note"):
+        click.echo(f"\n{small['note']}")
 
 
 @main.command()

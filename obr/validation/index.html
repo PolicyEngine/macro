@@ -57,7 +57,7 @@
           <li><a class="mh-chip mh-pin" href="https://github.com/PolicyEngine/obr-macroeconomic-model/tree/71597258571e6dc5ea7bf0d8faac1a7c99da667c" title="Model code this site is pinned to: obr-macroeconomic-model at commit 7159725 (integration/pyproject.toml)" aria-label="Model code pinned at commit 7159725"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><line x1="3" x2="9" y1="12" y2="12"/><line x1="15" x2="21" y1="12" y2="12"/></svg>7159725</a></li>
         </ul>
       </div>
-      <a class="mh-checks" href="/evaluation#model-obr-macro"><span class="mh-checks-t">Checks</span><span class="sqs" aria-hidden="true"><i class="sq sq-fail"></i><i class="sq sq-fail"></i><i class="sq sq-fail"></i><i class="sq sq-fail"></i><i class="sq sq-fail"></i></span><span class="mh-words">0 pass, 5 fail</span></a>
+      <a class="mh-checks" href="/evaluation#model-obr-macro"><span class="mh-checks-t">Checks</span><span class="sqs" aria-hidden="true"><i class="sq sq-pass"></i><i class="sq sq-pass"></i><i class="sq sq-fail"></i><i class="sq sq-fail"></i><i class="sq sq-fail"></i></span><span class="mh-words">2 pass, 3 fail</span></a>
     </div>
   </section>
 
@@ -95,9 +95,10 @@
           <tr data-result="weak"><th scope="row"><a href="#tests">Held add-factors, real GDP</a></th><td>October 2026 EFO, 2026Q1&ndash;2027Q4; consumption 0.85%; 7 of 8 in band, two of them identities on EFO inputs</td><td class="sc-num">0.63% MAPE</td><td><span class="chip">weak</span></td></tr>
           <tr data-result="weak"><th scope="row"><a href="#val-freerun">Free-running, real GDP</a></th><td>October 2026 EFO, 2025Q1&ndash;2027Q4; the emulator&rsquo;s closure, not OBR forecast error</td><td class="sc-num">4.24% MAPE</td><td><span class="chip">weak</span></td></tr>
           <tr data-result="weak"><th scope="row"><a href="#outturn">ONS outturns</a></th><td>q/q growth, 2025Q2&ndash;2026Q1, ONS release of 12 Nov 2026; the EFO missed 2026Q1 by 0.25pp</td><td class="sc-num">misses up to 0.27pp</td><td><span class="chip">weak</span></td></tr>
-          <tr data-result="fail"><th scope="row"><a href="/obr#scen-tax">Income tax multiplier</a></th><td><a href="https://articles.obr.uk/dynamic-scoring-of-policy-measures-in-obr-forecasts/">OBR 0.3</a> in the first year, fading; GDP lost per &pound; raised at q1, q4 and q12, current prices; profile reversed. Over the first four quarters 0.16, about half the OBR&rsquo;s figure (<a href="/evaluation#obr-macro-income_tax_multiplier_y1">evaluation row</a>)</td><td class="sc-num">0.10 &rarr; 0.21 &rarr; 0.37</td><td><span class="chip">fail</span></td></tr>
-          <tr data-result="fail"><th scope="row"><a href="#multiplier">Spending multiplier</a></th><td><a href="https://articles.obr.uk/dynamic-scoring-of-policy-measures-in-obr-forecasts/">OBR 0.45</a> in the first year, fading; GDP gained per &pound; spent, q1 to q12; the shock lands in the GDP identity</td><td class="sc-num">1.01 &rarr; 1.04</td><td><span class="chip">fail</span></td></tr>
-          <tr data-result="fail"><th scope="row"><a href="#bank-rate">Bank Rate +1pp</a></th><td>Bank of England &minus;0.2% to &minus;0.35% (1999); sign right</td><td class="sc-num">&minus;0.06% peak</td><td><span class="chip">fail</span></td></tr>
+          <tr data-result="fail"><th scope="row"><a href="/obr#scen-tax">Income tax multiplier</a></th><td><a href="https://articles.obr.uk/dynamic-scoring-of-policy-measures-in-obr-forecasts/">OBR 0.3</a> in the first year, fading; GDP lost per &pound; raised at q1, q4 and q12, current prices; profile reversed. Over the first four quarters 0.11, about two-fifths of the OBR&rsquo;s figure (<a href="/evaluation#obr-macro-income_tax_multiplier_y1">evaluation row</a>)</td><td class="sc-num">0.07 &rarr; 0.15 &rarr; 0.26</td><td><span class="chip">fail</span></td></tr>
+          <tr data-result="fail"><th scope="row"><a href="#multiplier">Spending multiplier</a></th><td><a href="https://articles.obr.uk/dynamic-scoring-of-policy-measures-in-obr-forecasts/">OBR 0.45</a> in the first year, fading; GDP gained per &pound; spent, q1 to q12; the shock lands in the GDP identity, less a tenth that goes on imports</td><td class="sc-num">0.91 &rarr; 0.92</td><td><span class="chip">fail</span></td></tr>
+          <tr data-result="fail"><th scope="row"><a href="#small-model">Bank Rate +1pp, GDP</a></th><td>Bank of England &minus;0.2% to &minus;0.35% (1999); sign right, size about three times the largest; from the OBR&rsquo;s small model</td><td class="sc-num">&minus;0.98% peak</td><td><span class="chip">fail</span></td></tr>
+          <tr data-result="pass"><th scope="row"><a href="#small-model">Bank Rate +1pp, inflation</a></th><td>Bank of England &minus;0.2 to &minus;0.4 points (1999); from the OBR&rsquo;s small model</td><td class="sc-num">&minus;0.30pp peak</td><td><span class="chip">pass</span></td></tr>
         </tbody>
       </table></div>
     <h3 class="trust-sub">Evidence by dimension</h3>
@@ -543,15 +544,14 @@
   </div>
 </details>
     <details class="xp" id="why-checks-fail">
-  <summary><span class="xp-ic"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span><span class="xp-t"><strong>Why all five benchmarked checks fail</strong><small>Which missing channel explains each gap; no default changes</small></span><span class="xp-chev" aria-hidden="true"></span></summary>
+  <summary><span class="xp-ic"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span><span class="xp-t"><strong>Why three of five benchmarked checks fail</strong><small>What explains each gap, and the two defaults changed on 26 December 2026</small></span><span class="xp-chev" aria-hidden="true"></span></summary>
   <div class="xp-body">
-    <p>The default run misses all five of its published benchmarks (<a href="/evaluation#obr-macro-bank_rate_100bp_gdp_peak">evaluation rows</a>). The model repository ran every option that applies to each check to see what explains the gaps (<a href="https://github.com/PolicyEngine/obr-macroeconomic-model/blob/71597258571e6dc5ea7bf0d8faac1a7c99da667c/docs/evaluation_variants.md">full tables</a>). This is a diagnosis. The options were not chosen by fit, and no default changes.</p>
+    <p>Until 26 December 2026 the default run missed all five of its published benchmarks. Two defaults then changed, and it now meets two (<a href="/evaluation#obr-macro-bank_rate_100bp_gdp_peak">evaluation rows</a>). We knew the results before we changed them. No benchmark or rule changed (<a href="https://github.com/PolicyEngine/obr-macroeconomic-model/blob/71597258571e6dc5ea7bf0d8faac1a7c99da667c/docs/evaluation_variants.md">every option, tested on every check</a>).</p>
     <ul>
-      <li><strong>Inflation cannot respond.</strong> The published listing has its CPI equation commented out, and nothing else links demand to prices. The zero is a missing channel, not an estimate that Bank Rate has no effect on prices.</li>
-      <li><strong>Spending.</strong> Total imports have no equation, so none of the extra demand goes abroad. Letting imports respond lowers the first-year multiplier from 1.02 to 0.91, about a fifth (19%) of the gap to 0.45. Only 6% of the gap closes on the listing&rsquo;s own equations; the rest of that fifth rests on an assumed elasticity. Over 12 quarters this opt-in setting gives 0.91, inside the 0.6 to 1 range of Ramey (2019), because that range reaches 1. The default gives 1.03, outside it, and stays the scored run.</li>
-      <li><strong>The same change moves two other checks further away.</strong> The Bank Rate effect on GDP goes from &minus;0.058% to &minus;0.042%, against &minus;0.2% to &minus;0.35%. The income tax multiplier goes from 0.16 to 0.11, against 0.3.</li>
-      <li><strong>Bank Rate</strong> reaches GDP only through household interest and consumption. Moving the mortgage rate with it is the largest step, to &minus;0.149%, still short of the range.</li>
-      <li><strong>Income tax.</strong> Consumption follows income slowly, and investment and the wage bill do not respond to the fall in demand.</li>
+      <li><strong>Imports now respond to demand.</strong> The published listing has no equation for total imports, so none of the extra demand went abroad. The 12-quarter spending multiplier goes from 1.03 to 0.91, inside the 0.6 to 1 range of Ramey (2019). About two-thirds of the import response rests on an elasticity of 1 that we assume.</li>
+      <li><strong>Bank Rate questions now use the OBR&rsquo;s <a href="#small-model">small model</a>.</strong> The large model has no link from demand to prices. The small model has one, and its inflation response is inside the Bank of England&rsquo;s range. Its GDP response is too large; the large model&rsquo;s was too small.</li>
+      <li><strong>Spending, first year.</strong> Letting imports respond lowers the multiplier from 1.02 to 0.91, about a fifth (19%) of the gap to 0.45. Only 6% of the gap closes on the listing&rsquo;s own equations; the rest of that fifth rests on the assumed elasticity. Nothing else crowds spending out here.</li>
+      <li><strong>Income tax got worse.</strong> With imports responding the first-year multiplier goes from 0.16 to 0.11, against 0.3. Consumption follows income slowly, and investment and the wage bill do not respond to the fall in demand.</li>
     </ul>
     <p>No option brings all five checks to their benchmarks.</p>
   </div>
@@ -602,8 +602,8 @@
       <details class="expander limit"><summary>Whole blocks do not respond to policy</summary>
         <p>This is about <em>shock response</em>, distinct from the baseline passthroughs.</p>
         <ul>
-          <li>In default runs the unemployment rate, employment, retail prices, exports and imports move <strong>exactly zero</strong>, not approximately zero, across every lever tested: government consumption, the household tax bridge, corporation tax, Bank Rate, exchange rate.</li>
-          <li>There is no <a class="gloss-link" href="/glossary#okun">Okun</a> channel, no Phillips channel and no trade channel. A 6% sterling appreciation moves exports and imports not at all.</li>
+          <li>In the large model the unemployment rate, employment, retail prices and exports move <strong>exactly zero</strong>, not approximately zero, across every lever tested: government consumption, the household tax bridge, corporation tax, Bank Rate, exchange rate.</li>
+          <li>There is no <a class="gloss-link" href="/glossary#okun">Okun</a> channel, no Phillips channel and no price channel to trade. Imports respond to demand only (<a href="#why-checks-fail">since 26 December 2026</a>).</li>
           <li>The second round is consumption and nothing else; under the investment closure it is business investment instead.</li>
           <li>Pinned per block in <a href="https://github.com/PolicyEngine/obr-macroeconomic-model/blob/71597258571e6dc5ea7bf0d8faac1a7c99da667c/tests/test_sign_conventions.py"><code>tests/test_sign_conventions.py</code></a>.</li>
         </ul>
@@ -619,11 +619,11 @@
           <li>Reviving the channel needs a <code>CORP</code> series.</li>
         </ul>
       </details>
-      <details class="expander limit" id="bank-rate"><summary>Bank Rate: sign right, GDP response about 3&ndash;6&times; below the Bank of England&rsquo;s range</summary>
-        <p>A sustained +100bp lowers GDP (<a href="/obr#answers">figures on the Overview</a>); a 100bp cut raises it by a similar amount (about £134m to £519m).</p>
+      <details class="expander limit" id="bank-rate"><summary>Bank Rate in the large model: most of the effect is missing</summary>
+        <p>Read the <a href="#small-model">small model</a> for a rise of up to four quarters. For a longer one there is only the large model: a sustained +100bp lowers GDP by £93m at q1 and £351m at q12, and a cut raises it by £97m to £364m.</p>
         <ul>
-          <li>The response runs through household spending alone. There is no monetary rule; unemployment, prices and trade do not move.</li>
-          <li>A 1pp rise held for four quarters lowers GDP by about 0.06% at peak, in the published closure and under the nominal-GDP pin (<a href="https://github.com/PolicyEngine/obr-macroeconomic-model/issues/50">obr-macroeconomic-model #50</a>).</li>
+          <li>The response runs through household spending alone. There is no monetary rule; unemployment, prices and exports do not move.</li>
+          <li>A 1pp rise held for four quarters lowers GDP by 0.04% at peak, or 0.06% with imports held (<a href="https://github.com/PolicyEngine/obr-macroeconomic-model/issues/50">obr-macroeconomic-model #50</a>).</li>
           <li>The Bank of England&rsquo;s published range for the same experiment is &minus;0.2% to &minus;0.35% (<a href="/models#shops">the benchmark</a>). The model, the shock, the horizon and the monetary response all differ: <a href="/models/compare#q-rate-up-100">why the gap</a>.</li>
           <li>The default holds the mortgage rate on its EFO path. The model&rsquo;s opt-in <code>monetary_conditioning=True</code> moves it with Bank Rate at the listing&rsquo;s own pass-through and gives &minus;0.149% at peak, still below the range. It is a labelled overlay on <code>run_reform</code>, off by default and not exposed by <code>obr_shock</code>.</li>
           <li>The benchmark dates from 1999. A sustained rise never turns within 12 quarters, and company profits move by an artefact of the nominal-GDP pin, so do not read profits from rate shocks.</li>
@@ -634,29 +634,29 @@
 </details></li>
         </ul>
       </details>
-      <details class="expander limit" id="small-model"><summary>An option for Bank Rate: the OBR&rsquo;s small model</summary>
-        <p>The OBR published a separate small model for interest-rate questions in July 2026. We rebuilt it as an option, for rises of up to four quarters.</p>
+      <details class="expander limit" id="small-model"><summary>Bank Rate answers come from the OBR&rsquo;s small model</summary>
+        <p>The OBR published a separate small model for interest-rate questions in July 2026. We rebuilt it. Since 26 December 2026 it answers Bank Rate questions here, for rises of up to four quarters.</p>
         <p class="opt-unit">Bank Rate up 1 point for four quarters</p>
-        <div class="opt-bars" role="img" aria-label="Peak fall in GDP: this model 0.06%, small model 0.98%, Bank of England 1999 range 0.2 to 0.35%. Peak fall in inflation: this model 0, small model 0.30 points, Bank of England 1999 range 0.2 to 0.4 points.">
+        <div class="opt-bars" role="img" aria-label="Peak fall in GDP: large model 0.04%, small model 0.98%, Bank of England 1999 range 0.2 to 0.35%. Peak fall in inflation: large model 0, small model 0.30 points, Bank of England 1999 range 0.2 to 0.4 points.">
 <div class="opt-group"><p class="opt-label">Peak fall in GDP</p>
-<div class="opt-row"><span class="opt-name">This model</span><span class="opt-track"><span class="opt-fill is-main" style="width:6.0%"></span></span><span class="opt-val num">0.06%</span></div>
+<div class="opt-row"><span class="opt-name">Large model</span><span class="opt-track"><span class="opt-fill is-main" style="width:4.2%"></span></span><span class="opt-val num">0.04%</span></div>
 <div class="opt-row"><span class="opt-name">Small model</span><span class="opt-track"><span class="opt-fill is-opt" style="width:98.0%"></span></span><span class="opt-val num">0.98%</span></div>
 <div class="opt-row"><span class="opt-name">Bank of England, 1999</span><span class="opt-track"><span class="opt-fill is-bench" style="width:35.0%"></span></span><span class="opt-val num">0.2&ndash;0.35%</span></div>
 </div>
 <div class="opt-group"><p class="opt-label">Peak fall in inflation</p>
-<div class="opt-row"><span class="opt-name">This model</span><span class="opt-track"><span class="opt-fill is-main" style="width:0.0%"></span></span><span class="opt-val num">0</span></div>
+<div class="opt-row"><span class="opt-name">Large model</span><span class="opt-track"><span class="opt-fill is-main" style="width:0.0%"></span></span><span class="opt-val num">0</span></div>
 <div class="opt-row"><span class="opt-name">Small model</span><span class="opt-track"><span class="opt-fill is-opt" style="width:30.0%"></span></span><span class="opt-val num">0.30pp</span></div>
 <div class="opt-row"><span class="opt-name">Bank of England, 1999</span><span class="opt-track"><span class="opt-fill is-bench" style="width:40.0%"></span></span><span class="opt-val num">0.2&ndash;0.4pp</span></div>
 </div>
 </div>
         <ul>
-          <li><strong>Inflation:</strong> inside the Bank&rsquo;s 1999 range. The main model has no inflation response.</li>
-          <li><strong>GDP:</strong> about three times the top of that range, so the size is uncertain.</li>
+          <li><strong>Inflation:</strong> inside the Bank&rsquo;s 1999 range. The large model has no inflation response.</li>
+          <li><strong>GDP:</strong> about three times the largest figure in that range, so this check fails.</li>
           <li><strong>Close to the source:</strong> the OBR&rsquo;s own chart shows &minus;1.0% and &minus;0.31pp.</li>
-          <li><strong>Two answers to one question:</strong> do not add this to the main model&rsquo;s GDP figure. The main model&rsquo;s checks still fail.</li>
+          <li><strong>Two answers to one question:</strong> do not add this to the large model&rsquo;s GDP figure. <code>obr_shock</code> returns both, in separate blocks.</li>
         </ul>
-        <p class="opt-status"><span class="chip">off by default</span> <span class="chip">not in the hosted tool</span></p>
-        <p class="vc-source">Source: <a href="https://github.com/PolicyEngine/obr-macroeconomic-model/blob/8b76324e/docs/small_model.md">small_model.md at 8b76324</a>; <a href="https://articles.obr.uk/an-update-to-the-obrs-small-economic-model/">OBR, 23 July 2026</a>.</p>
+        <p class="opt-status"><span class="chip">on by default</span> <span class="chip">in the hosted tool</span></p>
+        <p class="vc-source">Source: <a href="https://github.com/PolicyEngine/obr-macroeconomic-model/blob/71597258571e6dc5ea7bf0d8faac1a7c99da667c/docs/small_model.md">small_model.md at 7159725</a>; <a href="https://articles.obr.uk/an-update-to-the-obrs-small-economic-model/">OBR, 23 July 2026</a>.</p>
       </details>
     </div>
     <h3 class="limits-h"><span class="limits-ic"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg></span>Results set by construction or simplified</h3>
