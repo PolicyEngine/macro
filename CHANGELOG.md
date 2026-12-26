@@ -10,6 +10,11 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### Page descriptions fit a search result
+
+- Every page's search description is now 160 characters or less; 77 were longer. A test keeps it so. Three US and UK topic summaries and the evaluation and comparison summaries are shorter in link previews too. No figure changed.
+- Dates in running text on the DEFINE-UK and US HANK pages are written as "4 Aug 2026".
+
 ### Tests see the models and the deployment they are about
 
 - **Validation after a deploy** checks out the commit that was deployed, not the newest main. A model repository's merge redeploys the old main, and on 25 Dec 2026 that run was compared with pins merged a minute earlier and failed.
