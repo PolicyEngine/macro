@@ -33,7 +33,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# (page, 7-character commit) pairs that link an older commit deliberately.
+# (page, 7-character commit) pairs that link a commit other than the pin deliberately.
 # Each needs the reason: this list is where a stale link would hide.
 HISTORICAL_PINS = {
     # "the figures before that are at c827ab8": the pre-refresh run, named as such.
@@ -43,6 +43,10 @@ HISTORICAL_PINS = {
     ("svar/validation/index.html", "bd77c88"),
     # The figures on the old prior, named as such.
     ("svar/validation/index.html", "f7c4339"),
+    # Newer than the pin, on purpose: off-by-default options that only exist at
+    # these commits. Both sections say they are not in the hosted tool.
+    ("svar/validation/index.html", "034044e"),
+    ("obr/validation/index.html", "8b76324"),
 }
 
 
