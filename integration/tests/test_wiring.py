@@ -440,7 +440,7 @@ def test_obr_shock_carries_the_lever_caveat_in_the_payload():
     assert "price_passthrough=True" in levers["VREC"]["caveat"]
     assert "off by default" in levers["VREC"]["caveat"]
     assert levers["CGG"]["caveat"], "the identity lever declares no caveat"
-    assert "1.01" in levers["CGG"]["caveat"], "CGG caveat omits the measured multiplier"
+    assert "0.91" in levers["CGG"]["caveat"], "CGG caveat omits the measured multiplier"
     assert "0.45" in levers["CGG"]["caveat"], "CGG caveat omits the OBR published figure"
 
 
@@ -671,6 +671,9 @@ def test_obr_bank_rate_defaults_to_a_year_and_carries_the_small_model(monkeypatc
     assert small["available"] is True
     assert (small["peak_gdp_pct"], small["peak_gdp_pct_period"]) == (-0.982, "2025Q2")
     assert small["peak_inflation_pp"] == -0.3
+    out = core.obr_shock("R", 1.0)
+    assert (out["peak_pct_gdp"], out["peak_period"]) == (-0.982, "2025Q2")
+    assert out["large_model_peak_pct_gdp"] != out["peak_pct_gdp"]
     assert small["note"] == "a note"
 
 

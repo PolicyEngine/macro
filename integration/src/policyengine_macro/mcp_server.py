@@ -279,7 +279,7 @@ def obr_shock(
     the shock ends, where there is no revenue to divide by.
     For Bank Rate (R) the answer to quote is the small_model block: GDP,
     inflation and Bank Rate from the OBR's separate small model, for a rise of
-    up to 4 quarters. The rows are the large model's, which leaves most of the
+    up to 4 quarters. peak_pct_gdp is then the small model's. The rows are the large model's, which leaves most of the
     effect out; never add the two.
     Imports respond to demand by default (import_response); the note says what
     that assumes, and import_response_off_reason why a run holds them.

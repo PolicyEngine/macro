@@ -274,12 +274,12 @@ def obr_shock(var, shock, periods, name, investment_closure, price_passthrough, 
                    f"{borrowing['label']}. {borrowing['reason']}")
     click.echo(f"\nCumulative GDP effect over shocked periods: "
                f"£{res['cumulative_delta_gdp_bn_over_shock_periods']}bn")
-    click.echo(f"Peak GDP effect: {res['peak_pct_gdp']}% in {res['peak_period']}")
     small = res.get("small_model") or {}
+    source = " (the OBR's small model; the table is the large model)" if small.get("available") else ""
+    click.echo(f"Peak GDP effect: {res['peak_pct_gdp']}% in {res['peak_period']}{source}")
     if small.get("available"):
         click.echo(
-            f"\nQuote this for Bank Rate (the OBR's small model): GDP "
-            f"{small['peak_gdp_pct']}% in {small['peak_gdp_pct_period']}, inflation "
+            f"Peak inflation effect: "
             f"{small['peak_inflation_pp']}pp in {small['peak_inflation_pp_period']}"
         )
     elif small.get("note"):
