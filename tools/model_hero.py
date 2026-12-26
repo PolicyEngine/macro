@@ -99,6 +99,24 @@ for key, paper in [("pe", "pe-microsim"), ("obr", "obr-macro"), ("svar", "boe-sv
 PAGES["reports/us-hank-open-source/index.html"] = "us-hank"
 PAGES["reports/define-uk-replication/index.html"] = "define"
 
+_CHECKS: dict[str, str] | None = None
+
+
+def checks(key: str) -> str:
+    """The model's evaluation checks as squares and words, from evaluation/build.py."""
+    global _CHECKS
+    if _CHECKS is None:
+        from evaluation import build
+        data = build.load(build.SOURCES)
+        _CHECKS = {m["id"]: f'{build.squares(m)}<span class="mh-words">{build.tally_words(m)}</span>'
+                   for m in data["models"]}
+    mid = PUBLIC_ID[key]
+    if mid not in _CHECKS:
+        return ""
+    return (f'      <a class="mh-checks" href="/evaluation#model-{mid}"><span class="mh-checks-t">Checks</span>'
+            f'{_CHECKS[mid]}</a>')
+
+
 HERO_RE = re.compile(r'<section class="hero model-hero[^"]*">.*?</section>', re.S)
 H1_RE = re.compile(r"<h1[^>]*>(.*?)</h1>", re.S)
 LEDE_RE = re.compile(r'<p class="lede[^"]*"[^>]*>(.*?)</p>', re.S)
@@ -150,6 +168,7 @@ def hero(rel: str, old: str) -> str:
     lines += [
         '        </ul>',
         '      </div>',
+        *([checks(key)] if is_model_tab(rel) and checks(key) else []),
         '    </div>',
         '  </section>',
     ]
@@ -184,11 +203,9 @@ VERDICT_RE = re.compile(
     re.S)
 
 
-WHY_RE = re.compile(r'<details class="ov-verdict-more"><summary>Why</summary><p>(.*?)</p></details>', re.S)
-
-
 def verdict(key: str, out: str) -> str:
-    out = WHY_RE.sub(r'<span class="ov-verdict-why">\1</span>', out)
+    out = re.sub(r'<span class="ov-verdict-why">(.*?)</span>(?=\s*</div>)',
+                 r'<details class="ov-verdict-more"><summary>Why</summary><p>\1</p></details>', out, count=1, flags=re.S)
     def repl(m: re.Match) -> str:
         return (
             f'<div class="ov-verdict-line"><span class="ov-verdict-short">{SHORT_VERDICT[key]}</span>\n'

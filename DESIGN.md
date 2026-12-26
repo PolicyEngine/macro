@@ -22,6 +22,34 @@ on them).
 
 ---
 
+## 0. The look (December 2026, `theme.css`) — read this first
+
+`theme.css` loads last on every page (`site_nav.THEME_LINK`; bump `THEME_VERSION` when it changes)
+and sets the look over the components in `style.css`. Where §3, §4.1, §5 or §7 below describe an
+older header, gradient, grey canvas or card, this section wins. The content rules in §1 still win
+over everything.
+
+1. **One dark band.** Header and page title sit on one flat teal (`--band`, teal-900) in both
+   themes. No gradient, no icon beside a view name, no pathway repeated under the title.
+2. **White page, no boxes in boxes.** Sections sit straight on the page under a large heading.
+   Only a figure, a table or a tile gets a tinted panel (`--panel`).
+3. **Check squares carry the results** (`.sq`): filled = pass, hollow = fail, dotted = no verdict.
+   Shape carries the result, never colour, and the count in words always sits beside them.
+   `evaluation/build.py` makes them from the registry: on the home model board, in each model's
+   title band and on `/evaluation`. Never type them by hand, and never show squares without a key
+   or words. **Exception to §1.1:** a model's pass, fail and no-verdict counts may repeat on the
+   home board, its title band and `/evaluation`, because all three are generated from the registry
+   and link to `/evaluation`. No other figure gets this exception.
+4. **Result first, explanation on click.** `/evaluation` shows one row of squares per model
+   (`.ev-fold`), and its table opens on click or from a link into it. An Overview shows its verdict,
+   and "Why" opens the reason. A verdict, a failure count and a model's limit are never folded.
+5. **Phone.** Two header rows of 100px in total; the board stacks; nothing scrolls the page sideways.
+
+Home (`/`) is now: title and live forecast → six questions → model board (replaces the model cards
+and the trust list) → forecast record → how models connect → how to use them.
+
+---
+
 ## 1. Hard content rules (non-negotiable)
 
 1. **Each fact once.** Every number and every finding has one home page and one home section
