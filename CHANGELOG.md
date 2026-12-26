@@ -10,6 +10,11 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### A December forecast from the corrected model
+
+- **Round 2026-12-26** is archived and drawn on the home page, `/svar` and the growth and inflation topics. It is the first made with the corrected prior (boe-var-model `af2e5f7`, 580 of 10,000 draws accepted, ESS 227.6).
+- **Same data as November.** It starts from 2026Q2, like round 2026-11-12, so it was archived with `--allow-same-edge`. GDP and CPI for 2026Q3 were already published, so its 2026Q3 figures are never scored. The scoreboard still has 10 scored forecasts.
+
 ### BoE SVAR: the frozen 2024Q2 forecast owed its CPI fit to a prior error
 
 - **`/svar/validation` and the paper** now give the corrected error beside the published one. With only the prior corrected, the CPI root-mean-squared error goes from 0.32pp to 0.76pp (averages over 20 seeds, July 2026 data) and GDP from 0.31pp to 0.32pp. All 14 outturns stay inside the 68% band. The chart and the paper's table still show the published run, and say so.
