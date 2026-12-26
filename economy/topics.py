@@ -1554,9 +1554,8 @@ def public_finances_run() -> str:
 def reform_hook() -> str:
     microsim = MODELS["pe-microsim"]
     return (
-        "No series stands behind this one: pe-microsim scores a reform over a "
-        f"{microsim['horizon']} and cannot see "
-        f"{listed(microsim['cannot_answer'])} without a macro bridge."
+        f"pe-microsim scores a reform over a {microsim['horizon']}; "
+        f"{listed(microsim['cannot_answer'])} need a macro bridge."
     )
 
 
@@ -2369,12 +2368,10 @@ def us_growth_hook() -> str:
     now = latest(facts["gdp"])
     baseline = next_baseline(facts["now"]["period"])
     return (
-        f"Real GDP is {facts['now']['value']:.1f}% up on the year in "
-        f"{facts['now']['period']}, derived here from a stored level of "
-        f"{stored(now['value'])}; no model on this site forecasts US output, "
-        f"and the {baseline['gdp_yoy_pct']:.1f}% shown for "
-        f"{baseline['quarter']} below is a conditioning baseline, not a "
-        "forecast."
+        f"US real GDP is {facts['now']['value']:.1f}% up on the year in "
+        f"{facts['now']['period']}, from a stored level of "
+        f"{stored(now['value'])}. No model here forecasts it; the "
+        f"{baseline['quarter']} figure is a baseline."
     )
 
 
@@ -2460,11 +2457,9 @@ def us_inflation_hook() -> str:
     # the newest stored month when that one has no year-earlier counterpart.
     now, _, _ = latest_year_on_year(facts["cpi"])
     return (
-        f"CPI is {facts['now']['value']:.1f}% up on the year in "
-        f"{facts['now']['period']}, derived here from a stored index of "
-        f"{stored(now['value'])}; the store carries no US core CPI series, so "
-        "this page has no core reading — and no model here forecasts the "
-        "headline either."
+        f"US CPI is {facts['now']['value']:.1f}% up on the year in "
+        f"{facts['now']['period']}, from a stored index of "
+        f"{stored(now['value'])}. No model here forecasts it."
     )
 
 
