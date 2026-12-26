@@ -599,6 +599,14 @@ def test_page_carries_link_preview_metadata(page):
     assert not missing, f"{page.rel}: no {', '.join(missing)} meta tag"
 
 
+def test_meta_descriptions_fit_a_search_result(page):
+    """Search engines cut descriptions at about 160 characters."""
+    for node in page.nodes:
+        if node.tag == "meta" and node.attrs.get("name") == "description":
+            text = node.attrs.get("content", "")
+            assert len(text) <= 160, f"{page.rel}: {len(text)} characters: {text}"
+
+
 def test_ids_are_unique_within_a_page(page):
     """An ``id`` names one element.
 

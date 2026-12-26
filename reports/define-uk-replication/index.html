@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>DEFINE-UK: running and gating an unlicensed ecological SFC model — PolicyEngine Macro</title>
-<meta name="description" content="Replication report for the DEFINE-UK adapter: pinned-commit execution of the authors' unmodified R code, the Table 4 macro gate, the emissions divergence, scenario-design gates, calibration against official data, and the clean-room reimplementation track." />
+<meta name="description" content="Replication report for the DEFINE-UK adapter: the authors' unmodified code, the macro gate, the emissions divergence and the reimplementation." />
 <link rel="canonical" href="https://policyengine-macro.vercel.app/reports/define-uk-replication" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://policyengine-macro.vercel.app/reports/define-uk-replication" />
@@ -219,7 +219,7 @@
           Two checks rule out an extraction error on our side: the components
           EMIS_NELEC&nbsp;+&nbsp;EMIS_ELEC sum exactly to EMIS, and the
           baseline is identical across every scenario folder. A re-check of all 15 Table&nbsp;4 rows
-          (2026-11-16) finds the power, energy and trade rows diverging while the
+          (16 Nov 2026) finds the power, energy and trade rows diverging while the
           exogenous inputs and the four gated macro rows match; credit rationing of non-financial companies diverges in 2040. This is consistent with, but not
           proof of, the table coming from a different model vintage than
           commit <code>846081a</code>. The divergence has been queried with the
@@ -276,7 +276,7 @@
       <details class="more">
         <summary>Calibration: the baseline against ONS and DESNZ outturns</summary>
         <p>
-          Since 2026-08-05 this comparison is an artifact, not a paragraph.
+          Since 5 Aug 2026 this comparison is an artifact, not a paragraph.
           <code>define_uk.validation.baseline_calibration()</code> recomputes
           every row from the cached pinned run against vintage-exact external
           observations; the result is committed as
@@ -319,7 +319,7 @@
         The upstream repository is public but carries <strong>no
         licence</strong>, so its code is never vendored or hosted.</p>
         <details class="more">
-        <summary>The 2026-08-01 run record</summary>
+        <summary>The 1 Aug 2026 run record</summary>
         <p>
           R&nbsp;4.3.0 on macOS, upstream unmodified, an rstudioapi shim the
           only accommodation. The 151 files are the figures and tables for all
@@ -339,7 +339,7 @@
         <a href="#reimplementation">the reimplementation section</a>.
       </p>
           <p>
-        <strong>Execution ≠ validation.</strong> On 2026-08-01 the full
+        <strong>Execution ≠ validation.</strong> On 1 Aug 2026 the full
         notebook rendered end to end through
         <code>define_uk.runner.run</code>, producing 151 output files. That
         demonstrated only that the pinned code executes, not that its outputs
@@ -453,7 +453,7 @@
   <summary><span class="xp-ic"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/></svg></span><span class="xp-t"><strong>The milestones</strong><small>Milestone 1 passed &middot; milestone 2 open &middot; milestones 3 and 4 not passed</small></span><span class="xp-chev" aria-hidden="true"></span></summary>
   <div class="xp-body">
           <p>
-        <strong>Milestone 1: PASS</strong> (2026-08-04). The §2.2 transactions
+        <strong>Milestone 1: PASS</strong> (4 Aug 2026). The §2.2 transactions
         and balance-sheet matrices and the full §5 parameter and initial-value
         tables (Tables 5&ndash;6) are transcribed, and every Table 1/2 row and
         column identity holds on the §5 initial values within the manual's own
@@ -465,7 +465,7 @@
         definitions and the two that pin the one manual inconsistency below.
       </p>
           <p>
-        <strong>Milestone 2: OPEN. Milestones 3 and 4: NOT PASSED</strong> (status 2026-12-24).
+        <strong>Milestone 2: OPEN. Milestones 3 and 4: NOT PASSED</strong> (status 24 Dec 2026).
         Every printed equation of the manual (§3.1&ndash;§3.4.7) is registered and the whole model solves quarter by quarter. Milestone 2 (macro and production, §3.2&ndash;3.3) is gated on the baseline GDP path, 0.2% on both nominal and real GDP. Solved as a whole model (milestones 3 and 4, sectors and ecosystem), nominal GDP is up to 0.195% from the upstream run, real GDP up to 0.068% and emissions up to 0.48%, with world demand growth fitted to that run. With the manual&rsquo;s printed rate they are 3.396%, 1.315% and 1.19%. Both GDP measures are inside 0.2% on this internal check, nominal GDP only just. It is not a held-out pass: the equation forms come from the run they are compared with. With the manual&rsquo;s printed rate both are outside, so milestone 2 stays open. It does not reproduce the published run&rsquo;s response to green investment, so it is not used for any served number (<a href="https://github.com/PolicyEngine/define-uk-model/blob/93698e48e44151a5f1598e6ec564619f967a6b77/VALIDATION.md">validation record</a>, <code>tests/test_oracle.py</code>, <code>tests/test_full_model.py</code>).</p>
           <p>
         Reimplementation is already earning its keep as a reading of the

@@ -39,9 +39,8 @@ REPO_BLOB = "https://github.com/PolicyEngine/macro/blob/main/models/compare"
 
 TITLE = "Same question, every model"
 DESCRIPTION = (
-    "Six macro questions put to every PolicyEngine Macro model on the same day: "
-    "a 100bp rate rise and cut, a 25bp rise, 1% of GDP of spending, an income-tax "
-    "rise and an energy shock, each answer next to a sourced benchmark and a verdict in words."
+    "Six macro questions put to every PolicyEngine Macro model on the same day, "
+    "each answer next to a sourced benchmark and a verdict in words."
 )
 
 # Columns per question: (header, unit line under the header, cell key). The
