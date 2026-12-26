@@ -115,6 +115,31 @@ def test_frozen_forecast_ranges_and_errors():
     assert sentence in COMPARISON
 
 
+def test_the_corrected_prior_figures_match_the_check():
+    """The frozen run's CPI score depended on a prior error (boe-var-model #57)."""
+    check = load("edge_prior_check.json")["results"]
+    old, new = (check["july_2026"][k] for k in ("old", "corrected"))
+    late_old, late = (check["december_2026"][k] for k in ("old", "corrected"))
+    cpi = new["cpi"]
+    for text in (ABSTRACT, RESULTS, (PAPER / "sections/limitations.tex").read_text()):
+        assert f"{cpi['rmse']:.2f}" in text
+    assert (
+        f"{cpi['rmse']:.2f} percentage points ({cpi['rmse_lowest']:.2f}--"
+        f"{cpi['rmse_highest']:.2f} across seeds), against {old['cpi']['rmse']:.2f}"
+    ) in RESULTS
+    assert f"or {cpi['rmse']:.2f} for CPI inflation with the corrected prior" in COMPARISON
+    last = f"CPI median for 2026Q1 is {cpi['medians'][-1]:.1f} per cent"
+    assert last in COMPARISON
+    assert f"({new['gdp']['rmse']:.2f} against {old['gdp']['rmse']:.2f})" in RESULTS
+    assert (
+        f"from {late_old['cpi']['rmse']:.2f} to {late['cpi']['rmse']:.2f}" in RESULTS
+    )
+    page = (PAPER.parents[1] / "svar/validation/index.html").read_text()
+    assert f"{new['gdp']['rmse']:.2f}pp GDP, {cpi['rmse']:.2f}pp CPI" in page
+    assert f"from {old['cpi']['rmse']:.2f}pp to {cpi['rmse']:.2f}pp" in page
+    assert f"CPI error is {late['cpi']['rmse']:.2f}pp" in page
+
+
 def test_no_skill_claim_matches_the_rolling_evaluation():
     rolling = load("rolling_evaluation.json")
     q = {
