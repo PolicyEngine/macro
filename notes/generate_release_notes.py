@@ -241,8 +241,8 @@ def digest_page(vintage: str) -> str:
     # One sentence for both <meta name="description"> and the link preview, so
     # a shared digest link carries the same summary a search result does.
     description = (
-        f"Factual digest of the {len(items)} official data series with a new committed snapshot on "
-        f"{vintage}: latest value, change, and whether it is a new observation or a revision."
+        f"{len(items)} official data series stored on {day}: latest value, change, and "
+        "whether it is a new observation or a revision."
     )
     return f"""<!doctype html>
 <html lang="en">

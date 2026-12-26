@@ -44,7 +44,7 @@ REPO_BLOB = "https://github.com/PolicyEngine/macro/blob/main/evaluation"
 TITLE = "Evaluation"
 DESCRIPTION = (
     "How each PolicyEngine Macro model compares with its source paper, published responses to "
-    "standard shocks and later outturns: the checks set in the evaluation rules, in one place."
+    "standard shocks and later outturns."
 )
 
 ROLES = ("held_out", "calibration_target", "by_construction", "regression_pin",
