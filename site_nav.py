@@ -25,6 +25,13 @@ STYLESHEET = re.compile(r'href="/style\.css(?:\?v=[0-9]+)?"')
 STYLE_VERSION = 53
 STYLE_HREF = f"/style.css?v={STYLE_VERSION}"
 
+# The look (DESIGN.md §0): header, title band, page rhythm, the check squares.
+# Loaded last on every page so it settles the cascade over style.css and the
+# two section stylesheets. ``render`` writes the line; bump with theme.css.
+THEME_VERSION = 1
+THEME_LINK = f'<link rel="stylesheet" href="/theme.css?v={THEME_VERSION}" />'
+THEME_RE = re.compile(r'<link rel="stylesheet" href="/theme\.css(?:\?v=[0-9]+)?" />\n?')
+
 # Inter (latin) is the body face on every page, but the browser only finds the
 # file after it has fetched and parsed fonts.css and laid out text. With
 # font-display: swap the page first paints in the fallback face and re-wraps
@@ -609,6 +616,7 @@ def render(path: Path, source: str | None = None) -> str:
         raise ValueError(f"could not locate navigation in {path.relative_to(ROOT)}")
     updated = updated.replace(" has-section-tabs", "")
     updated = STYLESHEET.sub(f'href="{STYLE_HREF}"', updated)
+    updated = THEME_RE.sub("", updated).replace("</head>", f"{THEME_LINK}\n</head>", 1)
     if FONT_PRELOAD not in updated:
         updated = updated.replace(FONTS_CSS_LINK, f"{FONT_PRELOAD}\n{FONTS_CSS_LINK}", 1)
     # The footer stays small: a single link row. Strip any directory block a

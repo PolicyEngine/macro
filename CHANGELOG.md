@@ -10,6 +10,13 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### A new look on every page
+
+- **`theme.css`** loads last on all 100 pages: one flat teal band for the header and title, a white page, larger headings and no boxes inside boxes. DESIGN.md §0 describes it.
+- **Check squares** show each model's held-out checks on the home page, in its title band and on `/evaluation`: filled passes, hollow fails, dotted has no verdict. They are generated from the evaluation registry.
+- **Less text on show.** The home page has one model board instead of cards plus a trust list. `/evaluation` shows about 1,400 words instead of 4,560; each model's table opens on click, and links into a row open it.
+- No number, rule or verdict changes. Every model keeps its limit in view.
+
 ### Two accuracy options, shown but not used
 
 - **`/svar/validation#flat-path`**: holding sterling and oil at their latest values cuts the BoE SVAR's average error from 1.00 to 0.94 of a random walk with drift (boe-var-model #63, #64). None of the 64 forecasts beats it significantly.

@@ -518,6 +518,65 @@ def pass_sections(model: dict) -> str:
     return ", ".join(f"{n} {words}" for words, n in counts.items())
 
 
+def squares(model: dict) -> str:
+    """One square per held-out check: filled = pass, hollow = fail, dotted = no
+    verdict. Shape, not colour, carries the result, and the words sit beside it."""
+    n = tally(model)
+    marks = "".join(f'<i class="sq sq-{kind}"></i>' * n[kind] for kind in ("pass", "fail", "none"))
+    return f'<span class="sqs" aria-hidden="true">{marks}</span>'
+
+
+def tally_words(model: dict) -> str:
+    n = tally(model)
+    parts = [f'{n["pass"]} pass', f'{n["fail"]} fail'] + ([f'{n["none"]} no verdict'] if n["none"] else [])
+    return ", ".join(parts)
+
+
+SQUARE_KEY = ('<p class="sq-key"><span><i class="sq sq-pass"></i>Pass</span><span><i class="sq sq-fail"></i>Fail</span>'
+              '<span><i class="sq sq-none"></i>No verdict</span></p>')
+
+# Home page board: (evaluation id or None, href, icon id, name, question, country, limit)
+BOARD = (
+    ("obr-macro", "/obr", "OBR emulator", "A reform’s GDP effect: sign and rough size", "UK", "Anchored to the OBR forecast, not validated"),
+    ("boe-svar", "/svar", "BoE SVAR", "What drove UK GDP and inflation, and where next", "UK", "No forecast skill shown"),
+    ("frb-us", "/frb-us", "FRB/US", "Interest-rate and spending shocks, quarter by quarter", "US", "Checks the solver, not the economics"),
+    ("us-hank", "/us-hank", "US HANK", "How a shock lands across household wealth", "US", "One response size checked"),
+    ("define-uk", "/define", "DEFINE-UK", "Climate-policy scenarios", "UK", "Use changes only, never levels"),
+    ("pe-microsim", "/pe", "PolicyEngine microsimulation", "What a reform costs, and who gains or loses", "UK and US", "Exact for rules; population figures add survey error"),
+    ("psl-og", "/olg", "OG-UK", "Work, saving and capital over decades", "UK", "No outcome benchmark yet"),
+)
+
+
+def board(data: dict) -> str:
+    """The home page's model list, with each model's checks beside its name."""
+    models = {m["id"]: m for m in data["models"]}
+    rows = []
+    for mid, href, name, asks, country, limit in BOARD:
+        if mid in models:
+            result = (f'<a class="bd-result" href="/evaluation#model-{mid}">{squares(models[mid])}'
+                      f'<span class="bd-words">{tally_words(models[mid])}</span></a>')
+        else:
+            result = f'<a class="bd-result" href="{href}/validation"><span class="bd-words">Not in these checks; see its own tests</span></a>'
+        rows.append(
+            f'        <li class="bd-row" data-model="{mid}"><a class="bd-model" href="{href}">{site_nav.icon(site_nav.MODEL_ICONS[mid], 22)}'
+            f'<span class="bd-text"><strong>{esc(name)}</strong><span>{esc(asks)}</span></span></a>'
+            f'<span class="bd-country">{country}</span>{result}'
+            f'<span class="bd-limit">{esc(limit)}</span></li>')
+    return "\n".join((f"      {SQUARE_KEY}", '      <ul class="bd">', *rows, "      </ul>"))
+
+
+HOME = ROOT / "index.html"
+BOARD_RE = re.compile(r"(<!-- model-board:begin -->\n).*?( *<!-- model-board:end -->)", re.S)
+
+
+def home(data: dict) -> str:
+    source = HOME.read_text()
+    out, n = BOARD_RE.subn(lambda m: m.group(1) + board(data) + "\n" + m.group(2), source, count=1)
+    if n != 1:
+        raise EvaluationError("index.html has no model-board markers")
+    return out
+
+
 def strip(data: dict) -> str:
     cards = []
     for model in data["models"]:
@@ -527,6 +586,7 @@ def strip(data: dict) -> str:
             f'<li class="ev-model" id="model-{model["id"]}">'
             f'<h3>{site_nav.icon(site_nav.MODEL_ICONS[model["id"]], 18)}'
             f'{link(href + "/validation", esc(name))}</h3>'
+            f'{squares(model)}'
             f'<dl class="ev-tally"><div><dt>Passes</dt><dd>{n["pass"]}</dd></div>'
             f'<div><dt>Fails</dt><dd>{n["fail"]}</dd></div>'
             f'<div><dt>No verdict</dt><dd>{n["none"]}</dd></div></dl>'
@@ -618,8 +678,18 @@ def table(data: dict, section: str, caption: str, judged: bool = True) -> str:
             tds = "".join(f'<td data-label="{esc(h)}">{c}</td>' for h, c in zip(heads[1:], cells))
             out.append(f'<tr class="cmp-row" id="{model["id"]}-{spec["id"]}"><th scope="row" data-label="Check">'
                        f'{esc(spec["label"])}{note}</th>{tds}</tr>')
-        bodies.append("<tbody>\n" + "\n".join(out) + "\n</tbody>")
+        bodies.append((model["id"], name, rows, "<tbody>\n" + "\n".join(out[1:] if judged else out) + "\n</tbody>"))
     head = "".join(f'<th scope="col">{h}</th>' for h in heads)
+    if judged:  # one row of squares per model; its table opens on click
+        return "\n".join(
+            f'<details class="ev-fold" id="{section}-{mid}"><summary><span class="ev-fold-name">{esc(name)}</span>'
+            f'{squares({"rows": rows})}<span class="ev-fold-words">{tally_words({"rows": rows})}</span></summary>\n'
+            + table_html(f"{caption}: {name}", head, [tbody]) + "\n</details>"
+            for mid, name, rows, tbody in bodies)
+    return table_html(caption, head, [b[3] for b in bodies])
+
+
+def table_html(caption: str, head: str, bodies: list[str]) -> str:
     return (
         f'<div class="table-scroll cmp-scroll" tabindex="0" role="region" aria-label="{esc(caption)}">\n<table class="cmp-table ev-table" data-stack="no">\n'
         f'<caption class="visually-hidden">{esc(caption)}</caption>\n<thead><tr>{head}</tr></thead>\n'
@@ -670,9 +740,10 @@ def falls_short(data: dict) -> str:
             anchor, words = WHY[model["id"]]
             body += f'<p>{link(f"{href}/validation#{anchor}", words)}.</p>'
         if open_rows:
-            body += "<p>Other rows with no verdict:</p><ul>" + "".join(
+            body += (f'<details class="ev-quote"><summary>Other rows with no verdict ({len(open_rows)})'
+                     f'<span class="visually-hidden"> for {esc(name)}</span></summary><ul>') + "".join(
                 f'<li>{esc(r["spec"]["label"])}: {esc(r["verdict"].reason[:1].upper() + r["verdict"].reason[1:])}.</li>'
-                for r in open_rows) + "</ul>"
+                for r in open_rows) + "</ul></details>"
         out.append(f'<div class="ev-short"><h3>{esc(name)}</h3>{body}'
                    f'<p>{link(href + "/validation#" + LIMITS.get(model["id"], "caveats"), f"Known limits of {esc(name)}")}</p></div>')
     return "\n".join(out)
@@ -709,10 +780,11 @@ def body(data: dict, card: dict) -> str:
               if data["fixtures"] else "")
     rules = (f'<p class="callout callout-neutral" id="rules"><strong>The rules came after the results.</strong> '
              f'They were set on {set_on}, with the values at the time already known, so they are not pre-registered. '
-             f'{link(REPO_BLOB + "/README.md", "Read the rules")}. There is no overall score. '
+             f'{link(REPO_BLOB + "/README.md", "Read the rules")}. There is no overall score.</p>\n'
+             '<details class="ev-quote ev-changes"><summary>Two later changes, also made knowing the values</summary>'
              'On 25 December 2026 we added five checks we had left out, also knowing the values: one passes, two fail and two have no verdict. '
              'On 24 December 2026 the OBR spending benchmark changed from 0.6 (July 2015) to 0.45 (November 2023), '
-             'after we had seen our result. The row fails on both.</p>\n'
+             'after we had seen our result. The row fails on both.</details>\n'
              '<p class="cmp-note" id="older-scale">The model pages grade more rows, on an older scale. '
              'Where the two differ, the row’s note here says why.</p>\n')
     calibration = site_nav.expander(
@@ -723,7 +795,7 @@ def body(data: dict, card: dict) -> str:
                 "Checks against numbers the model was not fitted to. We set each benchmark, tolerance and threshold "
                 f"ourselves on {set_on}, with the model’s value at the time already known. Models are in site "
                 "order, not ranked.",
-                banner + rules + strip(data) + f'<p class="cmp-note">Not covered here: {others}. The rules set no checks for them yet.</p>'),
+                banner + SQUARE_KEY + strip(data) + rules + f'<p class="cmp-note">Not covered here: {others}. The rules set no checks for them yet.</p>'),
         section("replication", "book", "Replication of the source",
                 "Does the model reproduce the paper or program it comes from? A pass here shows the source was "
                 "reproduced. It is not evidence that the model fits the data.",
@@ -814,13 +886,19 @@ def main(argv: list[str] | None = None) -> int:
             print(f"FAIL evaluation: {line}", file=sys.stderr)
         return 1
     out = page(data, json.loads(SCORECARD.read_text()))
+    home_out = home(data) if out_path == PAGE and not fixtures else None
     if args.check:
         if not out_path.exists() or out_path.read_text() != out:
             print("FAIL evaluation/index.html is stale: run python3 evaluation/build.py", file=sys.stderr)
             return 1
+        if home_out is not None and HOME.read_text() != home_out:
+            print("FAIL the model board on index.html is stale: run python3 evaluation/build.py", file=sys.stderr)
+            return 1
         print("OK — evaluation/index.html current")
         return 0
     out_path.write_text(out)
+    if home_out is not None:
+        HOME.write_text(home_out)
     print(f"wrote {out_path}")
     return 0
 
