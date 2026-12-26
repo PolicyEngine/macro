@@ -10,6 +10,12 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### Two accuracy options, shown but not used
+
+- **`/svar/validation#flat-path`**: holding sterling and oil at their latest values cuts the BoE SVAR's average error from 1.00 to 0.94 of a random walk with drift (boe-var-model #63, #64). None of the 64 forecasts beats it significantly.
+- **`/obr/validation#small-model`**: the OBR's small model gives Bank Rate a path to inflation (obr-macroeconomic-model #105).
+- Both are off by default and not in the hosted tools. No pin and no verdict changes.
+
 ### A December forecast from the corrected model
 
 - **Round 2026-12-26** is archived and drawn on the home page, `/svar` and the growth and inflation topics. It is the first made with the corrected prior (boe-var-model `af2e5f7`, 580 of 10,000 draws accepted, ESS 227.6).
