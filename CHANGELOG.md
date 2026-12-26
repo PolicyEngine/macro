@@ -13,7 +13,13 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 ### BoE SVAR: the frozen 2024Q2 forecast owed its CPI fit to a prior error
 
 - **`/svar/validation` and the paper** now give the corrected error beside the published one. With only the prior corrected, the CPI root-mean-squared error goes from 0.32pp to 0.76pp (averages over 20 seeds, July 2026 data) and GDP from 0.31pp to 0.32pp. All 14 outturns stay inside the 68% band. The chart and the paper's table still show the published run, and say so.
-- **Evidence:** `papers/boe-svar/figures/edge_prior_check.{py,json}`, tied to the text by a test. The paper's other figures still use the old prior.
+- **Evidence:** `papers/boe-svar/figures/edge_prior_check.{py,json}`, tied to the text by a test.
+
+### BoE SVAR paper: updated to the corrected prior
+
+- **Every headline figure** in the paper moves from the run of 24 December to that of 25 December 2026 (boe-var-model `f7c4339` → `af2e5f7`), the commit the site already uses. The global share of UK GDP variance goes from 37.7% to 34.1% and of UK CPI from 52.2% to 51.3%. The paper now lists the GDP share as a gap.
+- **Figures 1–3** are redrawn; they dated from August. The 2024Q2 forecast stays as published.
+- **The prior's formula** in the paper had the same error as the code and is corrected.
 
 ### Page descriptions fit a search result
 

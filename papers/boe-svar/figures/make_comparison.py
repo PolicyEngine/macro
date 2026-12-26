@@ -104,19 +104,20 @@ QUARTERS_AHEAD = 4       # the paper's "one year after the shocks"
 N_DRAWS, SAMPLE_SEED, IDENT_SEED, LAGS = 40_000, 1, 2, 4
 SAMPLE_END = "2023Q2"
 
-# Production artifact (results/summary.md at boe-var-model f7c4339, world CPI
-# on full quarters; data through 2026Q2): 10,000 draws, 652 accepted,
+# Production artifact (results/summary.md at boe-var-model af2e5f7, with the lag
+# decay of the prior corrected; data through 2026Q2): 10,000 draws, 586 accepted,
 # importance-weighted, sample 1992Q1-2025Q1. Posterior MEAN of the per-draw
 # group share at 4 quarters — the paper-comparable statistic. Before the
-# full-quarter rule (0398056) these were 36.8 / 49.9 (renormalised
+# prior correction (f7c4339) these were 37.7 / 52.2 (renormalised 39.4 / 59.4).
+# Before the full-quarter rule (0398056) these were 36.8 / 49.9 (renormalised
 # 41.4 / 54.8). Before the weight correction (bd77c88) these were 37.6 / 52.0 (renormalised
 # 42.9 / 59.0). Before #34 (c827ab8, the #24 vintage) these were 38.7 / 41.5; 845e2a4 had
 # 37.4 / 42.3.
-PROD = {"gdp": 37.7, "cpi": 52.2}
+PROD = {"gdp": 34.1, "cpi": 51.3}
 # The same run under the superseded presentation: sum of per-shock medians,
 # renormalised to 100%. Kept so the change is legible, never plotted.
 # (43.2 / 48.0 before #34.)
-PROD_RENORMALISED = {"gdp": 39.4, "cpi": 59.4}
+PROD_RENORMALISED = {"gdp": 37.0, "cpi": 58.6}
 # Published values (approximate, as stated in the paper).
 PAPER = {"gdp": 40.0, "cpi": 50.0}
 

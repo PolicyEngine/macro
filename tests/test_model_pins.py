@@ -41,10 +41,8 @@ HISTORICAL_PINS = {
     # "the figures before that are at bd77c88": the run before the importance
     # weights were corrected, named as such.
     ("svar/validation/index.html", "bd77c88"),
-    # The figures on the old prior, named as such; and the paper, which is
-    # frozen at that commit (papers/boe-svar/frozen/RUN.json) and says so.
+    # The figures on the old prior, named as such.
     ("svar/validation/index.html", "f7c4339"),
-    ("papers/boe-svar/index.html", "f7c4339"),
 }
 
 

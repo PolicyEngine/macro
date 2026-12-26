@@ -38,7 +38,7 @@ Variable & Description & Source (codes) & Construction \\
 \section{Prior hyperparameters}
 \label{app:priors}
 
-Table~\ref{tab:priors} lists every prior hyperparameter, its default, and its role. Defaults follow the \citet{giannone2015} conventions; the source paper does not report the Bank's settings. Maximising the closed-form marginal likelihood \eqref{eq:lml} over $(\lambda, \mu, \theta)$ on the estimation sample --- the optional empirical-Bayes step --- selects substantially looser lag shrinkage than the default ($\lambda = 1.02$ when computed in November 2026; in the grid below, log ML is $-1695.2$ at $\lambda = 1.04$ against $-1765.3$ at the defaults, on the 1992Q1--2025Q1 sample with the Covid dummies); the shipped configuration retains the conventional defaults for comparability with standard practice. The sensitivity of the headline FEVD shares has been measured on a grid ($\lambda$ of 0.2, 0.5 and 1.04; $\mu$ of 0.3, 0.5, 1 and 5; \texttt{results/prior\_sensitivity.md}): the one-year global share ranges from 32 to 42 per cent for UK GDP and from 50 to 53 per cent for UK CPI. Some impulse responses depend more on the prior: the sign of the median UK GDP response 20 quarters after a world supply shock is negative in 5 of the 12 settings.
+Table~\ref{tab:priors} lists every prior hyperparameter, its default, and its role. Defaults follow the \citet{giannone2015} conventions; the source paper does not report the Bank's settings. Maximising the closed-form marginal likelihood \eqref{eq:lml} over $(\lambda, \mu, \theta)$ on the estimation sample --- the optional empirical-Bayes step --- selects looser shrinkage than the default ($\lambda$ of about 0.42; log ML is $-1717.8$ at the defaults and $-1735.4$ at $\lambda = 1.04$, on the 1992Q1--2025Q1 sample with the Covid dummies). Before the lag decay was corrected it selected a value near 1, which largely reflected that error; the shipped configuration retains the conventional defaults for comparability with standard practice. The sensitivity of the headline FEVD shares has been measured on a grid ($\lambda$ of 0.2, 0.5 and 1.04; $\mu$ of 0.3, 0.5, 1 and 5; \texttt{results/prior\_sensitivity.md}): the one-year global share ranges from 31 to 38 per cent for UK GDP and from 47 to 51 per cent for UK CPI. Some impulse responses depend more on the prior: the sign of the median UK GDP response 20 quarters after a world supply shock is negative in 4 of the 12 settings.
 
 \begin{table}[h]
 \centering
@@ -49,8 +49,8 @@ Table~\ref{tab:priors} lists every prior hyperparameter, its default, and its ro
 \toprule
 Parameter & Default & Role \\
 \midrule
-$\lambda$ & 0.2 & Overall Minnesota tightness: prior s.d.\ of the coefficient on variable $j$, lag $l$, equation $i$ is $\lambda s_i / (l^2 s_j)$. \\
-lag decay & $l^2$ & Harmonic-quadratic tightening in the lag order. \\
+$\lambda$ & 0.2 & Overall Minnesota tightness: prior s.d.\ of the coefficient on variable $j$, lag $l$, equation $i$ is $\lambda s_i / (l s_j)$. \\
+lag decay & $l$ & The prior s.d.\ falls with the lag, so the variance falls with its square. \\
 $\delta_i$ & 1 & Prior mean on each variable's own first lag (random walk in levels). \\
 $\mu$ & 1 & Sum-of-coefficients (no-cointegration) tightness, centred on pre-sample means. \\
 $\theta$ & 1 & Single-unit-root (dummy-initial-observation) tightness. \\
@@ -77,13 +77,13 @@ Posterior draws are i.i.d.\ (direct sampling from the conjugate NIW posterior; n
 \toprule
 Run & Posterior draws & Accepted & Acceptance & Weights & ESS \\
 \midrule
-Production replication (24 Dec 2026) & 10{,}000 & 652 & 6.5\% & yes & 267.8 \\
+Production replication (25 Dec 2026) & 10{,}000 & 586 & 5.9\% & yes & 236.8 \\
 Forecast revision, 2024Q2 edge (13 Jul 2026) & 6{,}000 & 487 & 8.1\% & yes & 207.5 \\
-Pull-request check (24 Dec 2026) & 40{,}000 & 2{,}753 & 6.9\% & no & --- \\
-Figures~\ref{fig:irf}--\ref{fig:hd} (13 Aug 2026) & 3{,}000 & 241 & 8.0\% & no & --- \\
+Pull-request check (26 Dec 2026) & 40{,}000 & 2{,}396 & 6.0\% & no & --- \\
+Figures~\ref{fig:irf}--\ref{fig:hd} (26 Dec 2026) & 3{,}000 & 202 & 6.7\% & no & --- \\
 Figure~\ref{fig:fan}, 2024Q2 edge (17 Jul 2026) & 3{,}000 & 217 & 7.2\% & no & --- \\
 \bottomrule
 \end{tabular}
 \par\smallskip
-\parbox{0.9\textwidth}{\footnotesize \emph{Notes:} All runs use $p=4$, $\lambda=0.2$, $\mu=1$ and fixed seeds (figure runs: seed 20250717 and 20250718 respectively; scripts in the paper's \texttt{figures/} directory). The production run and the pull-request check set $\theta=1$. The forecast-revision run and the two figure runs leave the single-unit-root prior off. ESS is the Kish effective sample size of the normalised importance weights. The 241 for the August figure run was printed by that run and is not stored in a committed file. Weights were slow to compute when the figure runs were made, which is why those runs omit them.}
+\parbox{0.9\textwidth}{\footnotesize \emph{Notes:} All runs use $p=4$, $\lambda=0.2$, $\mu=1$ and fixed seeds (figure runs: seed 20250717 and 20250718 respectively; scripts in the paper's \texttt{figures/} directory). The production run and the pull-request check set $\theta=1$. The forecast-revision run and the two figure runs leave the single-unit-root prior off. ESS is the Kish effective sample size of the normalised importance weights. The two July 2026 runs used the prior before its lag decay was corrected. The 202 for the December figure run was printed by that run and is not stored in a committed file. Weights were slow to compute when the figure runs were made, which is why those runs omit them.}
 \end{table}
