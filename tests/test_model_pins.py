@@ -3,7 +3,7 @@
 The class of regression this prevents
 -------------------------------------
 ``integration/pyproject.toml`` pins four model repositories by commit. The
-model pages quote figures "at 7159725" and link source files at that commit.
+model pages quote figures "at 4b2c1bb" and link source files at that commit.
 A re-pin edits one line of the pyproject and, until now, nothing connected it
 to the forty-odd links and the hero strips that name the old commit: the pages
 would go on citing artifacts from a commit the hosted tools no longer run.
@@ -43,10 +43,9 @@ HISTORICAL_PINS = {
     ("svar/validation/index.html", "bd77c88"),
     # The figures on the old prior, named as such.
     ("svar/validation/index.html", "f7c4339"),
-    # Newer than the pin, on purpose: off-by-default options that only exist at
-    # these commits. Both sections say they are not in the hosted tool.
+    # Newer than the pin, on purpose: an off-by-default option that only exists at
+    # this commit. The section says it is not in the hosted tool.
     ("svar/validation/index.html", "034044e"),
-    ("obr/validation/index.html", "8b76324"),
 }
 
 

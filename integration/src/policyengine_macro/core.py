@@ -141,12 +141,11 @@ OBR_VARIABLES = [
         "description": "Real government consumption",
         "units": "£m per quarter (e.g. 1250 = £5bn/year increase)",
         "investment_closure": False,
-        # Measured at obr 0e44ec8 and unchanged at 7159725 (October 2026 EFO,
-        # nominal-GDP pin, every quarter converged; results/demo_shocks.json
-        # row cgg): +1250/qtr
-        # moves GDP +1.266bn in the first quarter, rising to +1.300bn by the
-        # twelfth -- an impact multiplier of 1.01 rising to 1.04. Most of it
-        # is the GDP identity; the small rise is induced spending. Since obr
+        # Measured at obr 4b2c1bb (October 2026 EFO, nominal-GDP pin, imports
+        # responding, every quarter converged; results/demo_shocks.json row
+        # cgg): +1250/qtr moves GDP +1.136bn in the first quarter and +1.147bn
+        # in the twelfth, a multiplier of 0.91 to 0.92. With imports held, the
+        # default until 26 Dec 2026, it was 1.01 rising to 1.04. Since obr
         # #75 the shock is nominal-consistent by default (run_reform
         # nominal_consistent=True): nominal spending moves by the same cash
         # amount, so borrowing (CGNB) rises by the cash cost, +1.336bn to
@@ -157,9 +156,10 @@ OBR_VARIABLES = [
         # and the reading must reach MCP callers, not only the website.
         "caveat": (
             "mostly an accounting identity, not a behavioural response: the "
-            "shock enters the GDP identity and little else moves, so the "
-            "multiplier is about 1.01 on impact, rising to about 1.04 by the "
-            "twelfth quarter. The OBR's published multiplier for "
+            "shock enters the GDP identity, about a tenth goes on imports (on "
+            "an assumed elasticity) and little else moves, so the multiplier "
+            "is about 0.91 on impact and 0.92 by the twelfth quarter. The OBR's "
+            "published multiplier for "
             "public services is 0.45 in the first year, falling to zero by "
             "year 5 (November 2023), so read this as an upper bound. In the model the shock is "
             "nominal-consistent by default, so borrowing rises by the cash "
@@ -195,17 +195,19 @@ OBR_VARIABLES = [
         "description": "Bank Rate",
         "units": "percentage points, held each shocked quarter (e.g. 1.0 = +1pp)",
         "investment_closure": False,
-        # Measured at obr 0e44ec8 and unchanged at 7159725 (October 2026 EFO):
-        # +1pp held 12 quarters
-        # lowers GDP by £128m, £406m, £472m and £500m at q1/q4/q8/q12; +1pp
-        # for four quarters peaks at about -0.06% of GDP, against the Bank of
-        # England's published -0.2% to -0.35% for a comparable rise.
+        # Measured at obr 4b2c1bb (October 2026 EFO; results/demo_shocks.json
+        # row bank_rate): +1pp for four quarters gives the figures below. Held
+        # for 12 quarters only the large model answers: GDP falls by £93m,
+        # £298m, £333m and £351m at q1/q4/q8/q12.
         "caveat": (
-            "only consumption and interest flows respond to the policy rate in "
-            "this model; business investment and CPI do not, so the GDP fall is "
-            "about 3.5-6 times smaller than the Bank of England's published range "
-            "for a comparable rise. Read the sign and rough size, not the "
-            "magnitude"
+            "quote the small_model block, not the rows. It is the OBR's separate "
+            "small model: +1pp for a year lowers GDP by up to 0.98% and "
+            "inflation by up to 0.30 points. The Bank of England's 1999 ranges "
+            "are 0.2-0.35% and 0.2-0.4 points, so the GDP fall is about three "
+            "times the Bank's largest figure. It covers rises of up to four quarters. The "
+            "rows are the large model's, where business investment and CPI do "
+            "not respond, so their GDP fall (about 0.04%) is far too small. Do "
+            "not add the two"
         ),
     },
     {
@@ -214,10 +216,10 @@ OBR_VARIABLES = [
         "units": "£m per quarter of revenue raised (positive = household income falls; e.g. 1637.5 = £6.55bn/year)",
         "investment_closure": False,
         # The channel score_reform feeds with the microsimulation's costing.
-        # Measured at obr 0e44ec8 and unchanged at 7159725: +1,637.5/qtr lowers
-        # real GDP by £536m at
-        # q12; GDP per pound raised is 0.211 after a year and 0.374 after three
-        # in current prices (0.33 at q12 in real GDP).
+        # Measured at obr 4b2c1bb, imports responding: +1,637.5/qtr lowers real
+        # GDP by £379m at q12; GDP per pound raised is 0.151 after a year and
+        # 0.264 after three in current prices (0.23 at q12 in real GDP). With
+        # imports held: £536m, 0.211, 0.374 and 0.33.
         "caveat": (
             "the one live household channel: income falls by the revenue and "
             "consumption follows. The per-quarter GDP rows are chained-volume "
@@ -231,17 +233,16 @@ OBR_VARIABLES = [
         "description": "VAT receipts (the indirect-tax lever)",
         "units": "£m per quarter of receipts (e.g. 2200 = a 1pp rise in the standard rate)",
         "investment_closure": False,
-        # obr results/demo_shocks.json at 7159725 (run at d77a646, 24 Dec
-        # 2026, same figures as the 18 Nov run at a822045; October 2026 EFO,
-        # every quarter converged): +2,200/qtr for 12
-        # quarters gives current-price GDP per pound of 0.013 / 0.026 / 0.043
-        # at q1/q4/q12 by default, and 0.175 / 0.345 / 0.638 with
-        # price_passthrough=True (CPI up about 0.4%). The OBR's figures: 0.35
+        # obr results/demo_shocks.json at 4b2c1bb (October 2026 EFO, every
+        # quarter converged): +2,200/qtr for 12 quarters gives current-price
+        # GDP per pound of 0.009 / 0.018 / 0.030 at q1/q4/q12 by default, and
+        # 0.175 / 0.345 / 0.638 with price_passthrough=True (CPI up about
+        # 0.4%), which holds imports. The OBR's figures: 0.35
         # for VAT (July 2015), 0.33 for any tax in year 0 (November 2023),
         # both fading.
         "caveat": (
             "by default VAT barely reaches GDP: CPI is exogenous in the "
-            "OBR's listing, so the tax lands on company profits (about 0.03 "
+            "OBR's listing, so the tax lands on company profits (about 0.02 "
             "of GDP per pound after a year, against the OBR's 0.35 for VAT "
             "in July 2015 and 0.33 for any tax in November 2023). price_passthrough=True is an opt-in, labelled judgement "
             "overlay that passes the tax into CPI through the listing's own "
@@ -256,15 +257,15 @@ OBR_VARIABLES = [
         "units": "£m nominal per quarter (e.g. 3000 ≈ £2.5bn real per quarter)",
         "investment_closure": False,
         # Default (demand closure). Measured at obr 0e44ec8 and unchanged at
-        # 7159725 (October 2026 EFO, nominal-GDP pin, every quarter
-        # converged; obr results/site_figures.json at 7159725, run at
+        # 4b2c1bb (October 2026 EFO, nominal-GDP pin, every quarter
+        # converged; obr results/site_figures.json at 4b2c1bb, run at
         # 4f03403): delta_IF is
         # exactly 0.0 because IF has no live equation; business investment
         # (IBUSX) is the residual of IBUS = IF - GGI - ... (l.84) and falls by
         # exactly -delta GGI (+1500/qtr over 8 quarters from 2026Q1: -1,408 at
         # q4); GDP falls only by the induced consumption (-3.8 at q4).
         # Opt-in (investment_closure=True; obr results/demo_shocks.json at
-        # 7159725, run at d77a646, every quarter converged): the listing's
+        # 4b2c1bb, run at d77a646, every quarter converged): the listing's
         # commented-out IF identity (l.86) is live, and +3,000/qtr for 12
         # quarters from 2025Q1 moves GDP +3,075 / +2,901 / +2,903 at
         # q1/q4/q12. The OBR's published capital multiplier is 1.0, tapering.
@@ -293,6 +294,9 @@ _OBR_CGIPS_INVESTMENT_CLOSURE_CAVEAT = (
     "under this closure. The OBR's published capital-spending multiplier is "
     "1.0 on impact, tapering to zero"
 )
+
+# The length used for Bank Rate when a caller gives none (obr_shock).
+_OBR_BANK_RATE_PERIODS = 4
 
 _OBR_NO_OPTION_NOTE = (
     "The nominal_consistent option is not available through this tool."
@@ -374,6 +378,34 @@ def _obr_result_rows(df) -> list[dict]:
     return rows
 
 
+def _obr_small_model(df) -> dict:
+    """The OBR's small model's answer to a Bank Rate shock.
+
+    ``available`` is False for a rise of more than four quarters, which the
+    small model does not cover; ``note`` then says what the rows leave out.
+    """
+    attrs = getattr(df, "attrs", {}) or {}
+    note = attrs.get("small_model_note")
+    out = {"available": "small_model_gdp_pct" in df.columns}
+    if note:
+        out["note"] = str(note)
+    if not out["available"]:
+        return out
+    periods = [str(p) for p in df["period"]]
+    for name, column in (
+        ("gdp_pct", "small_model_gdp_pct"),
+        ("inflation_pp", "small_model_inflation_pp"),
+        ("bank_rate_pp", "small_model_bank_rate_pp"),
+    ):
+        values = _rounded_or_none(df[column], len(df), 3)
+        out[name] = values
+        if name != "bank_rate_pp":
+            peak = max(range(len(values)), key=lambda q: abs(values[q] or 0.0))
+            out[f"peak_{name}"] = values[peak]
+            out[f"peak_{name}_period"] = periods[peak]
+    return out
+
+
 def _obr_borrowing_note(df) -> dict | None:
     """What the borrowing figures of a run are worth, or None on an older model.
 
@@ -413,7 +445,7 @@ def _rounded_or_none(values, n: int, digits: int = 4) -> list:
 def obr_shock(
     var: str,
     shock: float,
-    periods: int = 12,
+    periods: int | None = None,
     name: str | None = None,
     investment_closure: bool | None = None,
     price_passthrough: bool = False,
@@ -437,7 +469,14 @@ def obr_shock(
     overlay for an indirect-tax shock (VREC, TXFUEL): it passes the tax into
     CPI through the listing's own cost-push weights with the retail markup
     held. It is defined only under the demand closure.
+
+    ``periods`` defaults to 12 quarters, and to 4 for Bank Rate: the one-year
+    rise the OBR and the Bank of England publish, and the longest the OBR's
+    small model covers. For such a run the ``small_model`` block is the answer
+    to quote; the rows are the large model's, which leaves most of it out.
     """
+    if periods is None:
+        periods = _OBR_BANK_RATE_PERIODS if var == "R" else 12
     periods = _bounded_int(
         "periods", periods, _OBR_MIN_PERIODS, _OBR_MAX_PERIODS
     )
@@ -494,7 +533,7 @@ def obr_shock(
     # A lever whose channel is absent or non-convergent must say so in the
     # payload, not only in a docstring nobody reads over MCP. Of the fiscal
     # instruments here exactly one contains behaviour: CGG is mostly an
-    # accounting identity (multiplier 1.01 rising to 1.04, against the OBR's
+    # accounting identity (multiplier 0.91 to 0.92, against the OBR's
     # published 0.45), CGIPS does not transmit under the default closure and
     # is identity passthrough under the opt-in investment closure, TCPRO
     # converges only slowly, VAT barely reaches GDP without the opt-in price
@@ -572,6 +611,22 @@ def obr_shock(
     # Absent on older pins, hence .get.
     if attrs.get("imports_note"):
         result["imports_note"] = str(attrs["imports_note"])
+    # Imports respond by default since 26 December 2026. The model says when
+    # they do, on what assumption, and why they are held when they are.
+    if attrs.get("import_response") is not None:
+        result["import_response"] = bool(attrs["import_response"])
+    for key in ("import_response_note", "import_response_off_reason"):
+        if attrs.get(key):
+            result[key] = str(attrs[key])
+    if var == "R":
+        small = result["small_model"] = _obr_small_model(df)
+        if small["available"]:
+            # The peak is what a caller reads first, so it must be the figure
+            # the caveat says to quote. The rows stay the large model's.
+            result["large_model_peak_pct_gdp"] = result["peak_pct_gdp"]
+            result["large_model_peak_period"] = result["peak_period"]
+            result["peak_pct_gdp"] = small["peak_gdp_pct"]
+            result["peak_period"] = small["peak_gdp_pct_period"]
     if attrs.get("nominal_consistent_legs"):
         result["nominal_consistent_legs"] = [
             str(v) for v in attrs["nominal_consistent_legs"]
@@ -3918,6 +3973,12 @@ def obr_score_reform(
     solver_diagnostics = _obr_solver_diagnostics(df)
     if solver_diagnostics and solver_diagnostics.get("warning"):
         caveats.append(solver_diagnostics["warning"])
+    if (getattr(df, "attrs", {}) or {}).get("import_response"):
+        caveats.append(
+            "imports respond to demand, so about a quarter of the change in "
+            "consumption falls on imports and not on UK output; the split "
+            "rests on an assumed elasticity of 1 for goods imports"
+        )
     out = {
         "model": "OBR emulator via PolicyEngine static costing",
         "country": "uk",

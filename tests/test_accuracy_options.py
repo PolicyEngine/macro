@@ -38,10 +38,8 @@ def test_boe_changes_by_variable():
     assert all(1 <= v <= 1.0101 for v in ratios["cpisa"])
 
 
-def test_both_options_say_they_are_off_and_not_hosted():
-    for page, anchor, end in (
-        ("svar/validation/index.html", 'id="flat-path"', "</section>"),
-        ("obr/validation/index.html", 'id="small-model"', "</details>"),
-    ):
-        html = block(page, anchor, end)
-        assert "off by default" in html and "not in the hosted tool" in html
+def test_each_option_says_whether_it_is_on():
+    html = block("svar/validation/index.html", 'id="flat-path"', "</section>")
+    assert "off by default" in html and "not in the hosted tool" in html
+    html = block("obr/validation/index.html", 'id="small-model"', "</details>")
+    assert "on by default" in html and ">in the hosted tool" in html

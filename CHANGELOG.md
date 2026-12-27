@@ -10,6 +10,14 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### Five more checks pass, after changes made with the results known
+
+- **OBR, imports respond by default** (obr-macroeconomic-model #106). The 12-quarter spending multiplier goes from 1.03 to 0.91, inside Ramey's 0.6 to 1. Most of the import response rests on an elasticity of 1 that we assume. The first-year income tax multiplier gets worse, 0.16 to 0.11 against the OBR's 0.3.
+- **OBR, the small model answers Bank Rate** for rises of up to four quarters. Inflation falls 0.30 points, inside the Bank of England's 1999 range. GDP falls 0.98%, about three times the range's largest figure; before, 0.06% was too small. That check failed before and fails now.
+- **FRB/US, the tightening rows start in 2020Q1**, like the Board's run (us-frb-model #38, macro #335). All three pass. From 2026Q3 unemployment would still fail.
+- **`obr_shock`** returns a `small_model` block for Bank Rate and says whether imports responded. Leave out `periods` and Bank Rate runs for 4 quarters, everything else for 12.
+- No benchmark or tolerance changed. In total 13 checks pass and 10 fail; before, 8 passed and 12 failed.
+
 ### A new look on every page
 
 - **`theme.css`** loads last on all 100 pages: one flat teal band for the header and title, a white page, larger headings and no boxes inside boxes. DESIGN.md §0 describes it.
@@ -21,7 +29,7 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 - **`/svar/validation#flat-path`**: holding sterling and oil at their latest values cuts the BoE SVAR's average error from 1.00 to 0.94 of a random walk with drift (boe-var-model #63, #64). None of the 64 forecasts beats it significantly.
 - **`/obr/validation#small-model`**: the OBR's small model gives Bank Rate a path to inflation (obr-macroeconomic-model #105).
-- Both are off by default and not in the hosted tools. No pin and no verdict changes.
+- Both were off by default and not in the hosted tools when this was written. The small model is now on; see above.
 
 ### A December forecast from the corrected model
 

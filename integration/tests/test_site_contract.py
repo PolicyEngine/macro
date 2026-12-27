@@ -223,11 +223,15 @@ def test_frbus_paper_landing_quotes_the_current_results():
     unemployment peak, so it must follow the evaluation source file."""
     source = json.loads(_read("evaluation/sources/frb-us.json"))
     value = {check["id"]: check["value"] for check in source["checks"]}
+    # The page's run starts in 2026Q3; the scored one starts in 2020Q1, like
+    # the Board's, and its note gives the 2026Q3 figure.
+    note = next(c["note"] for c in source["checks"] if c["id"] == "tightening_100bp_unemployment")
+    unemployment = float(re.search(r"From 2026Q3 this model gives ([\d.]+) ", note).group(1))
     page = _read("papers/frb-us/index.html")
     moved = re.search(r"What moved since\..*?</li>", page, re.S).group(0)
     assert (
         f"multiplier is {value['purchases_multiplier_ramey']:.2f} (paper" in moved
-        and f"unemployment peak +{value['tightening_100bp_unemployment']:.2f}pp (paper" in moved
+        and f"unemployment peak +{unemployment:.2f}pp (paper" in moved
     )
 
 

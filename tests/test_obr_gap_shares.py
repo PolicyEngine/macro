@@ -1,6 +1,6 @@
 """The gap shares on /obr/validation follow from the model's committed results.
 
-"Why all five benchmarked checks fail" says how much of the gap between the
+"Why three of five benchmarked checks fail" says how much of the gap between the
 model's first-year spending multiplier and the OBR's figure closes when imports
 respond, and how much closes on the listing's own equations. The sentence is
 typed. These tests work the numbers out from the copies of the model's result
@@ -30,7 +30,9 @@ def _shares() -> dict[str, float]:
     row = next(r for r in rows if r["id"] == CHECK)
     assert row["benchmark"]["value"] == benchmark
     values = {tuple(v["switches"]): v["value"] for v in row["variants"]}
-    default, imports = values[()], values[("import_response",)]
+    # Imports respond by default since 26 December 2026, so the switched run is
+    # the one with imports held; the shares still start from that one.
+    default, imports = values[("import_response",)], values[()]
 
     run = json.loads((SOURCES / "obr-macro" / "demand_overlays.json").read_text())["shocks"]["cgg_1pct_gdp"]
     shock = sum(run["shock_m"][:4])
@@ -53,7 +55,7 @@ def _shares() -> dict[str, float]:
 
 def _sentence() -> str:
     page = (ROOT / "obr" / "validation" / "index.html").read_text()
-    item = re.search(r"<li><strong>Spending\.</strong>.*?</li>", page, re.S)
+    item = re.search(r"<li><strong>Spending, first year\.</strong>.*?</li>", page, re.S)
     assert item, "the spending item of why-checks-fail is gone"
     return html.unescape(re.sub(r"<[^>]+>", "", item.group(0)))
 
