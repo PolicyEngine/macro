@@ -10,6 +10,12 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### OBR model: jobs fixed, and an optional Bank of England response
+
+- **The jobs option** (off by default) used 20% of GDP for government output; ONS data say 12% (obr-macroeconomic-model #108). Extra spending of 1% of GDP now raises market sector jobs by 34,000, 52,000 and 61,000 after one, two and three years. Before, they fell.
+- **`policy_response`** (new, off by default, obr-macroeconomic-model #107) adds the GDP, inflation and Bank Rate effects once the Bank responds to a demand shock. It is not in the hosted tools.
+- Default results and verdicts do not change. Two stored source files change: `demand_overlays.json` and `evaluation_variants.json`.
+
 ### Five more checks pass, after changes made with the results known
 
 - **OBR, imports respond by default** (obr-macroeconomic-model #106). The 12-quarter spending multiplier goes from 1.03 to 0.91, inside Ramey's 0.6 to 1. Most of the import response rests on an elasticity of 1 that we assume. The first-year income tax multiplier gets worse, 0.16 to 0.11 against the OBR's 0.3.
