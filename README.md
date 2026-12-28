@@ -2,9 +2,8 @@
 
 **PolicyEngine Macro** is an open platform for answering economic and public-policy
 questions with transparent, reproducible models. It brings household analysis,
-macroeconomic scenarios, forecasts, empirical shock identification, long-run
-structural analysis and ecological stock-flow scenarios behind a common
-discovery and run surface.
+macroeconomic scenarios, forecasts, empirical shock identification and long-run
+structural analysis behind a common discovery and run surface.
 
 🌐 **[policyengine-macro.vercel.app](https://policyengine-macro.vercel.app)** · a PolicyEngine project
 
@@ -17,7 +16,7 @@ common way to discover, run, and interpret them while preserving the assumptions
 horizons, evidence, and outputs specific to each model. Results from different
 model classes are often complementary rather than directly comparable.
 
-Seven models are public, in the order the site presents them
+Six models are public, in the order the site presents them
 (`site_contract.py`'s `PUBLIC_MODELS`, which is also what the `model NN`
 eyebrow on each model page is checked against). Every status below is the
 `status` field of that model's entry in
@@ -32,7 +31,6 @@ verbatim — that registry is authoritative and this table is a copy of it.
 | 04 | **`frb-us`** — Federal Reserve FRB-US implementation | replicates the Fed's pyfrbus (1.0.0 and 1.1.1) on one 100bp funds-rate shock, within a 1e-6 tolerance; a solver check, not a test of the economics | [PolicyEngine/us-frb-model](https://github.com/PolicyEngine/us-frb-model) |
 | 05 | **`us-hank`** — US two-asset HANK (Auclert–Bardóczy–Rognlie–Straub 2021) | partial replication of Auclert et al. (2021): six of seven solved parameters match directly and the seventh (vphi) after a wage-markup convention conversion; steady-state targets are inputs; shock signs are tested; one published magnitude (impact consumption after a monetary shock, units inferred) is matched within about 2%, the others are not checked; not a forecaster; distributional outputs are steady-state statistics and an MPC-proportional split of the aggregate | [PolicyEngine/us-hank-model](https://github.com/PolicyEngine/us-hank-model) |
 | 06 | **`psl-og`** — OG-UK overlapping generations model | calibrated; no outcome benchmark; research prototype | [PSLmodels/OG-UK](https://github.com/PSLmodels/OG-UK) |
-| 07 | **`define-uk`** — DEFINE-UK ecological stock-flow consistent model | partial replication of the DEFINE-UK manual: four of Table 4's baseline macro rows (population, labour force, unemployment, growth) pass their gates, two by only 0.01pp (the 2025 growth gate was set at that miss); trade shares, power and emissions diverge; scenario deltas gated on the pinned oracle run, the published scenario definitions, and two paper anchors (no numeric v1.1 scenario results are published); experimental; unlicensed upstream is never hosted, so hosted calls return run instructions | [PolicyEngine/define-uk-model](https://github.com/PolicyEngine/define-uk-model) (upstream [DEFINE-model/DEFINE_UK_1.1](https://github.com/DEFINE-model/DEFINE_UK_1.1)) |
 | — | More model classes (incl. OG-USA) | planned | — |
 
 **One naming split to know about.** The site calls the overlapping-generations
@@ -42,7 +40,7 @@ keys it `og-uk`. The registry id is what the tooling takes: the CLI contract is
 its entry. Reader-facing prose on the site and in this README says `psl-og`.
 
 The registry also carries `og+microsim`, a composite dynamic-scoring path
-(OG-UK steady state feeding a second microsimulation run) rather than an eighth
+(OG-UK steady state feeding a second microsimulation run) rather than a seventh
 model, so it has no page of its own — see `pe-macro dynamic-score`.
 
 PolicyEngine is the *micro* member and now leads the suite: person/household-
@@ -99,10 +97,9 @@ sub-pages: [pe-microsim](https://policyengine-macro.vercel.app/pe),
 [boe-svar](https://policyengine-macro.vercel.app/svar),
 [frb-us](https://policyengine-macro.vercel.app/frb-us),
 [us-hank](https://policyengine-macro.vercel.app/us-hank),
-[psl-og](https://policyengine-macro.vercel.app/olg),
-[define-uk](https://policyengine-macro.vercel.app/define). The
+[psl-og](https://policyengine-macro.vercel.app/olg). The
 [model comparison](https://policyengine-macro.vercel.app/models#compare) puts all
-seven side by side and says when to use which.
+six side by side and says when to use which.
 
 ## Connecting to an AI
 
@@ -117,7 +114,7 @@ models:
   claude mcp add --transport http policyengine-macro https://policyengine--policyengine-macro-mcp-serve.modal.run/mcp
   ```
 
-  The server exposes **28 tools** (`@mcp.tool` functions in
+  The server exposes **25 tools** (`@mcp.tool` functions in
   [`integration/src/policyengine_macro/mcp_server.py`](integration/src/policyengine_macro/mcp_server.py);
   `site_contract.check_docs_match_code` fails CI if the count drifts from
   [`integration/README.md`](integration/README.md), which documents each one):
@@ -132,20 +129,17 @@ models:
   - **PolicyEngine microsimulation** — `calculate_household`,
     `household_reform_impact`, `list_reform_parameters`,
     `population_reform_impact`
-  - **DEFINE-UK** — `define_list_scenarios`, `define_scenario`,
-    `define_scenario_incidence`
   - **experimental incidence overlays** — `frbus_shock_incidence`,
     `hank_shock_incidence`, `svar_inflation_incidence`
   - **background jobs** — `start_job`, `get_job_result` (run a slow tool past
     the hosted 150 s request limit, then collect it)
 
   `score_reform` takes `model` from `("og", "obr", "microsim", "og+microsim")`
-  and deliberately refuses `'frbus'`, `'hank'`, `'svar'` and `'define'`: those
+  and deliberately refuses `'frbus'`, `'hank'` and `'svar'`: those
   models have no PolicyEngine-reform bridge, and inventing one would be a
   guess. `score_reform` with `model='og'` works locally only — OG-UK is
   excluded from the hosted image because a score takes tens of minutes — so
-  use `pe-macro score --model og` instead. DEFINE-UK's unlicensed upstream is
-  never hosted either, so hosted `define_*` calls return run instructions. The
+  use `pe-macro score --model og` instead. The
   OBR reform bridge translates a static population costing through the OBR
   emulator's `HHDI_ADDFACTOR` interface; it is a demand-side approximation, not
   a general reform-incidence model. Direct OBR scenarios use `obr_shock`.
@@ -158,8 +152,7 @@ models:
   `frbus-shock`, `frbus-variables`, `frbus-summary`, `hank-shock`,
   `hank-summary`, `forecast`, `shocks`, `summary`, `household`,
   `household-impact`, `population-impact`, `parameters`, `og-score`,
-  `og-baseline`, `dynamic-score`, `define-scenarios`, `define-scenario`,
-  `define-incidence`, `frbus-shock-incidence`, `hank-shock-incidence`,
+  `og-baseline`, `dynamic-score`, `frbus-shock-incidence`, `hank-shock-incidence`,
   `svar-inflation-incidence`. Install it with PolicyEngine, the OBR emulator,
   the SVAR, FRB/US and US HANK via:
 
@@ -169,9 +162,8 @@ models:
 
   The `[models]` extra pins every git dependency to a full 40-character commit
   SHA and installs FRB-US with its packaged model and LONGBASE runtime data;
-  no separate checkout is required. `oguk` and the DEFINE-UK adapter's R
-  runtime are **not** in the extra — both are local-only, and OG-UK needs its
-  own environment until [PSLmodels/OG-UK#68](https://github.com/PSLmodels/OG-UK/issues/68)
+  no separate checkout is required. `oguk` is **not** in the extra: it is
+  local-only, and OG-UK needs its own environment until [PSLmodels/OG-UK#68](https://github.com/PSLmodels/OG-UK/issues/68)
   lands.
 - **Code** — drive each model's Python API yourself.
 
@@ -184,13 +176,13 @@ build step.
 python3 -m http.server 8000   # then open http://localhost:8000/
 ```
 
-84 committed HTML pages, all of them listed in `sitemap.xml`
+94 committed HTML pages, all of them listed in `sitemap.xml`
 (`tests/test_site_integrity.py` asserts that bijection both ways).
 
 | path | page |
 |------|------|
 | `index.html` | the suite — idea, models, pipeline, outputs |
-| `models/` | model discovery — choose by question (`#choose`), compare all seven (`#compare`), validation evidence (`#validation`), source literature (`#evidence`), scoring (`#score`) |
+| `models/` | model discovery — choose by question (`#choose`), compare all six (`#compare`), validation evidence (`#validation`), source literature (`#evidence`), scoring (`#score`) |
 | `evaluation/` | the checks set in the evaluation rules, with benchmark, rule and verdict; rules in `registry.json`, copied results in `sources/` |
 | `pe/` | model 01 — PolicyEngine tax-benefit microsimulation: household calculator, reforms, population analysis |
 | `obr/` | model 02 — the OBR macroeconometric emulator: quickstart, solver, levers, forecasting |
@@ -198,15 +190,14 @@ python3 -m http.server 8000   # then open http://localhost:8000/
 | `frb-us/` | model 04 — the Federal Reserve FRB/US model: equations, expectations, LONGBASE |
 | `us-hank/` | model 05 — the US two-asset HANK model: stylized shocks, sequence-space solution |
 | `olg/` | model 06 — the OG-UK overlapping-generations model (`psl-og`): install, quickstart, options, shocks, outputs |
-| `define/` | model 07 — the DEFINE-UK ecological stock-flow model: scenarios, gates, deltas |
-| ↳ `<model>/methodology/`, `<model>/validation/`, `<model>/code/` | every model page carries the same three sub-pages — 7 × 4 = 28 pages |
+| ↳ `<model>/methodology/`, `<model>/validation/`, `<model>/code/` | every model page carries the same three sub-pages — 6 × 4 = 24 pages |
 | `economy/` | the UK economy — indicators, markets, trends, releases, and the topic directory |
 | `economy/us/` | the same for the US |
 | `economy/topics/<topic>/` | six question-first entry pages: `growth`, `inflation`, `jobs`, `rates`, `public-finances`, `reform` |
 | `forecasts/` | the forecast track record, plus the data store (`#data`) and the release notes index (`#notes`) |
 | `forecasts/us/` | why there is no US track record yet |
 | `papers/<slug>/` | the four working-paper pages: `obr-macro`, `boe-svar`, `frb-us`, `psl-og` (`papers/us-hank/` holds figures only, and `papers/*.pdf` are served directly) |
-| `reports/` | replication reports — `define-uk-replication/` and `us-hank-open-source/` |
+| `reports/` | reports — `us-hank-open-source/` |
 | `notes/releases/` | index of the generated per-vintage release notes, plus `notes/<date>-<slug>/` note pages |
 | `connect/` | connect it or code it — MCP / CLI setup and the Python API |
 | `contact/` | who to contact |
@@ -307,7 +298,6 @@ checklist is not optional.
 - [x] Population-level PolicyEngine reform scoring (`population_reform_impact`, hosted and local)
 - [x] FRB/US Python implementation ([PolicyEngine/us-frb-model](https://github.com/PolicyEngine/us-frb-model)), wired into the CLI (`pe-macro frbus-shock`) and the hosted MCP server
 - [x] US HANK model ([PolicyEngine/us-hank-model](https://github.com/PolicyEngine/us-hank-model)), wired into the CLI (`pe-macro hank-shock`) and the hosted MCP server
-- [x] DEFINE-UK adapter ([PolicyEngine/define-uk-model](https://github.com/PolicyEngine/define-uk-model)), wired into the CLI (`pe-macro define-scenario`) and the hosted MCP server, which returns run instructions because the unlicensed upstream is never hosted
 - [x] Dynamic scoring overlay (`og+microsim`: `pe-macro dynamic-score` / `dynamic_reform_impact`, local only)
 - [ ] Additional macroeconomic model classes (incl. OG-USA)
 
@@ -321,8 +311,7 @@ and vendored files keep their own terms, including the OBR working paper
 `data/`, and the fonts, MathJax and Plotly files in `vendor/`.
 
 The integration layer's optional `[models]` extra depends on `policyengine`,
-`policyengine-us`, `policyengine-uk` and `policyengine-core`, and local
-DEFINE-UK runs use the separately installed `define-uk-model`; all five carry
+`policyengine-us`, `policyengine-uk` and `policyengine-core`; all four carry
 [AGPL-3.0](https://www.gnu.org/licenses/agpl-3.0.html). The MIT License covers
 PolicyEngine's code in this repository on its own. A combined work that
 includes any of those packages, such as a deployed application, falls under

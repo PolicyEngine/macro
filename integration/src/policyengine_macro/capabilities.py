@@ -186,41 +186,6 @@ MODELS = {
         "status": "calibrated; no outcome benchmark; research prototype",
         "data_vintage": "OG-UK packaged calibration inputs",
     },
-    "define-uk": {
-        "display_name": "DEFINE-UK ecological stock-flow consistent model",
-        "source_url": "https://github.com/PolicyEngine/define-uk-model",
-        "package": "define-uk-model",
-        "model_class": "ecological stock-flow consistent (E-SFC)",
-        "geography": ["uk"],
-        "question_types": ["climate_policy_scenario"],
-        "inputs": ["curated scenario name from the upstream scenario set"],
-        "outputs": ["scenario deltas vs baseline: real GDP, emissions, unemployment, real consumption"],
-        "cannot_answer": [
-            "reform scoring (no statute mapping; score_reform refuses it)",
-            "forecasts or baseline levels (deltas only — the baseline is not validated against outturns)",
-        ],
-        "horizon": "annual scenario deltas, 2027-2040 (from the policy start)",
-        "access": [
-            "local CLI scenarios", "Python package",
-            "microsim incidence overlay (define_scenario_incidence, "
-            "experimental; hosted with a define_payload of locally "
-            "produced deltas)",
-        ],
-        "runtime": "instant from the cached upstream run; a fresh run needs local R (full notebook)",
-        "uncertainty": "none quantified; deterministic scenario deltas from one calibration",
-        "status": (
-            "partial replication of the DEFINE-UK manual: four of "
-            "Table 4's baseline macro rows (population, labour force, "
-            "unemployment, growth) pass their gates, two by only 0.01pp (the "
-            "2025 growth gate was set at that miss); trade shares, power and "
-            "emissions diverge; scenario deltas gated on the pinned "
-            "oracle run, the published scenario definitions, and two paper "
-            "anchors (no numeric v1.1 scenario results are published); "
-            "experimental; unlicensed upstream is never hosted, so hosted "
-            "calls return run instructions"
-        ),
-        "data_vintage": "DEFINE-UK 1.1 upstream at pinned commit 846081a (April 2026 manual)",
-    },
 }
 
 # Evidence is deliberately split into dimensions. A model can reproduce its
@@ -617,74 +582,6 @@ MODEL_QUALITY = {
             "is resolved upstream.",
         ),
     },
-    "define-uk": {
-        "implementation_fidelity": _quality(
-            "moderate",
-            "The upstream R code runs unmodified at pinned commit 846081a and "
-            "four of the manual's Table 4 macro rows (population, labour "
-            "force, unemployment, growth) replicate within stated tolerances, "
-            "2025 growth only because its gate was set at that miss; trade "
-            "shares, power and emissions diverge. The clean-room Python reimplementation registers "
-            "every printed equation (§3.1-§3.4.7) and solves the whole model "
-            "quarter by quarter. Its baseline nominal GDP is up to 0.195% "
-            "from the upstream run, real GDP up to 0.068% and emissions up to "
-            "0.48%, with world demand growth fitted to the run; with the "
-            "manual's printed rate the gaps are 3.396%, 1.315% and 1.19%. The "
-            "gate is 0.2% on both GDP measures. The fitted figures are inside "
-            "it on an internal check, not a held-out pass, because the "
-            "equation forms come from the run they are compared with; the "
-            "printed-rate ones are outside. Milestone 2 stays open. It "
-            "does not reproduce the published run's response to green "
-            "investment, so it is not used for any served number: those come "
-            "from the cached upstream run "
-            "(https://github.com/PolicyEngine/define-uk-model/blob/"
-            "93698e48e44151a5f1598e6ec564619f967a6b77/VALIDATION.md). Where the outputs follow a different form from the manual "
-            "as printed, the form is recovered from the outputs alone "
-            "(empirical.py) rather than absorbed into a tolerance.",
-            "Settle milestone 2 (the upstream baseline within 0.2% on GDP) and "
-            "reproduce the run's response to green investment.",
-        ),
-        "predictive_validation": _quality(
-            "not_applicable",
-            "Explicitly not a forecaster: cannot_answer names forecasts and "
-            "baseline levels, and the manual itself says the baseline should "
-            "not be seen as a prediction.",
-            "None.",
-        ),
-        "identification_robustness": _quality(
-            "not_applicable",
-            "Scenario deltas from a deterministic stock-flow consistent "
-            "system; nothing is identified statistically.",
-            "None.",
-        ),
-        "policy_counterfactual_validity": _quality(
-            "weak",
-            "No numeric v1.1 scenario results are published anywhere, so a "
-            "published-figure replication is impossible — the ceiling, not an "
-            "omission. What is checkable is checked: every scenario toggles "
-            "exactly its published policy switches, and two coarse anchors "
-            "from the open 2023 vintage hold.",
-            "Reopens if the authors publish scenario tables or the paper "
-            "becomes accessible.",
-        ),
-        "uncertainty_calibration": _quality(
-            "weak",
-            "Deterministic deltas from one calibration, with no interval and "
-            "no sensitivity sweep.",
-            "Sweep the parameters the scenario deltas are most exposed to.",
-        ),
-        "vintage_reproducibility": _quality(
-            "weak",
-            "The baseline sits far from outturns — 2025 growth 4.66% against "
-            "an ONS 1.31%, 2024 emissions 401.5 against 373 MtCO2e — which is "
-            "why deltas are served and never levels. Reproduction needs local "
-            "R and the unlicensed upstream fetched at a pinned commit, so "
-            "nothing is hosted and the comparison table is recomputed and "
-            "regression-tested rather than asserted.",
-            "The clean-room reimplementation removes the R and licensing "
-            "dependency entirely.",
-        ),
-    },
 }
 
 for _model_id, _model in MODELS.items():
@@ -798,7 +695,6 @@ EXPERIMENTAL_INCIDENCE_TOOLS = {
     "frb-us": "frbus_shock_incidence",
     "us-hank": "hank_shock_incidence",
     "boe-svar": "svar_inflation_incidence",
-    "define-uk": "define_scenario_incidence",
 }
 
 

@@ -263,7 +263,7 @@ render identically:
 | `.model-tabs-set` buttons / `.glance-switch` | inside a card (view switches) | e.g. Validation views on `/models` | page HTML |
 
 The model sub-tab rows are generated from one table in `site_nav.py` (`SUBTABS`, keyed by model
-root; `SUBTAB_EXTRA` maps the DEFINE-UK replication report onto that model's Paper tab). Edit the
+root; `SUBTAB_EXTRA` maps each paper onto its model's Methodology tab). Edit the
 table, not the page, then run `python3 site_nav.py --write`. The rows stay outside `</header>`;
 rows whose `aria-label` does not end in " pages" (`/models`, `/connect`) are hand-kept.
 
@@ -409,7 +409,7 @@ that exists (the tests check).
   <a class="entry-card" href="/models">
     <span class="icon-badge" aria-hidden="true">…svg…</span>
     <h3>Models</h3>
-    <p>Seven models, and how far to trust each</p>
+    <p>Six models, and how far to trust each</p>
     <span class="entry-cta">Explore <span aria-hidden="true">→</span></span>
   </a>
 </div>
@@ -516,7 +516,7 @@ hero uses the same treatment (§7.1).
 
 ### 4.13 Model card and trust card (r2)
 
-All seven models carry both, in one markup:
+All six models carry both, in one markup:
 
 - **Model card** (Overview, `section#card`, last block before the "where next" chips, collapsed
   inside one `details.expander` "Model card" since r3: reference material, not a headline): `dl.model-card` of
@@ -553,8 +553,8 @@ verdict (§2.1): an orange box on six of seven Overviews read as "this model is 
   panel: an `h3`, a `.stat-row` (headline numbers, their home; a `.stat-neutral` tile for the
   published benchmark), a `.spark` and one `.scen-note` sentence (≤ 45 words).
   Tiles, sparkline and switch are used only where the model publishes numbers for the example
-  (OBR, SVAR, OG-UK, FRB/US tiles); DEFINE-UK publishes no numeric scenario results and US HANK's
-  magnitudes are not validated, so their `#answers` show what the model returns in words, and
+  (OBR, SVAR, OG-UK, FRB/US tiles); US HANK's
+  magnitudes are not validated, so its `#answers` shows what the model returns in words, and
   PolicyEngine's is its costing chart. The collapsed model card restates the registry (§4.13)
   and is exempt from §1.1 in the way the `.meth-panel`/`.meth-inline` pair is.
   OG-UK's panels are a table and three charts under one shared `h3` above the switch, because
@@ -731,13 +731,13 @@ viewBox, so it keeps its CSS size (12 px, `--fs-label`) at every width. Block co
 No title band. The page tells the product's story in a fixed order (r2): **what it is → where to
 start → why trust it → the forecast record → which model → how they connect → how to use it.**
 
-1. Intro card (`.home-page .hero`: left accent, h1, one-sentence lede naming the seven models
+1. Intro card (`.home-page .hero`: left accent, h1, one-sentence lede naming the six models
    with links, buttons "Run a hosted model" + "See the forecast record", the generated fan on the
    right ≥ 1000 px).
 2. `#start`: four **reader** entry cards (§4.7) — cost a reform, check the forecasts, pick a
    model, run it yourself. They route by job, not by header tab.
 3. `#trust` (`.band-result`): one row per model — id, verification class chip, the verdict in
-   words, "Evidence →" to its Validation tab. All seven, no figures (§7.0).
+   words, "Evidence →" to its Validation tab. All six, no figures (§7.0).
 4. `#record`: the forecast record as method — `ol.steps` (archive · wait for the outturn ·
    score against outturn, naive and official · keep the data as published), the scored period
    named in words with its caveat, buttons to `/forecasts#scored` and `#open`. The counts and
@@ -751,7 +751,7 @@ start → why trust it → the forecast record → which model → how they conn
 
 ### 7.2 Models hub (`/models`)
 
-Title band (title, subtitle "7 models · UK and US · micro + macro") → sub-tabs Which model ·
+Title band (title, subtitle "6 models · UK and US · micro + macro") → sub-tabs Which model ·
 Compare · Combine · Validation · Papers (in-page anchors) → one card per anchor, in that order.
 Which model = the question router: each row is a question, a model chip, and an expander for the
 one-line verdict + "Open model →"; it ends with the one question no model answers and the
@@ -762,7 +762,7 @@ per-model verdict rows linking to each Validation tab (no figures restated). Pap
 `/papers/<id>`. At 375 the question rows stack the chip under the question (phase 2: today the
 chip squeezes the question to one word per line).
 
-### 7.3 A model (`/obr`, `/svar`, `/frb-us`, `/us-hank`, `/olg`, `/pe`, `/define`) and its tabs
+### 7.3 A model (`/obr`, `/svar`, `/frb-us`, `/us-hank`, `/olg`, `/pe`) and its tabs
 
 Shell: title band (model title, subtitle `model id · country · hosted/local · horizon`) →
 sub-tabs Overview · Methodology · Validation · Code · Paper. Every tab ends with a "where next"
@@ -933,8 +933,7 @@ path. The footer row is not a substitute for it.
 1. **Shell + tokens + this spec** (done): `style.css` token layer, shell, components and chart map;
    `site_nav.py` header/footer/cache buster; OBR Overview and Validation already use the StepPanel
    and are the reference for it.
-2. **Model pages** (hand-written HTML: `/obr`, `/svar`, `/frb-us`, `/us-hank`, `/olg`, `/pe`,
-   `/define` × 4 tabs, `/models`, `/`, `/connect`, `/contact`, papers, reports): apply §7 and §8,
+2. **Model pages** (hand-written HTML: `/obr`, `/svar`, `/frb-us`, `/us-hank`, `/olg`, `/pe` × 4 tabs, `/models`, `/`, `/connect`, `/contact`, papers, reports): apply §7 and §8,
    convert the remaining Overview/Validation pages to StepPanels, add verdict callouts, intro
    cards, stat rows, entry cards and "where next" rows, trim ledes and callouts to §5, remove
    duplicated figures per §7.0, delete inline hero padding blocks.

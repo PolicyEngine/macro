@@ -229,7 +229,7 @@ benefits the MCP server).
 ## MCP server
 
 Runs over stdio via `python -m policyengine_macro.mcp_server`, exposing
-28 tools:
+25 tools:
 `score_reform` (a PolicyEngine reform through a chosen macro model),
 `start_job` and `get_job_result` (run a slow tool in the background and
 collect it — the hosted transport abandons any request after 150s, and
@@ -244,7 +244,7 @@ the hosted server returns a "run locally" error),
 `frbus_shock`, `frbus_list_variables` and `frbus_summary` (FRB/US),
 `hank_shock` and `hank_summary` (US HANK),
 `forecast_uk`, `latest_shocks`, `model_summary` (SVAR),
-`define_list_scenarios`, `define_scenario` and `define_scenario_incidence` (DEFINE-UK), the PolicyEngine
+the PolicyEngine
 tools `calculate_household`, `household_reform_impact`,
 `list_reform_parameters`, `population_reform_impact`, and the discovery
 tools `list_model_capabilities`, `get_model_status`, `recommend_model`

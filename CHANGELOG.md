@@ -10,6 +10,13 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### DEFINE-UK is off the platform, for now
+
+- **Removed:** the DEFINE-UK pages, its paper and replication report pages, its row on every list and comparison, and the MCP tools `define_list_scenarios`, `define_scenario` and `define_scenario_incidence`. The hosted server goes from 28 tools to 25. The CLI commands `define-scenarios`, `define-scenario` and `define-incidence`, the `EconomicAssumptions.from_define_scenario` constructor and the question type `climate_policy_scenario` go too. This breaks any client that used them.
+- **`/evaluation`** goes from 13 passes, 10 fails and 6 without a verdict to 12, 7 and 6. DEFINE-UK's four checks (1 pass, 3 fail) left with the model. No check changed, so the lower number of fails is not an improvement.
+- **Old links** redirect to `/models` or to the note on `/evaluation`. The redirects are temporary, so the pages can come back at the same addresses.
+- No other model's result, check, rule, benchmark or default changes. The model's own repository is untouched. The LaTeX sources of its paper stay in `papers/define-uk/`, and no page links to them.
+
 ### Implementation fidelity: BoE SVAR and US HANK are now "moderate"
 
 - **Both were "strong"**, the grade FRB/US holds for matching the Board's own program (#227). The BoE SVAR misses two of the paper's four variance shares. For US HANK the size of the responses is not established, because the paper does not state its units.

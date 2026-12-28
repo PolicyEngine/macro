@@ -57,7 +57,6 @@ audit line by line, which is the point of the page.
 | `svar-winrate` | `svar/validation` | Per-horizon counts of variables where the SVAR beats the benchmark, split by significance |
 | `frbus-residuals` | `frb-us/validation` | Max absolute residuals against the Fed's `pyfrbus`, log scale |
 | `hank-targets` | `us-hank/validation` | Hosted two-asset steady state against the ABRS (2021) published calibration targets |
-| `define-emissions` | `define/validation` | S1 baseline total UK emissions at the manual's benchmark years: the cached pinned run of upstream commit `846081a` against the manual's published Table 4 |
 
 The table below is written by `make_charts.py` from its `SOURCES`, which also writes
 the source line under each chart. `--check` fails if either is out of date. A file in
@@ -80,7 +79,6 @@ re-pin, check that it still holds the plotted numbers.
 | `svar-winrate` | `evaluation/sources/boe-svar/rolling_evaluation.json` | `boe-var-model`: `results/rolling_evaluation.json` |
 | `frbus-residuals` | `validation/figures/chart_data.json` | `us-frb-model`: `VALIDATION.md` |
 | `hank-targets` | `papers/us-hank/figures/replication.json` | `us-hank-model`: `docs/VALIDATION.md` |
-| `define-emissions` | `validation/figures/data/define_emissions_divergence.csv`, `validation/figures/chart_data.json` | none |
 <!-- chart-sources:end -->
 
 Most charts read committed machine-readable data directly. The others plot

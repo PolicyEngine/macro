@@ -1,6 +1,6 @@
 """Stamp the shared model-page hero strip onto every model page.
 
-One template for the seven models' pages (Overview, Methodology, Validation,
+One template for the six models' pages (Overview, Methodology, Validation,
 Code, Paper): icon tile, kind line, name, the page's own lede, and a meta row
 (country, trust status, access, cadence, pinned code). The trust chip links to
 the same glossary entry the Overview verdict uses, so the status reads
@@ -27,7 +27,7 @@ sys.path.insert(0, str(ROOT))
 import site_nav  # noqa: E402  one icon system: session-wide Lucide set
 
 PUBLIC_ID = {"pe": "pe-microsim", "obr": "obr-macro", "svar": "boe-svar", "frb-us": "frb-us",
-             "us-hank": "us-hank", "olg": "psl-og", "define": "define-uk"}
+             "us-hank": "us-hank", "olg": "psl-og"}
 ICONS = {key: site_nav.ICONS[site_nav.MODEL_ICONS[pid]] for key, pid in PUBLIC_ID.items()}
 META_ICONS = {
     "country": site_nav.ICONS["globe"],
@@ -41,7 +41,7 @@ META_ICONS = {
 
 # Model key -> the GitHub repository the integration layer installs it from.
 # Only models pinned by commit in integration/pyproject.toml are listed: the
-# microsimulation is pinned by package version, OG-UK and DEFINE-UK are not
+# microsimulation is pinned by package version, OG-UK is not
 # installed from that file, and a chip that guessed a version would be worse
 # than none.
 PIN_REPOS = {
@@ -85,19 +85,17 @@ MODELS = {
     "frb-us": ("Fed FRB/US, rebuilt", "US", ("Replicates the Fed&rsquo;s solver", "replicates"), "hosted", "Quarterly"),
     "us-hank": ("Two-asset HANK", "US", ("Partial replication", "partial-replication"), "hosted", "Quarterly IRFs"),
     "olg": ("OG-UK overlapping generations", "UK", ("Calibrated", "calibrated-counterfactual"), "local", "Long-run steady state"),
-    "define": ("DEFINE-UK ecological stock-flow", "UK", ("Partial replication", "partial-replication"), "local", "Annual, 2027&ndash;2040, from the policy start"),
 }
 
-# page -> model key; the two reports keep their own kind line
+# page -> model key; the report keeps its own kind line
 PAGES: dict[str, str] = {}
 for key, paper in [("pe", "pe-microsim"), ("obr", "obr-macro"), ("svar", "boe-svar"),
-                   ("frb-us", "frb-us"), ("us-hank", None), ("olg", "psl-og"), ("define", "define-uk")]:
+                   ("frb-us", "frb-us"), ("us-hank", None), ("olg", "psl-og")]:
     for sub in ("", "methodology/", "validation/", "code/"):
         PAGES[f"{key}/{sub}index.html"] = key
     if paper:
         PAGES[f"papers/{paper}/index.html"] = key
 PAGES["reports/us-hank-open-source/index.html"] = "us-hank"
-PAGES["reports/define-uk-replication/index.html"] = "define"
 
 _CHECKS: dict[str, str] | None = None
 
@@ -195,7 +193,6 @@ SHORT_VERDICT = {
     "frb-us": "Solver matches Fed code; one economic check passes.",
     "us-hank": "Parameters match; one response size checked, others not.",
     "olg": "Targets met by construction; no outcome benchmark.",
-    "define": "Deltas only, never levels.",
 }
 VERDICT_RE = re.compile(
     r'<p class="ov-verdict-line"><span>(?P<full>.*?)</span>\s*'

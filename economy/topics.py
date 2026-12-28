@@ -987,7 +987,7 @@ TERM_LABELS = {"uk": "UK", "us": "US", "gdp": "GDP", "cpi": "CPI"}
 SHORT_NAMES = {
     "pe-microsim": "PolicyEngine microsimulation", "obr-macro": "OBR emulator",
     "boe-svar": "BoE SVAR", "frb-us": "FRB/US", "us-hank": "US HANK",
-    "og-uk": "OG-UK", "psl-og": "OG-UK", "define-uk": "DEFINE-UK",
+    "og-uk": "OG-UK", "psl-og": "OG-UK",
 }
 
 
@@ -1679,7 +1679,6 @@ MODEL_PAGES = {
     "us-hank": "/us-hank",
     "og-uk": "/olg",
     "og+microsim": "/olg",
-    "define-uk": "/define",
 }
 
 

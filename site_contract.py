@@ -17,7 +17,6 @@ PUBLIC_MODELS = (
     "frb-us",
     "us-hank",
     "psl-og",
-    "define-uk",
 )
 
 # Public model id -> the directory holding its four pages. papers/ pages
@@ -29,7 +28,6 @@ MODEL_PAGE_ROOTS = {
     "frb-us": ("frb-us", "papers/frb-us"),
     "us-hank": ("us-hank",),
     "psl-og": ("olg", "papers/psl-og"),
-    "define-uk": ("define", "papers/define-uk"),
 }
 # /docs is a permanent redirect to /models#compare in vercel.json; the model
 # inventory lives on the pages below.
@@ -55,8 +53,8 @@ def check_public_model_inventory() -> None:
     # /validation was absorbed into the models hub; since r5 the gradient
     # claims live on its Validation tab.
     validation = _read("models/index.html")
-    if "The seven models support" not in validation:
-        failures.append("models/index.html: model count is not seven")
+    if "The six models support" not in validation:
+        failures.append("models/index.html: model count is not six")
 
     if failures:
         raise SystemExit("\n".join(failures))

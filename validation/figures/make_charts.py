@@ -148,23 +148,6 @@ def load_transcribed():
     return json.loads((HERE / "chart_data.json").read_text())
 
 
-def load_define_emissions():
-    """S1 baseline total emissions at the manual's benchmark years.
-
-    Source: validation/figures/data/define_emissions_divergence.csv — the
-    cached pinned run of upstream commit 846081a against the manual's
-    published Table 4, MtCO2e/yr, as recorded in the define-uk-model
-    repository's VALIDATION.md (target 1b).
-    """
-    path = HERE / "data" / "define_emissions_divergence.csv"
-    rows = []
-    with path.open() as fh:
-        for row in csv.DictReader(fh):
-            rows.append((row["year"], float(row["pinned_run_mtco2e"]),
-                         float(row["manual_table4_mtco2e"])))
-    return rows
-
-
 def load_rolling_eval():
     """Expanding-window forecast skill against a random walk with drift.
 
@@ -1274,73 +1257,6 @@ def chart_hank_targets():
     return "\n".join(parts)
 
 
-def chart_define_emissions():
-    rows = load_define_emissions()
-    # The percentage is the gated quantity and is pinned in the adapter's
-    # reference_outputs.json; recomputing it from the whole-MtCO2e levels in the
-    # CSV drifts by up to 0.2 points and disagreed with the number the page and
-    # VALIDATION.md publish. Levels come from the CSV, percentages from the gate.
-    gated = load_transcribed()["define_emissions"]["gated_ratios"]
-    gap = {yr: (gated[yr] - 1) * 100 for yr, _, _ in rows}
-    W, H = 760, 304
-    base_y, top_y = 258.0, 26.0
-    y_max = 450.0
-    scale = (base_y - top_y) / y_max
-    bar_w, bar_gap = 79.2, 11.9
-    group_step = 220.0
-    first_centre = 174.0
-
-    # One decimal, matching the visible caption and table. At :.0f the 2025
-    # gap rendered as "-3 per cent" against the "-3.5%" a sighted reader sees
-    # on the same page — a screen-reader user got a different number on a
-    # validation page whose whole point is that the numbers are gated.
-    parts = "; ".join(f"{yr}: pinned run {p:g}, published table {m:g}, "
-                      f"a gated ratio of {gated[yr]:.3f}, a gap of {gap[yr]:.1f} per cent"
-                      for yr, p, m in rows)
-    desc = (
-        "Grouped bar chart of S1 baseline total UK emissions in MtCO2e per year, "
-        "the cached pinned run of upstream commit 846081a against the manual's "
-        f"published Table 4. {parts}. The pinned code runs below the published "
-        "table and the gap widens with horizon; what is gated is the ratio of the "
-        "two, pinned to plus or minus 0.02, so any further drift fails loudly. "
-        "Bar heights are the levels in "
-        "validation/figures/data/define_emissions_divergence.csv, rounded to whole "
-        "MtCO2e; the percentages are the gated ratios themselves, which is why they "
-        "differ slightly from the ratio of the rounded bars."
-    )
-    x0, x1 = 24.0, 724.0      # room for the y labels left of the first bar
-    out = svg_open(x1 - x0, base_y - top_y + 12, "define-emissions",
-                   "DEFINE-UK: S1 baseline total emissions — pinned run vs manual Table 4 (MtCO2e/yr)",
-                   desc, origin=(x0, top_y - 6))
-
-    t = 0.0
-    while t <= 400 + 1e-9:
-        y = base_y - t * scale
-        cls = "vc-zero" if t == 0 else "vc-grid"
-        out.append(f'<line class="{cls}" x1="{x0:g}" y1="{n(y)}" x2="{x1:g}" y2="{n(y)}"/>')
-        if t:
-            out.append(chartkit.ytick(x0, y, f"{t:g}"))
-        t += 100
-
-    for g, (yr, p, m) in enumerate(rows):
-        centre = first_centre + g * group_step
-        for k, (cls, v) in enumerate((("vc-b1", p), ("vc-b2", m))):
-            x = centre - bar_w - bar_gap / 2 + k * (bar_w + bar_gap)
-            h = v * scale
-            y = base_y - h
-            out.append(f'<rect class="{cls}" x="{n(x)}" y="{n(y)}" width="{bar_w:g}" height="{n(h)}"/>')
-            cx = x + bar_w / 2
-            out.append(f'<text class="vc-val" x="{n(cx)}" y="{n(y - 6)}" text-anchor="middle">{v:g}</text>')
-        gap_txt = f"{gap[yr]:+.1f}%".replace("-", "\u2212")
-        out.append(f'<text class="vc-lab vc-x" x="{n(centre)}" y="{n(base_y)}" '
-                   f'text-anchor="middle">{esc(yr)} ({gap_txt})</text>')
-
-    out.append("</svg>")
-    return chartkit.figure("\n".join(out), legend=[
-        ("sw-b1", "pinned run"), ("sw-b2", "published Table 4"),
-    ], unit="S1 baseline total UK emissions, MtCO<sub>2</sub>e a year")
-
-
 # chart id -> (builder, page that owns it). Charts live on the validation
 # subtab of the model they provide evidence for, except pe-costing, which sits
 # on the microsimulation overview so the platform's central model opens on a
@@ -1359,7 +1275,6 @@ BUILDERS = [
     ("svar-winrate", chart_svar_winrate, "svar/validation/index.html"),
     ("frbus-residuals", chart_frbus_residuals, "frb-us/validation/index.html"),
     ("hank-targets", chart_hank_targets, "us-hank/validation/index.html"),
-    ("define-emissions", chart_define_emissions, "define/validation/index.html"),
 ]
 
 
@@ -1399,10 +1314,6 @@ SOURCES = {
     "svar-winrate": ((SVAR_NOW + "rolling_evaluation.json",), ("svar", "results/rolling_evaluation.json"), ""),
     "frbus-residuals": ((TRANSCRIBED,), ("frb-us", "VALIDATION.md"), ""),
     "hank-targets": (("papers/us-hank/figures/replication.json",), ("us-hank", "docs/VALIDATION.md"), ""),
-    "define-emissions": (("validation/figures/data/define_emissions_divergence.csv", TRANSCRIBED), None,
-                         "The CSV holds the levels, rounded to whole MtCO<sub>2</sub>e. The percentages are the gated "
-                         "ratios in <code>chart_data.json</code>. Worked out from the rounded levels they are "
-                         "&minus;3.4%, &minus;10.2% and &minus;23.1%."),
 }
 README = HERE / "README.md"
 README_RE = re.compile(r"(<!-- chart-sources:begin -->\n).*?(<!-- chart-sources:end -->)", re.S)

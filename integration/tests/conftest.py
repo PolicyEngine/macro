@@ -53,9 +53,8 @@ def pytest_collection_modifyitems(config, items):
             item.add_marker(skip)
 
 
-# Never installed by the [models] extra: DEFINE-UK's upstream has no licence,
-# and OG-UK runs locally only.
-_LOCAL_ONLY = re.compile(r"define_uk|oguk")
+# Never installed by the [models] extra: OG-UK runs locally only.
+_LOCAL_ONLY = re.compile(r"oguk")
 _MISSING_MODEL = re.compile(r"could not import|not importable|not installed|is required")
 
 

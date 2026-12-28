@@ -2,15 +2,14 @@
 
     modal deploy integration/modal_app.py
 
-Serves the FastMCP instance from `policyengine_macro.mcp_server` (28 tools:
+Serves the FastMCP instance from `policyengine_macro.mcp_server` (25 tools:
 start_job, get_job_result, list_model_capabilities, get_model_status, recommend_model,
 format_score_report, score_reform, obr_shock, list_reform_variables, frbus_shock,
 frbus_list_variables, frbus_summary, frbus_shock_incidence, hank_shock,
 hank_summary, hank_shock_incidence, forecast_uk,
 latest_shocks, model_summary, svar_inflation_incidence,
 calculate_household, household_reform_impact, list_reform_parameters,
-population_reform_impact, define_list_scenarios, define_scenario,
-define_scenario_incidence, dynamic_reform_impact — the last returns an
+population_reform_impact, dynamic_reform_impact — the last returns an
 actionable "run locally" error here, because oguk is excluded from this
 image; see below; the authoritative list is
 integration/tests/tool_surface.py) as an

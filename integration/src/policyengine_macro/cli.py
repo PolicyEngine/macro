@@ -50,8 +50,7 @@ def main() -> None:
     Households and reforms:  household, household-impact, population-impact,
                              score, compare, dynamic-score, report, parameters
     UK:  OBR emulator (obr-shock, variables), BoE SVAR (forecast, shocks,
-         summary, svar-inflation-incidence), OG-UK (og-score, og-baseline),
-         DEFINE-UK (define-scenarios, define-scenario, define-incidence)
+         summary, svar-inflation-incidence), OG-UK (og-score, og-baseline)
     US:  FRB/US (frbus-shock, frbus-variables, frbus-summary,
          frbus-shock-incidence), HANK (hank-shock, hank-summary,
          hank-shock-incidence)
@@ -89,7 +88,7 @@ def model_status(model_id, as_json):
 @click.option("--reform", required=True,
               help='PolicyEngine reform JSON, e.g. \'{"gov.hmrc.income_tax.rates.uk[0].rate":0.21}\' '
                    "(same shape as `pe-macro population-impact`).")
-# Not a click.Choice: a Choice rejects `svar`, `frbus`, `hank` and `define`
+# Not a click.Choice: a Choice rejects `svar`, `frbus` and `hank`
 # with a bare usage error listing the valid names, which is exactly the
 # unhelpful message core.score_reform was given explicit refusals to replace.
 # Accepting any string and letting core refuse means a user who reasonably
@@ -1051,126 +1050,6 @@ def og_baseline(year, max_iter, as_json):
     click.echo(f"Assumptions: {res['assumptions']}\n")
     for k, v in res["steady_state_model_units"].items():
         click.echo(f"  {k:12} {v}")
-
-
-@main.command("define-scenarios")
-@click.option("--json", "as_json", is_flag=True, help="Emit JSON.")
-def define_scenarios(as_json):
-    """List DEFINE-UK climate-policy scenarios (local-only, experimental)."""
-    res = core.define_list_scenarios()
-    if as_json:
-        _emit_json(res)
-        return
-    if not res.get("available"):
-        click.echo(res["how_to_run"])
-        return
-    click.echo(_table(res["scenarios"], ["name", "block", "description"]))
-
-
-@main.command("define-scenario")
-@click.argument("name")
-@click.option("--horizon-years", default=15, show_default=True,
-              help="Annual delta horizon.")
-@click.option("--incidence", is_flag=True,
-              help="Include the incidence variables (YD_HH, P, WR) so the "
-                   "output is a valid --define-payload for define-incidence.")
-@click.option("--json", "as_json", is_flag=True, help="Emit JSON.")
-def define_scenario(name, horizon_years, incidence, as_json):
-    """DEFINE-UK scenario deltas vs baseline (local-only, experimental).
-
-    Returns annualised DELTAS only — baseline levels are deliberately not
-    reported; read the caveats in the output.
-    """
-    res = core.define_scenario(
-        name, horizon_years=horizon_years, incidence=incidence,
-    )
-    if as_json:
-        _emit_json(res)
-        return
-    if not res.get("available"):
-        click.echo(res["how_to_run"])
-        if "error" in res:
-            click.echo(f"\n{res['error']}")
-        return
-    click.echo(f"DEFINE-UK scenario deltas vs baseline: {res['scenario']} "
-               f"({res['block']})")
-    click.echo(res["description"])
-    for c in res["caveats"]:
-        click.echo(f"  ! {c}")
-    years = res["years"]
-    def _fmt(value, suffix=""):
-        return "     n/a" if value is None else f"{value:+.3f}{suffix}"
-
-    for var, paths in res["variables"].items():
-        click.echo(f"\n{var} (delta level / delta %):")
-        # define-uk-model#15 ships a units string per variable; EMIS deltas
-        # are per QUARTER, so a bare number read as annual is 4x too small.
-        if paths.get("units"):
-            click.echo(f"  units: {paths['units']}")
-        for y, lv, pc in zip(years, paths["delta_level"], paths["delta_pct"]):
-            click.echo(f"  {y}  {_fmt(lv)}  {_fmt(pc, '%')}")
-
-
-@main.command("define-incidence")
-@click.argument("scenario")
-@click.option("--year", default=2030, show_default=True,
-              help="Calendar year of the delta path to apply.")
-@click.option("--income-concept", default="disposable_income",
-              show_default=True,
-              type=click.Choice(["disposable_income", "real_wage"]),
-              help="Which DEFINE series drives the earnings factor.")
-@click.option("--dataset", default=None,
-              help="Microdata dataset name override.")
-@click.option("--define-payload", "payload_path", default=None,
-              type=click.Path(exists=True, dir_okay=False),
-              help="Path to a `pe-macro define-scenario <name> --incidence "
-                   "--json` output produced where the adapter is installed "
-                   "(two-env pipeline: only numbers travel).")
-@click.option("--json", "as_json", is_flag=True, help="Emit JSON.")
-def define_incidence(scenario, year, income_concept, dataset, payload_path,
-                     as_json):
-    """Household incidence of a DEFINE-UK scenario (experimental).
-
-    Who bears the climate-policy scenario, household by household: the
-    scenario's income deltas scale the microsim's employment-income inputs
-    and the change flows through the automatic stabilizers. NOT a reform
-    score.
-    """
-    payload = None
-    if payload_path:
-        with open(payload_path) as fh:
-            try:
-                payload = json.load(fh)
-            except json.JSONDecodeError as e:
-                raise click.ClickException(
-                    f"--define-payload is not valid JSON ({e}); pass the "
-                    "unmodified output of `pe-macro define-scenario "
-                    f"{scenario} --incidence --json`"
-                ) from e
-    try:
-        res = core.define_scenario_incidence(
-            scenario, year=year, income_concept=income_concept,
-            dataset=dataset, define_payload=payload,
-        )
-    except ValueError as e:
-        raise click.ClickException(str(e)) from e
-    if as_json:
-        _emit_json(res)
-        return
-    if not res.get("available", True):
-        click.echo(res["how_to_run"])
-        return
-    click.echo(f"DEFINE-UK scenario incidence: {scenario} ({year}, "
-               f"{income_concept})")
-    for c in res["caveats"]:
-        click.echo(f"  ! {c}")
-    app = res["application"]
-    click.echo(f"earnings factor: {app['earnings_factor']:.5f} "
-               f"(applied: {app['applied']})")
-    micro = res["microsim"]
-    for k in ("budgetary_impact_bn", "winners_share", "losers_share"):
-        if k in micro:
-            click.echo(f"  {k:22} {micro[k]}")
 
 
 if __name__ == "__main__":

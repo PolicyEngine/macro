@@ -3,12 +3,11 @@
 
     python3 evaluation/pull_sources.py                        every model
     python3 evaluation/pull_sources.py us-hank                one model
-    python3 evaluation/pull_sources.py --commit define-uk=SHA use this commit
+    python3 evaluation/pull_sources.py --commit us-hank=SHA   use this commit
     python3 evaluation/pull_sources.py --check                compare, write nothing
 
 The commit is the one given with --commit, else the pin in
-``integration/pyproject.toml``. DEFINE-UK has no pin there, so its commit is
-the one already in the manifest and the first copy needs --commit. Files are
+``integration/pyproject.toml``. Files are
 stored byte for byte in ``sources/``; ``sources/MANIFEST.json`` records the
 repository, path, commit and sha256. Then run ``evaluation/build.py``.
 Asking for obr-macro also copies the two result files behind the gap shares on
@@ -37,7 +36,6 @@ FILES = {
     "boe-svar": ("PolicyEngine/boe-var-model", "results/evaluation.json"),
     "frb-us": ("PolicyEngine/us-frb-model", "results/evaluation.json"),
     "us-hank": ("PolicyEngine/us-hank-model", "results/evaluation.json"),
-    "define-uk": ("PolicyEngine/define-uk-model", "validation/evaluation.json"),
 }
 
 # Results that a page quotes and a test recomputes: stored in sources/<model>/.

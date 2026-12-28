@@ -5,7 +5,7 @@ around it, three colour-coded flow types. Writes between
 
 Facts it encodes (keep them): every join starts or ends at the
 microsimulation; no macro model feeds another; the OG-UK dynamic score is
-local only, with none published; the four incidence joins are experimental.
+local only, with none published; the three incidence joins are experimental.
 
 Run:  python3 assets/make_joins_hub.py          # rewrite pages
       python3 assets/make_joins_hub.py --check  # fail if stale
@@ -22,20 +22,19 @@ PAGES = {"index.html": "/", "models/index.html": "/models"}
 OPEN, CLOSE = "<!-- joins-hub:begin -->", "<!-- joins-hub:end -->"
 
 # r13 framing (Vahid: "this platform should be hosting different macro models,
-# but have also microsim, how can it be helpful"): the six macro models are
+# but have also microsim, how can it be helpful"): the five macro models are
 # the product; the microsimulation adds the household layer. Three use cases
 # say what the combination does, each read left to right with verbs on the
 # arrows, so nothing needs a legend or a hover.
 # Facts it encodes (keep them): every join starts or ends at the
 # microsimulation; no macro model feeds another; the OG-UK dynamic score is
-# local only, with none published; the four incidence joins are experimental.
+# local only, with none published; the three incidence joins are experimental.
 MACRO = (
     ("obr-macro", "/obr", "OBR emulator", "UK fiscal scenarios"),
     ("boe-svar", "/svar", "BoE SVAR", "UK shocks and forecasts"),
     ("frb-us", "/frb-us", "FRB/US", "US monetary and fiscal shocks"),
     ("us-hank", "/us-hank", "US HANK", "US shocks by household wealth"),
     ("psl-og", "/olg", "OG-UK", "UK long run"),
-    ("define-uk", "/define", "DEFINE-UK", "UK climate scenarios"),
 )
 # key, panel id on /models, icon, title, status, status class, flow steps.
 # A step is (kind, text): "in" a plain input, "m" the microsimulation,
@@ -46,7 +45,7 @@ USES = (
       ("landmark", "OBR emulator", "adds GDP feedback"),
       ("check-circle", "Cost + GDP feedback", "UK only"))),
     ("shock", "incidence", "users", "Who gains and loses from a shock", "Experimental", "exp",
-     (("activity", "A macro model's path", "BoE SVAR · FRB/US · US HANK · DEFINE-UK"),
+     (("activity", "A macro model's path", "BoE SVAR · FRB/US · US HANK"),
       ("calculator", "Microsimulation", "splits it by household"),
       ("check-circle", "Winners and losers", "UK + US"))),
     ("long", "og-join", "hourglass", "Long-run dynamic score", "Local only", "local",

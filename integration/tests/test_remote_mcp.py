@@ -130,35 +130,6 @@ async def test_standalone_get_stream_is_rejected_with_405():
     assert resp.status_code == 405, (resp.status_code, resp.text[:200])
 
 
-# --- DEFINE-UK local-only contract, as served -------------------------------
-# The hosted server must NEVER return DEFINE-UK results (unlicensed upstream);
-# both tools are advertised but answer with install/run instructions.
-
-
-@pytest.mark.anyio
-async def test_hosted_define_tools_serve_instructions_not_results():
-    for tool, args in [
-        ("define_list_scenarios", {}),
-        ("define_scenario", {"name": "green_public_investment"}),
-    ]:
-        out = await _call(tool, args)
-        assert out["model"] == "define-uk", (tool, out)
-        assert out["available"] is False, (
-            f"{tool}: hosted server returned DEFINE-UK results — the "
-            "unlicensed upstream must never be hosted"
-        )
-        assert "never hosted" in out["how_to_run"], (tool, out)
-        assert "define-uk-model" in out["how_to_run"], (tool, out)
-
-
-@pytest.mark.anyio
-async def test_hosted_define_incidence_without_payload_serves_instructions():
-    out = await _call("define_scenario_incidence",
-                      {"scenario": "green_public_investment"})
-    assert out["available"] is False, out
-    assert "define_payload" in out["how_to_run"], out
-
-
 # --- reform-input validation, as served (#38) ------------------------------
 
 

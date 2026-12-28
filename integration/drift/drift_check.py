@@ -228,7 +228,7 @@ def evaluate(canary: dict, response, registry: dict, pins: dict[str, str],
         return row
     checks = canary["checks"]
     if source == "local" and canary.get("local_checks"):
-        # e.g. DEFINE-UK: hosted only refuses, the cached local run has numbers
+        # a local-only model: hosted only refuses, the local run has numbers
         checks = canary["local_checks"]
     for chk in checks:
         try:
@@ -426,7 +426,7 @@ def main(argv=None) -> int:
             except Exception as e:  # noqa: BLE001
                 resp = {"__error__": f"local: {type(e).__name__}: {e}"[:500]}
             if isinstance(resp, dict) and resp.get("available") is False:
-                # A local-only model (DEFINE-UK) without its cached run
+                # A local-only model without its cached run
                 # answers with install instructions, not numbers: that is a
                 # setup gap on this machine, not drift.
                 rows.append(skipped_row(c, "model not set up locally (available: false)"))

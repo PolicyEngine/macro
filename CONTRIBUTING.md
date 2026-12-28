@@ -194,7 +194,7 @@ Every model has a landing page **and three sub-pages**:
 <slug>/code/index.html
 ```
 
-Copy an existing model directory (`obr/` or `define/`) rather than writing one:
+Copy an existing model directory (`obr/` or `olg/`) rather than writing one:
 `<body class="doc">`, the shared nav, and the section rhythm (what it is →
 quickstart → how it works → levers → calibration). Every page needs
 `<!doctype html>` on line 1, `<html lang="en">`, `<meta charset>`, a viewport
@@ -264,13 +264,13 @@ turns CI red.
 ### 7. The inventory pages
 
 - **`index.html`** — a `.verification-card` in the `#validation` grid, placed
-  in `PUBLIC_MODELS` order, and bump the "Explore all seven models" count.
+  in `PUBLIC_MODELS` order, and bump the "Six models" counts.
 - **`models/index.html`** — a `.strategy-card` in the all-models
   `.strategy-grid`, a `<details class="qa">` in `#choose`, a column in the
   `.comparison-table`, and a row in **both** `#validation` tables. Bump the
   count in the `#compare` heading and the table `<caption>` — and note that
   `check_public_model_inventory` asserts the **literal** string
-  `"The seven models support"`, so that sentence has to be updated by hand or
+  `"The six models support"`, so that sentence has to be updated by hand or
   the contract fails.
 - **`connect/index.html`** — a `<div class="model-pane" data-model="<slug>">`
   in `#code` and a matching button in `#model-seg`; the selector JS toggles on
@@ -294,8 +294,7 @@ Adapter in `core.py`, a `pe-macro` command in `cli.py`, an `@mcp.tool` in
   to a **full 40-character commit SHA**, never a branch or tag.
   `tests/test_repo_hygiene.py` asserts this: a tag can be moved and a branch
   always moves, and either would silently change what a "reproducible" install
-  produces. Leave it out of the extra if the model is local-only (as `oguk`
-  and the DEFINE-UK R runtime are).
+  produces. Leave it out of the extra if the model is local-only (as `oguk` is).
 - Document every new tool in `integration/README.md`, **including the tool
   count in words** — `site_contract.check_docs_match_code` counts `@mcp.tool`
   in the server and fails if the README disagrees.

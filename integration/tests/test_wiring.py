@@ -145,7 +145,7 @@ def test_cli_help_lists_all_commands(runner):
     for cmd in [
         "score", "compare", "obr-shock", "variables", "forecast", "shocks", "summary",
         "parameters", "household", "household-impact", "population-impact",
-        "og-score", "og-baseline", "define-scenarios", "define-scenario",
+        "og-score", "og-baseline",
     ]:
         assert cmd in out, f"CLI help missing subcommand {cmd!r}"
 
@@ -300,43 +300,6 @@ def test_cli_household_json_end_to_end(runner):
     assert data["summary"]["income_tax_by_person"][0] > 0
 
 
-def test_cli_define_scenarios_json_end_to_end(runner):
-    # Works in BOTH environments the local-only contract defines: with the
-    # define_uk adapter + cached run it returns the scenario registry, and
-    # without it (CI, hosted) it returns run instructions — never a crash.
-    data = _json_ok(runner.invoke(main, ["define-scenarios", "--json"]))
-    assert data["model"] == "define-uk"
-    if data["available"]:
-        names = {s["name"] for s in data["scenarios"]}
-        assert {"fossil_fuel_ban", "green_public_investment"} <= names
-    else:
-        assert "never hosted" in data["how_to_run"]
-
-
-def test_cli_define_scenario_json_end_to_end(runner):
-    data = _json_ok(runner.invoke(
-        main, ["define-scenario", "green_public_investment", "--json"]
-    ))
-    assert data["model"] == "define-uk"
-    if data["available"]:
-        assert data["caveats"], "mandatory caveats missing"
-        assert "GDP_R" in data["variables"]
-        paths = data["variables"]["GDP_R"]
-        assert len(data["years"]) == len(paths["delta_level"])
-    else:
-        assert "how_to_run" in data
-
-
-def test_cli_define_unknown_scenario_is_clean_error(runner):
-    # With the adapter installed, a bogus name must point at the listing
-    # command, not traceback; without it, the instructions path serves.
-    res = runner.invoke(main, ["define-scenario", "not_a_real_scenario", "--json"])
-    assert res.exit_code == 0, res.output
-    data = json.loads(res.output)
-    assert data["available"] is False
-    assert "how_to_run" in data
-
-
 @pytest.mark.slow
 def test_core_obr_extreme_shock_is_wellformed():
     # An out-of-range shock should still solve to well-formed output, not crash.
@@ -390,7 +353,7 @@ def test_cli_score_names_the_alternative_for_a_model_without_a_reform_bridge(run
     explicit refusals to replace. The refusals existed and no CLI user could
     ever see them.
     """
-    for model, expected in (("svar", "forecast_uk"), ("define", "define_scenario")):
+    for model, expected in (("svar", "forecast_uk"), ("hank", "hank_shock")):
         res = runner.invoke(main, [
             "score", "--country", "uk", "--reform", '{"x": 1}', "--model", model,
         ])
@@ -775,7 +738,7 @@ def test_cli_refuses_a_misapplied_price_passthrough_cleanly(runner):
 
 def test_cli_help_header_names_every_subcommand():
     # The header said "the OBR emulator and the UK SVAR model" long after
-    # FRB/US, HANK, OG-UK, DEFINE-UK and the microsim joined (issue #225).
+    # FRB/US, HANK, OG-UK and the microsim joined (issue #225).
     from policyengine_macro.cli import main
 
     header = main.help or ""

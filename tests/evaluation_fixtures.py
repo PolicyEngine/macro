@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
 REPOS = {"obr-macro": "obr-macroeconomic-model", "boe-svar": "boe-var-model",
-         "frb-us": "us-frb-model", "us-hank": "us-hank-model", "define-uk": "define-uk-model"}
+         "frb-us": "us-frb-model", "us-hank": "us-hank-model"}
 
 
 def row(spec: dict, i: int) -> dict:
