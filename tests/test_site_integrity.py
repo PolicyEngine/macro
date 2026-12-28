@@ -12,7 +12,7 @@ does.
 
 ``site_contract.py`` and ``site_nav.py`` already guard the site, but they guard
 *prose and navigation markup*: ``site_contract`` fails when the literal string
-"The seven models support" disappears, which makes a legitimate copy edit look
+"The six models support" disappears, which makes a legitimate copy edit look
 like a regression and says nothing about whether the page's links work. These
 tests are the complement — entirely structural, with no marketing sentence
 asserted anywhere, so they survive a rewrite of every paragraph on the site and

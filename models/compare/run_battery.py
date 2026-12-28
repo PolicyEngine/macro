@@ -25,7 +25,7 @@ for stored paths, the hosted ``run_at``.
 
 The OBR emulator needs a full Gauss-Seidel solve per run, a heavy job on a
 laptop, so its cells are refreshed by hand from a local run and carry that
-run's label. The BoE SVAR and DEFINE-UK cells are committed
+run's label. The BoE SVAR cells are committed
 model-repo outputs (``run.kind`` "committed"); neither model has a hosted
 shock surface.
 """
@@ -42,7 +42,7 @@ RESULTS = HERE / "results.json"
 
 RUN_KINDS = {"hosted", "battery", "committed"}
 VERDICTS = {"plausible", "plausible-in-model", "off", "questionable", "unresolved", "not-tested"}
-MODEL_ORDER = ("obr", "svar", "frb-us", "us-hank", "define")
+MODEL_ORDER = ("obr", "svar", "frb-us", "us-hank")
 REFRESHABLE = {"frb-us", "us-hank"}
 
 

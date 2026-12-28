@@ -42,7 +42,7 @@ TOOLS = ROOT / "tools"
 CSS = ROOT / "vendor" / "mathjax" / "chtml.css"
 PAGES = [
     ROOT / f"{model}/methodology/index.html"
-    for model in ("obr", "svar", "frb-us", "us-hank", "olg", "define")
+    for model in ("obr", "svar", "frb-us", "us-hank", "olg")
 ]
 # Inter's x-height over MathJax TeX's (0.442 em): the browser runtime set the
 # equations at font-size 123.6% on these pages.

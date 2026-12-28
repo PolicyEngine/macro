@@ -21,10 +21,10 @@ def test_theme_is_the_last_stylesheet_on_every_page():
         assert sum("theme.css" in s for s in sheets) == 1, path
 
 
-def test_home_board_lists_seven_models_with_their_own_checks():
+def test_home_board_lists_six_models_with_their_own_checks():
     home = (ROOT / "index.html").read_text()
     rows = dict(re.findall(r'<li class="bd-row" data-model="([^"]+)">(.*?)</li>', home))
-    assert len(rows) == 7
+    assert len(rows) == 6
     for model in DATA["models"]:
         assert _counts(rows[model["id"]]) == build.tally(model)
         assert build.tally_words(model) in rows[model["id"]]

@@ -3,10 +3,8 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-FILES = [*ROOT.glob("define/**/*.html"), ROOT / "reports/define-uk-replication/index.html",
-         ROOT / "models/compare/results.json", ROOT / "models/compare/index.html",
-         *ROOT.glob("papers/define-uk/**/*.tex"),
-         ROOT / "integration/src/policyengine_macro/capabilities.py"]
+# DEFINE-UK left the platform on 28 December 2026; only its paper's sources stay.
+FILES = [*ROOT.glob("papers/define-uk/**/*.tex")]
 
 
 def test_the_withdrawn_low_ends_of_the_define_multiplier_are_gone():

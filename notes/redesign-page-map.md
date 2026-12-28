@@ -21,13 +21,13 @@ blank page; deviations from Fable's spec are noted with the reason.
 - **Phone (≤720px)**: brand + button on top; the three tabs become a fixed
   bottom tab bar (icon over label). CSS only.
 - **Footer**: four columns — Product (Forecasts, Models, Use, Release notes),
-  Models (all seven), Trust (Where models fail, Same question, Papers,
+  Models (all six), Trust (Where models fail, Same question, Papers,
   Glossary), Project (PolicyEngine, GitHub, Report an issue, Contact) — then
   one legal row.
 - **One icon system**: Lucide, inline SVG, `site_nav.ICONS` + `icon(key)`.
   `MODEL_ICONS` maps each model id to its icon so every surface agrees:
   pe-microsim `calculator`, obr-macro `landmark`, boe-svar `activity`,
-  frb-us `building`, us-hank `users`, psl-og `hourglass`, define-uk `leaf`.
+  frb-us `building`, us-hank `users`, psl-og `hourglass`.
 - **Tokens** (appended "Shell v3" block in style.css): type scale
   12/14/16/18/24/32/48 (`--t-*`), spacing 4…96 (`--s-*`, unchanged names),
   section rhythm `--section-y` (96px desktop, 56px phone), card radius 12,

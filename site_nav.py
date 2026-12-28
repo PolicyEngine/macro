@@ -116,7 +116,6 @@ MODEL_ICONS = {
     "frb-us": "building",
     "us-hank": "users",
     "psl-og": "hourglass",
-    "define-uk": "leaf",
 }
 
 
@@ -161,7 +160,7 @@ def short_date(text: str) -> str:
                    lambda m: f"{m.group(1)} {_LONG_MONTHS[m.group(2)]} {m.group(3)}", text)
 
 
-MODEL_ROOTS = {"models", "obr", "svar", "frb-us", "us-hank", "olg", "pe", "define"}
+MODEL_ROOTS = {"models", "obr", "svar", "frb-us", "us-hank", "olg", "pe"}
 EVIDENCE_ROOTS = {"papers", "reports"}
 
 # Display names used in the pathway line and the footer directory.
@@ -195,10 +194,6 @@ PAGE_NAMES = {
     "/frb-us": "FRB/US",
     "/us-hank": "US HANK",
     "/olg": "OG-UK",
-    "/define": "DEFINE-UK",
-    "/define/methodology": "Methodology",
-    "/define/validation": "Validation",
-    "/define/code": "Code",
     "/obr/code": "Code",
     "/obr/methodology": "Methodology",
     "/obr/validation": "Validation",
@@ -225,8 +220,6 @@ PAGE_NAMES = {
     "/papers/boe-svar": "Paper",
     "/papers/frb-us": "Paper",
     "/papers/psl-og": "Paper",
-    "/papers/define-uk": "Paper",
-    "/reports/define-uk-replication": "Replication report",
     "/reports/us-hank-open-source": "Survey",
     "/forecasts": "Forecasts",
     "/forecasts/us": "United States",
@@ -245,7 +238,6 @@ CRUMB_PARENTS = {
     "/us-hank": "/models",
     "/olg": "/models",
     "/pe": "/models",
-    "/define": "/models",
     # A paper is read as its model's Paper tab (it carries the model's
     # sub-tab row), so its pathway runs through the model —
     # Home / Models / OBR emulator / Paper — not straight to /models, which
@@ -255,8 +247,6 @@ CRUMB_PARENTS = {
     "/papers/boe-svar": "/svar",
     "/papers/frb-us": "/frb-us",
     "/papers/psl-og": "/olg",
-    "/papers/define-uk": "/define",
-    "/reports/define-uk-replication": "/define",
     # The open-models survey is one of the five us-hank tabs, so its pathway
     # runs through the model rather than straight to /models.
     "/reports/us-hank-open-source": "/us-hank",
@@ -311,22 +301,17 @@ SUBTABS = {
     "pe": ("PolicyEngine microsim pages", (
         ("/pe", "Overview"), ("/pe/methodology", "Methodology"),
         ("/pe/validation", "Validation"), ("/pe/code", "Use it"))),
-    "define": ("DEFINE-UK pages", (
-        ("/define", "Overview"), ("/define/methodology", "Methodology"),
-        ("/define/validation", "Validation"), ("/define/code", "Use it"))),
 }
 # Pages that belong to a model's row without being one of its URLs. r12:
-# the Paper tab folded into Methodology (Fable 5.2), so each paper (and
-# DEFINE-UK's replication report) shows the row with Methodology chosen; the
-# chosen tab still links back to the Methodology page itself.
+# the Paper tab folded into Methodology (Fable 5.2), so each paper shows the
+# row with Methodology chosen; the chosen tab still links back to the
+# Methodology page itself.
 SUBTAB_EXTRA = {
     "/papers/obr-macro": ("obr", "Methodology"),
     "/papers/boe-svar": ("svar", "Methodology"),
     "/papers/frb-us": ("frb-us", "Methodology"),
     "/papers/psl-og": ("olg", "Methodology"),
     "/papers/pe-microsim": ("pe", "Methodology"),
-    "/papers/define-uk": ("define", "Methodology"),
-    "/reports/define-uk-replication": ("define", "Methodology"),
 }
 SUBTAB_ROW = re.compile(r'<nav class="model-tabs" aria-label="[^"]* pages">.*?</nav>', re.DOTALL)
 
@@ -439,7 +424,7 @@ NAV_CTA = (
 _MODEL_LINKS = (
     ("/pe", "PolicyEngine microsimulation"), ("/obr", "OBR emulator"),
     ("/svar", "BoE SVAR"), ("/frb-us", "FRB/US"), ("/us-hank", "US HANK"),
-    ("/olg", "OG-UK"), ("/define", "DEFINE-UK"),
+    ("/olg", "OG-UK"),
 )
 _FOOTER_COLUMNS = (
     ("Site", (("/forecasts", "Forecasts"), ("/models", "Models"),

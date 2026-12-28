@@ -258,10 +258,15 @@ def test_workflow_is_weekly_not_daily():
 
 
 def test_local_checks_replace_hosted_checks_for_local_rows():
-    c = CANARIES["define_green_public_investment"]
-    hosted = {"model": "define-uk", "available": False, "how_to_run": "never hosted"}
+    # Made up: no canary has local_checks since DEFINE-UK left the platform.
+    c = {"id": "made_up_local_only", "model_id": "og-uk", "tool": "made_up", "args": {},
+         "check_provenance": False, "quoted_at": "olg/validation/index.html", "quote": "made up",
+         "checks": [{"name": "hosted_refuses", "path": ["available"], "equals": True, "expected": False}],
+         "local_checks": [{"name": "gdp_peak", "path": ["variables", "GDP_R", "delta_pct"],
+                           "reduce": "max", "expected": 0.92, "tolerance": 0.01}]}
+    hosted = {"model": "og-uk", "available": False, "how_to_run": "never hosted"}
     assert dc.evaluate(c, hosted, REGISTRY, PINS)["status"] == "pass"
-    leaked = {"model": "define-uk", "available": True}
+    leaked = {"model": "og-uk", "available": True}
     assert dc.evaluate(c, leaked, REGISTRY, PINS)["status"] == "fail"
     local = {"variables": {"GDP_R": {"delta_pct": [0.1, 0.9193, 0.7]}}}
     assert dc.evaluate(c, local, REGISTRY, PINS, source="local")["status"] == "pass"
@@ -307,14 +312,14 @@ def test_skipped_local_rows_do_not_count_as_drift(tmp_path, monkeypatch):
 
 
 def test_unavailable_local_model_is_skipped_not_drift(tmp_path, monkeypatch):
-    """DEFINE-UK is local-only: without its cached run it answers with install
+    """A local-only model that is not set up answers with install
     instructions (available: false). That is a setup gap, not drift."""
     monkeypatch.setattr(dc, "_local_call",
-                        lambda canary: {"model": "define-uk", "available": False})
+                        lambda canary: {"model": "obr-macro", "available": False})
     raw = tmp_path / "raw.json"
     raw.write_text("{}")
     rows_report = tmp_path / "r2.md"
-    dc.main(["--from-raw", str(raw), "--only", "define_green_public_investment",
+    dc.main(["--from-raw", str(raw), "--only", "obr_bank_rate_100bp",
              "--local", "--report", str(rows_report)])
     text = rows_report.read_text()
     local = [l for l in text.splitlines() if "| local |" in l]

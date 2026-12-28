@@ -33,13 +33,6 @@
       "href": "/us-hank",
       "repo": "https://github.com/PolicyEngine/us-hank-model",
       "revision": "502a4380cdd309720153a54ab3cf4f1e4e8f2612 (rows with stored paths re-run 2026-12-24 at ad50d13, and the solver code is the same at 502a438; the monetary rows moved from persistence 0.9 to 0.61)"
-    },
-    "define": {
-      "name": "DEFINE-UK",
-      "country": "UK",
-      "href": "/define",
-      "repo": "https://github.com/PolicyEngine/define-uk-model",
-      "revision": "committed outputs, define-uk-model issue #16"
     }
   },
   "benchmarks": {
@@ -105,11 +98,6 @@
     "frb-37": {
       "label": "us-frb-model #37",
       "url": "https://github.com/PolicyEngine/us-frb-model/pull/37",
-      "state": "closed"
-    },
-    "define-16": {
-      "label": "define-uk-model #16",
-      "url": "https://github.com/PolicyEngine/define-uk-model/issues/16",
       "state": "closed"
     }
   },
@@ -471,11 +459,6 @@
             ],
             "rate_units": "pp, quarterly rate (i, the nominal policy rate); × 4 for an annual rate"
           }
-        },
-        {
-          "model": "define",
-          "status": "no_instrument",
-          "reason": "DEFINE-UK has no monetary-policy instrument."
         }
       ]
     },
@@ -602,11 +585,6 @@
           "verdict_label": "Not tested (linear)",
           "reason": "Linear by construction, so this tests nothing beyond the +100bp run.",
           "issue": null
-        },
-        {
-          "model": "define",
-          "status": "no_instrument",
-          "reason": "DEFINE-UK has no monetary-policy instrument."
         }
       ]
     },
@@ -723,11 +701,6 @@
           "verdict_label": "Not tested (linear)",
           "reason": "Linear by construction, so this tests nothing beyond the +100bp run.",
           "issue": null
-        },
-        {
-          "model": "define",
-          "status": "no_instrument",
-          "reason": "DEFINE-UK has no monetary-policy instrument."
         }
       ]
     },
@@ -991,36 +964,6 @@
             ],
             "rate_units": "pp, quarterly rate (i, the nominal policy rate); × 4 for an annual rate"
           }
-        },
-        {
-          "model": "define",
-          "status": "answered",
-          "short": {
-            "tag": "No benchmark",
-            "why": "Annual, investment-led; not comparable",
-            "multiplier": "2.25 nominal, 2027 to 2040"
-          },
-          "run": {
-            "kind": "committed",
-            "tool": "committed green public investment scenario",
-            "args": {
-              "scenario": "green public investment",
-              "frequency": "annual"
-            },
-            "date": "2026-11-06",
-            "source": "https://github.com/PolicyEngine/define-uk-model/issues/16",
-            "label": "committed output"
-          },
-          "experiment": "Green public investment, annual, investment-led",
-          "multiplier": "2.25 nominal per £ of the power-sector spending the policy sets, from the 2027 policy start to 2040; back-loaded: 0.47 after one year, 0.79 to 2031, 1.40 to 2034. Over the full run from 2023: 2.30 nominal, and 1.78 per £ of all non-wage spending. 2.25 includes the effect of an unrelated parameter difference: about 0.17 of it from 2027–2031 alone, and not known after 2031",
-          "verdict": "unresolved",
-          "verdict_label": "Unresolved",
-          "reason": "The headline impulse is now the policy instrument, government power-sector spending (define-uk-model #16, decided 15 Nov 2026). An annual, investment-led scenario cumulated to 2040 is still not comparable to a 4-quarter purchases shock, and the published comparators (the OBR's impact multiplier of about 1.0; Batini et al. 2021, IMF WP/21/87: 1.1–1.5 for renewable investment) are short-horizon, where this model sits below them (0.47 after one year). Both figures include a Baseline/policy parameter mismatch (define-uk-model #20).",
-          "issue": "define-16",
-          "link": {
-            "label": "DEFINE-UK limits",
-            "href": "/define/validation#caveats"
-          }
         }
       ]
     },
@@ -1172,11 +1115,6 @@
           "model": "us-hank",
           "status": "no_instrument",
           "reason": "The labour tax is endogenous in US HANK, so there is no tax-rate instrument."
-        },
-        {
-          "model": "define",
-          "status": "no_instrument",
-          "reason": "No income-tax instrument in the committed scenarios."
         }
       ]
     },
@@ -1348,11 +1286,6 @@
           "model": "us-hank",
           "status": "no_instrument",
           "reason": "US HANK has no energy-price instrument."
-        },
-        {
-          "model": "define",
-          "status": "no_instrument",
-          "reason": "No energy-price shock in the committed scenarios."
         }
       ]
     }

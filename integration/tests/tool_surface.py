@@ -16,9 +16,6 @@ from __future__ import annotations
 GOLDEN_TOOLS = frozenset(
     {
         "calculate_household",
-        "define_list_scenarios",
-        "define_scenario",
-        "define_scenario_incidence",
         "dynamic_reform_impact",
         "forecast_uk",
         "start_job",
@@ -46,7 +43,7 @@ GOLDEN_TOOLS = frozenset(
     }
 )
 
-GOLDEN_TOOL_COUNT = 28
+GOLDEN_TOOL_COUNT = 25
 
 assert len(GOLDEN_TOOLS) == GOLDEN_TOOL_COUNT
 

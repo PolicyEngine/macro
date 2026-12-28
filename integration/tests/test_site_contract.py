@@ -23,7 +23,7 @@ def test_svar_site_uses_runtime_estimation_endpoint():
     drift in the other direction."""
     from policyengine_macro.core import _SVAR_EST_END
 
-    # The seven-model table moved to its own /models tab in r5.
+    # The model table moved to its own /models tab in r5.
     pages = _read("svar/index.html") + _read("models/index.html")
     assert f"estimated through {_SVAR_EST_END}" in pages
 
@@ -174,6 +174,8 @@ def test_paper_landings_publish_the_page_count_of_the_pdf_they_link():
     24 Dec 2026: define-uk 31 -> 32 (one more run-record row and the internal-check
     wording for the clean-room gaps).
 
+    28 Dec 2026: define-uk left the list with the model's pages.
+
     24 Dec 2026 (numbers audit): boe-svar 33 -> 35 (rebuilt on the current run,
     with a note on which runs the older charts come from).
     """
@@ -183,7 +185,6 @@ def test_paper_landings_publish_the_page_count_of_the_pdf_they_link():
         "frb-us": 39,
         "psl-og": 34,
         "pe-microsim": 25,
-        "define-uk": 32,
     }
     # The /papers listing was retired; each landing carries its own
     # "slug · … · N pages" line, and /models links every paper landing.
@@ -201,7 +202,6 @@ MODEL_PAGES = {
     "frb-us": "frb-us",
     "us-hank": "us-hank",
     "og-uk": "olg",
-    "define-uk": "define",
 }
 MODEL_CARD_ORDER = [
     "Answers", "Inputs", "Outputs", "Horizon", "Data", "Uncertainty",
@@ -237,7 +237,7 @@ def test_frbus_paper_landing_quotes_the_current_results():
 
 def test_model_cards_quote_the_capability_registry():
     """Every model Overview carries one model card (DESIGN.md §4.13): the same
-    markup and field order on all seven, a Status row that quotes the
+    markup and field order on all six, a Status row that quotes the
     registry verbatim, and a Horizon row that quotes it, so the card cannot
     drift from capabilities.py silently."""
     from policyengine_macro.capabilities import MODELS

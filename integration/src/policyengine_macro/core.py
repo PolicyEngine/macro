@@ -38,7 +38,6 @@ INCIDENCE_OVERLAY_MODEL_IDS = {
     "frbus+microsim": "frb-us",
     "hank+microsim": "us-hank",
     "svar+microsim": "boe-svar",
-    "define+microsim": "define-uk",
 }
 
 
@@ -4985,17 +4984,6 @@ SCORE_MODELS_WITHOUT_REFORM_BRIDGE = {
         "stabilizers), use hank_shock_incidence "
         "(`pe-macro hank-shock-incidence`)."
     ),
-    "define": (
-        "DEFINE-UK has no PolicyEngine-reform bridge, by design: it runs a "
-        "curated set of upstream climate-policy scenarios, and no mapping "
-        "exists from a PolicyEngine statutory reform to those scenario "
-        "definitions — inventing one would produce plausible-looking wrong "
-        "numbers. Use the define_scenario tool (or `pe-macro define-scenario "
-        "<name>`) with a scenario from define_list_scenarios; it returns "
-        "deltas against the model's own baseline, never levels. For who "
-        "bears a scenario at household resolution, use "
-        "define_scenario_incidence (`pe-macro define-incidence`)."
-    ),
     "svar": (
         "The Bank of England SVAR has no PolicyEngine-reform bridge, by "
         "design: it is the baseline/conditioning member — it identifies "
@@ -5011,9 +4999,6 @@ SCORE_MODELS_WITHOUT_REFORM_BRIDGE = {
 }
 SCORE_MODELS_WITHOUT_REFORM_BRIDGE["us-hank"] = (
     SCORE_MODELS_WITHOUT_REFORM_BRIDGE["hank"]
-)
-SCORE_MODELS_WITHOUT_REFORM_BRIDGE["define-uk"] = (
-    SCORE_MODELS_WITHOUT_REFORM_BRIDGE["define"]
 )
 # The site prints "frb-us"; the registry key for the refusal was only "frbus",
 # so the id a reader copies off the page fell through to the bare enum error
@@ -5066,7 +5051,7 @@ def score_reform(
       arrays, scored against the stock baseline. UK only. Extra args:
       max_iter, dataset.
 
-    "frbus", "hank"/"us-hank", "define"/"define-uk" and "svar"/"boe-svar" are
+    "frbus", "hank"/"us-hank" and "svar"/"boe-svar" are
     deliberately NOT accepted and raise an explanation naming the tool to use
     instead (see SCORE_MODELS_WITHOUT_REFORM_BRIDGE). None of them has a
     PolicyEngine-reform bridge, so returning a number would be a
@@ -5229,281 +5214,4 @@ def svar_summary() -> dict:
         }
     else:
         out["forecast_revision"] = {"error": f"missing {fsummary_path}"}
-    return out
-
-
-# ---------------------------------------------------------------------------
-# DEFINE-UK (local-only): curated climate-policy scenario deltas.
-# The upstream R code is unlicensed and never hosted; the adapter package
-# `define_uk` reads a locally cached run at a pinned commit. On the hosted
-# server (or any environment without the package/cache) these functions
-# return run instructions instead of raising — the same local-only contract
-# as the OG model.
-
-_DEFINE_INSTRUCTIONS = {
-    "model": "define-uk",
-    "available": False,
-    "how_to_run": (
-        "DEFINE-UK is local-only (unlicensed upstream; never hosted). "
-        "Install the adapter: pip install "
-        "git+https://github.com/PolicyEngine/define-uk-model — then produce "
-        "the cached run once with `python -c \"import define_uk.runner as r; "
-        "r.run()\"` (needs R >= 4.0 with the upstream packages) and rerun "
-        "this command. Results are scenario DELTAS vs baseline, experimental."
-    ),
-}
-
-
-def define_list_scenarios() -> dict:
-    """Curated DEFINE-UK scenario registry, or run instructions if the
-    local adapter/cache is unavailable."""
-    try:
-        from define_uk import scenarios as _sc
-        return {"model": "define-uk", "available": True,
-                "scenarios": _sc.list_scenarios()}
-    except ImportError:
-        return dict(_DEFINE_INSTRUCTIONS)
-
-
-# Extra series the microsim incidence overlay needs on top of the default
-# reporting variables: nominal household disposable income, the price
-# level, and the real wage.
-DEFINE_INCIDENCE_VARIABLES = ("YD_HH", "P", "WR")
-
-
-def define_scenario(
-    name: str, horizon_years: int = 15, incidence: bool = False
-) -> dict:
-    """Annualised scenario deltas vs baseline from the cached pinned
-    upstream run, with mandatory deltas-only framing; or run instructions
-    if the local adapter/cache is unavailable.
-
-    ``incidence=True`` adds DEFINE_INCIDENCE_VARIABLES to the returned
-    series, producing a payload define_scenario_incidence accepts."""
-    try:
-        from define_uk import scenarios as _sc
-    except ImportError:
-        return dict(_DEFINE_INSTRUCTIONS)
-    horizon_years = _bounded_int("horizon_years", horizon_years, 1, 15)
-    variables = _sc.DEFAULT_VARIABLES + DEFINE_INCIDENCE_VARIABLES \
-        if incidence else _sc.DEFAULT_VARIABLES
-    # define-uk-model#15: a cached solve that breaks stock-flow consistency is
-    # refused with StockFlowInconsistent, a ValueError subclass. The name IS
-    # in the listing, so it must not fall into the "unknown scenario" branch
-    # below (issue #203 item 1). Older adapters lack the class.
-    refused = getattr(_sc, "StockFlowInconsistent", None)
-    try:
-        result = _sc.run_scenario(
-            name, variables=variables, horizon_years=horizon_years,
-        )
-    except FileNotFoundError as e:
-        out = dict(_DEFINE_INSTRUCTIONS)
-        out["error"] = str(e)
-        return out
-    except Exception as e:
-        if refused is not None and isinstance(e, refused):
-            return {
-                "model": "define-uk",
-                "available": False,
-                "refused": "stock-flow inconsistent",
-                "scenario": name,
-                "error": str(e),
-                "how_to_run": (
-                    f"{name!r} is a listed scenario, but its cached DEFINE-UK "
-                    "solve breaks stock-flow consistency (sectoral net "
-                    "lending does not sum to zero), so its deltas are not "
-                    "served as results. Re-solve the scenario upstream, or "
-                    "pick another scenario from define_list_scenarios."
-                ),
-            }
-        # define-uk-model#36: BaselineParameterMismatch, also a ValueError.
-        # Matched by class name over the MRO, so it needs no adapter that
-        # has the class and still catches a subclass.
-        if any(
-            c.__name__ == "BaselineParameterMismatch" for c in type(e).__mro__
-        ):
-            return {
-                "model": "define-uk",
-                "available": False,
-                "refused": "baseline parameter mismatch",
-                "scenario": name,
-                "error": str(e),
-                "how_to_run": (
-                    f"{name!r} is a listed scenario, but its cached DEFINE-UK "
-                    "parameters differ from the Baseline's outside the policy "
-                    "levers, so its deltas would carry that difference as "
-                    "well as the policy and are not served as results. The "
-                    "cached run has to be redone upstream with a matched "
-                    "Baseline; meanwhile pick another scenario from "
-                    "define_list_scenarios."
-                ),
-            }
-        if isinstance(e, KeyError):
-            # Unknown scenario name: the adapter IS installed, so install
-            # instructions would mislead — point at the listing tool.
-            return {
-                "model": "define-uk",
-                "available": False,
-                "error": f"Unknown DEFINE-UK scenario {name!r}: {e}",
-                "how_to_run": (
-                    "Run `pe-macro define-scenarios` (or the "
-                    "define_list_scenarios tool) to list the valid scenario "
-                    "names, then retry with one of them."
-                ),
-            }
-        if isinstance(e, ValueError):
-            # A known scenario the adapter could not serve for another
-            # reason (e.g. a cached run with no departure from baseline).
-            return {
-                "model": "define-uk",
-                "available": False,
-                "scenario": name,
-                "error": f"DEFINE-UK adapter refused {name!r}: {e}",
-                "how_to_run": (
-                    "The scenario name is valid; the cached run could not be "
-                    "served. Check the cached DEFINE-UK run (define_uk."
-                    "runner.run()) and retry."
-                ),
-            }
-        raise
-    result["model"] = "define-uk"
-    result["available"] = True
-    # Every other member records provenance; DEFINE-UK returned none, so a
-    # served scenario carried no package version or source URL at all.
-    result.setdefault("provenance", _provenance(
-        model_id="define-uk",
-        distribution="define-uk-model",
-        data_vintage="cached upstream DEFINE-UK scenario solves",
-        baseline="DEFINE-UK model baseline",
-    ))
-    return result
-
-
-def define_scenario_incidence(
-    scenario: str,
-    year: int = 2030,
-    income_concept: str = "disposable_income",
-    dataset: str | None = None,
-    define_payload: dict | None = None,
-) -> dict:
-    """Household-level incidence of a DEFINE-UK climate-policy scenario
-    (experimental): who bears the scenario, household by household.
-
-    ``define_payload`` accepts a pre-computed define_scenario result (run
-    with ``incidence=True`` / `pe-macro define-scenario <name> --incidence
-    --json`) so the DEFINE deltas and the microsim can run in separate
-    environments — the SAME local-only contract as everything DEFINE: the
-    unlicensed upstream never runs hosted, but its numeric deltas may
-    travel. On a host without the adapter and without a payload, this
-    returns run instructions instead of results. The payload's scenario
-    must match the argument; mixing is refused.
-
-    Pipeline (mirrors frbus_shock_incidence / hank_shock_incidence):
-      1. define_scenario with the incidence variables (YD_HH, P, WR —
-         annual % deltas vs baseline);
-      2. EconomicAssumptions.from_define_scenario — the ``year`` delta
-         becomes a pre-tax earnings factor ('disposable_income' =
-         YD_HH% − P%, 'real_wage' = WR%);
-      3. the factor scales the UK population microsimulation's
-         employment-income inputs (reform-free: policy is identical on
-         both sides), so deciles/winners/losers and the budget change are
-         the scenario's incidence THROUGH THE AUTOMATIC STABILIZERS.
-
-    NOT reform scoring: score_reform keeps refusing model='define' (no
-    statute mapping). UK only. Deltas only, never levels.
-    """
-    from policyengine_macro.assumptions import (
-        SCALED_INPUT_VARIABLES, EconomicAssumptions,
-    )
-
-    if define_payload is not None:
-        got = define_payload.get("scenario")
-        if got != scenario:
-            raise ValueError(
-                f"define_payload was produced for scenario {got!r}, not "
-                f"{scenario!r}; refusing to mix them — pass the unmodified "
-                "output of `pe-macro define-scenario "
-                f"{scenario} --incidence --json`"
-            )
-        payload = define_payload
-    else:
-        payload = define_scenario(scenario, incidence=True)
-        if not payload.get("available") and (
-            "refused" in payload
-            or str(payload.get("error", "")).startswith(
-                ("Unknown DEFINE-UK", "DEFINE-UK adapter refused")
-            )
-        ):
-            # The adapter is installed and answered: a remote-payload
-            # workaround would not help, so pass its reason through as is.
-            return dict(payload)
-        if not payload.get("available"):
-            out = dict(payload)
-            out["how_to_run"] = (
-                "DEFINE-UK incidence needs the scenario deltas. Either run "
-                "locally with the adapter installed, or produce the deltas "
-                "on a machine that has it — `pe-macro define-scenario "
-                f"{scenario} --incidence --json > deltas.json` — and pass "
-                "them via define_payload (MCP) / --define-payload (CLI): "
-                "only numbers travel, never the unlicensed upstream code. "
-                + out.get("how_to_run", "")
-            )
-            return out
-
-    ea = EconomicAssumptions.from_define_scenario(
-        payload, year=year, income_concept=income_concept,
-    )
-    modifier = ea.input_scaling_modifier()
-    micro = _pe_population_incidence(
-        country="uk", year=year, dataset=dataset, modifier=modifier,
-        label=f"DEFINE-UK {scenario} earnings incidence ({year})",
-    )
-
-    assumptions = ea.assumption_strings()
-    caveats = ea.caveat_strings() + list(payload.get("caveats", []))
-    out = {
-        "model": "DEFINE-UK scenario + PolicyEngine population "
-                 "microsimulation",
-        "available": True,
-        "country": "uk",
-        "scenario": scenario,
-        "year": int(year),
-        "income_concept": income_concept,
-        "define": payload,
-        "economic_assumptions": ea.model_dump(),
-        "application": {
-            "method": "input-scaling",
-            "variables_tried": list(SCALED_INPUT_VARIABLES),
-            "earnings_factor": ea.earnings_factor,
-            "applied": modifier is not None,
-        },
-        "microsim": micro,
-        "assumptions": assumptions,
-        "caveats": caveats,
-    }
-    out["score"] = _incidence_score_block(
-        model_id="define+microsim",
-        model_class="ecological SFC overlay on microsim",
-        analysis_type="scenario incidence (experimental)",
-        country="uk",
-        year=year,
-        reform={},
-        micro=micro,
-        assumptions=assumptions,
-        caveats=caveats,
-        baseline=(
-            f"PolicyEngine baseline policy for {year}, with the DEFINE-UK "
-            f"{scenario} scenario's {year} deltas applied as a pre-tax "
-            "earnings overlay"
-        ),
-        data_vintage=(
-            f"PolicyEngine dataset {micro.get('dataset', dataset or 'default')}; "
-            "DEFINE-UK 1.1 upstream at pinned commit 846081a"
-        ),
-        horizon=f"annual {year}, one calendar year of the delta path",
-        basis_suffix=(
-            "from the climate-policy scenario through the automatic "
-            "stabilizers (no reform)"
-        ),
-    )
     return out

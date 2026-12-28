@@ -63,10 +63,13 @@ MODELS = {
                "and baseline. Nothing is refitted here."),
     "us-hank": ("US HANK", "/us-hank", "Calibrated to the source paper’s steady-state targets, "
                 "such as wealth, the real interest rate and government spending."),
-    "define-uk": ("DEFINE-UK", "/define", "Calibrated to UK national accounts, with parameters "
-                  "and outside paths from the model’s manual."),
 }
 NOT_COVERED = (("PolicyEngine microsimulation", "/pe/validation"), ("OG-UK", "/olg/validation"))
+
+# A lower count of fails must not be read as better results (README.md, 28 December 2026).
+REMOVED = ('<p class="cmp-note" id="define-uk-removed">DEFINE-UK’s four checks (1 pass, 3 fail) left this page on '
+           '28 December 2026 because the model was taken off the platform, not because any check changed, so the '
+           'lower number of fails is not an improvement. We knew the values when we removed them.</p>\n')
 
 SECTION_WORDS = {
     "replication": "replication of the source", "shock_response": "standard shocks",
@@ -541,7 +544,6 @@ BOARD = (
     ("boe-svar", "/svar", "BoE SVAR", "What drove UK GDP and inflation, and where next", "UK", "No forecast skill shown"),
     ("frb-us", "/frb-us", "FRB/US", "Interest-rate and spending shocks, quarter by quarter", "US", "Checks the solver, not the economics"),
     ("us-hank", "/us-hank", "US HANK", "How a shock lands across household wealth", "US", "One response size checked"),
-    ("define-uk", "/define", "DEFINE-UK", "Climate-policy scenarios", "UK", "Use changes only, never levels"),
     ("pe-microsim", "/pe", "PolicyEngine microsimulation", "What a reform costs, and who gains or loses", "UK and US", "Exact for rules; population figures add survey error"),
     ("psl-og", "/olg", "OG-UK", "Work, saving and capital over decades", "UK", "No outcome benchmark yet"),
 )
@@ -744,11 +746,10 @@ def falls_short(data: dict) -> str:
                 f'<li>{esc(r["spec"]["label"])}: {esc(r["verdict"].reason[:1].upper() + r["verdict"].reason[1:])}.</li>'
                 for r in open_rows) + "</ul>"
         out.append(f'<div class="ev-short"><h3>{esc(name)}</h3>{body}'
-                   f'<p>{link(href + "/validation#" + LIMITS.get(model["id"], "caveats"), f"Known limits of {esc(name)}")}</p></div>')
+                   f'<p>{link(href + "/validation#caveats", f"Known limits of {esc(name)}")}</p></div>')
     return "\n".join(out)
 
 
-LIMITS = {"define-uk": "ceiling"}
 # A page section that explains the failures, where the model has one.
 WHY = {"obr-macro": ("why-checks-fail", "Why these checks fail, and what each option changes")}
 
@@ -782,6 +783,7 @@ def body(data: dict, card: dict) -> str:
              f'{link(REPO_BLOB + "/README.md", "Read the rules")}. There is no overall score.</p>\n'
              '<details class="ev-quote ev-changes"><summary>Two later changes, also made knowing the values</summary>'
              'On 25 December 2026 we added five checks we had left out, also knowing the values: one passes, two fail and two have no verdict. '
+             'One of the two fails was a DEFINE-UK check, which has since left this page. '
              'On 24 December 2026 the OBR spending benchmark changed from 0.6 (July 2015) to 0.45 (November 2023), '
              'after we had seen our result. The row fails on both.</details>\n'
              '<p class="cmp-note" id="older-scale">The model pages grade more rows, on an older scale. '
@@ -794,7 +796,7 @@ def body(data: dict, card: dict) -> str:
                 "Checks against numbers the model was not fitted to. We set each benchmark, tolerance and threshold "
                 f"ourselves on {set_on}, with the model’s value at the time already known. Models are in site "
                 "order, not ranked.",
-                banner + SQUARE_KEY + strip(data) + rules + f'<p class="cmp-note">Not covered here: {others}. The rules set no checks for them yet.</p>'),
+                REMOVED + banner + SQUARE_KEY + strip(data) + rules + f'<p class="cmp-note">Not covered here: {others}. The rules set no checks for them yet.</p>\n'),
         section("replication", "book", "Replication of the source",
                 "Does the model reproduce the paper or program it comes from? A pass here shows the source was "
                 "reproduced. It is not evidence that the model fits the data.",

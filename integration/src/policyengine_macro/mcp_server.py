@@ -35,8 +35,8 @@ def start_job(
     on the hosted server fails every time. population_reform_impact (two to
     three minutes hosted) runs as tool="pe_population_impact" and
     dynamic_reform_impact as tool="dynamic_population_reform_impact", with
-    the same arguments. The four incidence tools (frbus_shock_incidence,
-    hank_shock_incidence, svar_inflation_incidence, define_scenario_incidence)
+    the same arguments. The three incidence tools (frbus_shock_incidence,
+    hank_shock_incidence, svar_inflation_incidence)
     each end in a population microsimulation, so run them as jobs under
     their own names. obr_shock (several minutes), frbus_shock and
     hank_shock are close enough to the ceiling to fail on a cold server. forecast_uk
@@ -103,7 +103,7 @@ def recommend_model(
 
     question_type must be one of household, population, policy_reform,
     dynamic_scoring, economic_shock, translated_policy_scenario, forecast,
-    economic_diagnosis, structural_change, or climate_policy_scenario; any
+    economic_diagnosis, or structural_change; any
     other value is an error. Unsupported combinations return no model rather
     than an invented mapping.
 
@@ -972,80 +972,6 @@ def dynamic_reform_impact(
     return core.dynamic_population_reform_impact(
         country=country, reform=reform, year=year, dataset=dataset,
         max_iter=max_iter,
-    )
-
-
-@mcp.tool()
-def define_list_scenarios() -> dict:
-    """List DEFINE-UK climate-policy scenarios (ecological stock-flow
-    consistent model, UK; experimental).
-
-    DEFINE-UK is LOCAL-ONLY: the upstream code is unlicensed and never
-    hosted, so on the hosted server this returns installation and run
-    instructions rather than results. Locally (adapter installed + cached
-    run present) it returns the 22 curated scenarios across four blocks:
-    power-sector regulation, housing regulation, green public investment,
-    and mixed policy packages.
-    """
-    return core.define_list_scenarios()
-
-
-@mcp.tool()
-def define_scenario(name: str, horizon_years: int = 15) -> dict:
-    """Run a DEFINE-UK climate-policy scenario and return annual DELTAS vs
-    baseline (real GDP, emissions, unemployment, real consumption), from the 2027 policy start to 2040.
-
-    Deltas only, by design: the model's baseline levels are not validated
-    against outturns, and every result carries mandatory caveats (demand-led
-    closure; emissions vintage divergence; experimental, oracle-gated).
-    LOCAL-ONLY like the OG model — hosted calls return run instructions.
-    score_reform does not accept this model: no statute mapping exists.
-
-    Args:
-        name: Scenario name from define_list_scenarios (e.g.
-            "green_public_investment", "fossil_fuel_ban",
-            "housing_regulation_subsidy").
-        horizon_years: Annual delta horizon (default 15, which reaches the end of the run: 2027-2040).
-    """
-    return core.define_scenario(name, horizon_years=horizon_years)
-
-
-@mcp.tool()
-def define_scenario_incidence(
-    scenario: str,
-    year: int = 2030,
-    income_concept: str = "disposable_income",
-    define_payload: dict | None = None,
-) -> dict:
-    """Household-level incidence of a DEFINE-UK climate-policy scenario
-    (experimental): who bears the scenario, household by household, through
-    the automatic stabilizers.
-
-    The scenario's income deltas (real household disposable income by
-    default, or the real wage with income_concept="real_wage") become a
-    pre-tax earnings factor at `year`, which scales the UK population
-    microsimulation's employment-income inputs — same overlay pattern as
-    frbus_shock_incidence / hank_shock_incidence. NOT reform scoring:
-    score_reform does not accept model='define'.
-
-    DEFINE-UK's local-only contract applies to the DELTAS: on the hosted
-    server, pass define_payload — the unmodified output of `pe-macro
-    define-scenario <name> --incidence --json` produced on a machine with
-    the adapter — and the microsim leg runs hosted (only numbers travel,
-    never the unlicensed upstream code). Without a payload on a host
-    without the adapter, run instructions are returned.
-
-    Args:
-        scenario: Scenario name from define_list_scenarios.
-        year: Calendar year of the delta path to apply (default 2030).
-        income_concept: "disposable_income" (YD_HH% − P%) or "real_wage"
-            (WR%).
-        define_payload: Pre-computed define_scenario result with the
-            incidence variables; must match `scenario`.
-    """
-    return core.define_scenario_incidence(
-        scenario, year=year, income_concept=income_concept,
-        define_payload=define_payload,
     )
 
 

@@ -61,11 +61,12 @@ def test_registry_is_one_the_page_can_judge():
     registry = build.loads((HERE / "registry.json").read_text())
     build.check_registry(registry)
     held = [c for c in registry["checks"] if c["role"] == "held_out"]
-    assert len(held) == 29
+    assert len(held) == 25  # 29 until DEFINE-UK's four left with the model (28 December 2026)
     # 17 since #309 gave the three FRB/US tightening rows a no-verdict reason;
     # 20 with the checks added on 25 December 2026 (five rows, two without one);
-    # 23 since the tightening rows are scored from 2020Q1 (26 December 2026).
-    assert sum(not c.get("no_verdict_reason") for c in held) == 23
+    # 23 since the tightening rows are scored from 2020Q1 (26 December 2026);
+    # 19 without DEFINE-UK's four.
+    assert sum(not c.get("no_verdict_reason") for c in held) == 19
 
 
 def test_no_fixture_can_be_a_live_source():
@@ -92,7 +93,7 @@ def test_range_includes_its_ends(value, low, high, want):
     (ABS, 0.45, 0.4, "pass"), (ABS, 0.35, 0.4, "pass"), (ABS, 0.4501, 0.4, "fail"),
     (ABS, -0.01, 0.02, "fail"),  # close, but the signs disagree
     (ABS, 0.0, 0.02, "pass"),  # zero has no sign to disagree with
-    (REL, 0.2758, 0.2189, "fail"), (REL, 393.18, 407.32, "pass"),  # FRB/US unemployment, DEFINE 2025 emissions
+    (REL, 0.2758, 0.2189, "fail"), (REL, 393.18, 407.32, "pass"),  # FRB/US unemployment, and a 3.5% gap
 ])
 def test_point(rule, value, target, want):
     assert judge(rule, value, {"value": target}).result == want
@@ -174,7 +175,7 @@ def _first(docs, rule="point"):
     (lambda d: d["us-hank"]["checks"].append(d["us-hank"]["checks"][0]), "listed twice"),
     (lambda d: d["us-hank"].update(model_id="frb-us"), "model_id is"),
     (lambda d: d["us-hank"].update(schema=2), "schema is 2"),
-    (lambda d: d.pop("define-uk"), "define-uk: missing source"),
+    (lambda d: d.pop("frb-us"), "frb-us: missing source"),
     (lambda d: _first(d).update(value="0.5"), "value is not a number"),
     (lambda d: _first(d).update(value=float("nan")), "NaN is not a number"),
     (lambda d: _first(d).update(value=None, note=""), "no reason in note"),
@@ -413,19 +414,21 @@ def test_pull_records_commit_and_checksum_and_the_build_accepts_it(tmp_path):
         return by_repo[repo]
 
     sha = "a" * 40
-    assert pull.pull(pull.FILES, {"define-uk": sha}, tmp_path, get=get) == []
-    assert ("PolicyEngine/define-uk-model", sha) in asked
+    assert pull.pull(pull.FILES, {"frb-us": sha}, tmp_path, get=get) == []
+    assert ("PolicyEngine/us-frb-model", sha) in asked
     assert ("PolicyEngine/us-hank-model", pull.pins()["us-hank"]) in asked
-    assert len(build.load(tmp_path, fixtures=True)["models"]) == 5
+    assert len(build.load(tmp_path, fixtures=True)["models"]) == 4
     assert pull.pull(pull.FILES, {}, tmp_path, get=get, check=True) == []
 
 
-def test_pull_writes_nothing_when_one_file_is_missing(tmp_path):
+def test_pull_writes_nothing_when_one_file_is_missing(tmp_path, monkeypatch):
+    monkeypatch.setitem(pull.FILES, "unpinned", ("PolicyEngine/unpinned", "results/evaluation.json"))
+
     def get(repo, commit, path):
         raise OSError("404")
 
-    found = pull.pull(["us-hank", "define-uk"], {}, tmp_path / "sources", get=get)
-    assert len(found) == 2 and "pass --commit define-uk" in found[1]
+    found = pull.pull(["us-hank", "unpinned"], {}, tmp_path / "sources", get=get)
+    assert len(found) == 2 and "pass --commit unpinned" in found[1]
     assert not (tmp_path / "sources").exists()
 
 

@@ -71,7 +71,6 @@ def test_modal_image_pins_the_web_server_packages():
     ("Skipped: could not import 'us_hank': No module named 'us_hank'", True),
     ("Skipped: frbus with its packaged data is required", True),
     ("Skipped: policyengine_us is not installed", True),
-    ("Skipped: define_uk not installed", False),
     ("Skipped: oguk not installed (local-only tool; excluded from Modal image)", False),
     ("Skipped: needs HUGGING_FACE_TOKEN for the UK population microdata", False),
     ("Skipped: set POLICYENGINE_MACRO_REMOTE_TESTS=1 to hit the live Modal deployment", False),

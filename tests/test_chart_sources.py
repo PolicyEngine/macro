@@ -102,9 +102,9 @@ def test_linked_data_files_hold_the_printed_values(chart_id):
 
 
 def test_the_value_check_catches_a_link_to_the_wrong_file():
-    """The rounded levels do not hold the printed percentages."""
-    levels = ("validation/figures/data/define_emissions_divergence.csv",)
-    assert missing_values("define-emissions", levels) == ["-3.5", "-10.2", "-23.3"]
+    """The BoE SVAR paper's frozen run does not hold the basic-rate costings."""
+    wrong = ("papers/boe-svar/figures/figure_numbers.json",)
+    assert missing_values("pe-costing", wrong) == ["6.55", "6.90", "7.01", "8.20"]
 
 
 def test_the_fan_chart_links_the_file_with_its_outturns():
