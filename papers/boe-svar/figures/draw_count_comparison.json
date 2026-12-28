@@ -1,6 +1,6 @@
 {
-  "_comment": "The hosted forecast_uk call (horizons=12) before and after the changes of 24 and 25 Dec 2026. 'before': 2,000 draws, old simulation. 'more_draws_only': 10,000 draws, old simulation. 'simulation_fix': 10,000 draws, and every path is drawn for the longest horizon and then cut, so a quarter does not depend on the number of quarters requested. Those three runs use one model, data set and set of weights, at the revision in each block. 'data_rule': the same call where world CPI counts only quarters with all three months of data (boe-var-model #49). 'after': the same call at the revision in that block, whose model code and data are the ones this site is pinned to, with the lag decay of the prior corrected (boe-var-model #57); 'by_draws' gives accepted draws and effective sample size for smaller requests. Not an archived round.",
-  "run_date": "2026-12-24",
+  "_comment": "The hosted forecast_uk call (horizons=12) before and after the changes of 24, 25 and 28 Dec 2026. 'before': 2,000 draws, old simulation. 'more_draws_only': 10,000 draws, old simulation. 'simulation_fix': 10,000 draws, and every path is drawn for the longest horizon and then cut, so a quarter does not depend on the number of quarters requested. Those three runs use one model, data set and set of weights, at the revision in each block. 'data_rule': the same call where world CPI counts only quarters with all three months of data (boe-var-model #49). 'prior_fix': the same call with the lag decay of the prior corrected (boe-var-model #57), on data through 2026Q2. 'after': the same call at the revision in that block, the one this site is pinned to, on data through 2026Q3 with coefficients estimated to 2025Q3 (boe-var-model #65), so its quarters start one later. 'by_draws' gives accepted draws and effective sample size for smaller requests. Not an archived round.",
+  "run_date": "2026-12-28",
   "model": "PolicyEngine/boe-var-model",
   "before": {
     "revision": "03980564958f3d1acec24c47c1f82dcd238a3013",
@@ -810,7 +810,7 @@
       }
     ]
   },
-  "after": {
+  "prior_fix": {
     "revision": "3bd835295b07ca13c5f990bfe1d931b29a2f641d",
     "run_date": "2026-12-24",
     "draws": 10000,
@@ -1040,6 +1040,239 @@
       "10000": {
         "accepted_draws": 580,
         "ess": 227.6
+      }
+    }
+  },
+  "after": {
+    "revision": "767580e4d2e4959b9ecb787fbf4ba9a1d5213462",
+    "run_date": "2026-12-28",
+    "draws": 10000,
+    "accepted_draws": 665,
+    "ess": 258.7,
+    "gdp_growth_yoy": [
+      {
+        "quarter": "2026Q4",
+        "median": 2.081,
+        "lo68": 1.561,
+        "hi68": 2.587,
+        "lo90": 1.29,
+        "hi90": 2.905
+      },
+      {
+        "quarter": "2027Q1",
+        "median": 1.65,
+        "lo68": 0.869,
+        "hi68": 2.452,
+        "lo90": 0.343,
+        "hi90": 3.01
+      },
+      {
+        "quarter": "2027Q2",
+        "median": 1.382,
+        "lo68": 0.413,
+        "hi68": 2.458,
+        "lo90": -0.327,
+        "hi90": 3.144
+      },
+      {
+        "quarter": "2027Q3",
+        "median": 1.034,
+        "lo68": -0.152,
+        "hi68": 2.236,
+        "lo90": -0.882,
+        "hi90": 3.085
+      },
+      {
+        "quarter": "2027Q4",
+        "median": 1.033,
+        "lo68": -0.25,
+        "hi68": 2.246,
+        "lo90": -1.075,
+        "hi90": 3.206
+      },
+      {
+        "quarter": "2028Q1",
+        "median": 1.095,
+        "lo68": -0.195,
+        "hi68": 2.489,
+        "lo90": -1.033,
+        "hi90": 3.236
+      },
+      {
+        "quarter": "2028Q2",
+        "median": 1.232,
+        "lo68": -0.153,
+        "hi68": 2.56,
+        "lo90": -1.124,
+        "hi90": 3.315
+      },
+      {
+        "quarter": "2028Q3",
+        "median": 1.236,
+        "lo68": -0.066,
+        "hi68": 2.643,
+        "lo90": -0.944,
+        "hi90": 3.568
+      },
+      {
+        "quarter": "2028Q4",
+        "median": 1.347,
+        "lo68": 0.009,
+        "hi68": 2.721,
+        "lo90": -0.916,
+        "hi90": 3.665
+      },
+      {
+        "quarter": "2029Q1",
+        "median": 1.381,
+        "lo68": 0.073,
+        "hi68": 2.807,
+        "lo90": -0.845,
+        "hi90": 4.006
+      },
+      {
+        "quarter": "2029Q2",
+        "median": 1.467,
+        "lo68": 0.031,
+        "hi68": 2.86,
+        "lo90": -1.01,
+        "hi90": 3.859
+      },
+      {
+        "quarter": "2029Q3",
+        "median": 1.482,
+        "lo68": 0.026,
+        "hi68": 2.966,
+        "lo90": -0.806,
+        "hi90": 3.942
+      }
+    ],
+    "cpi_inflation_yoy": [
+      {
+        "quarter": "2026Q4",
+        "median": 3.769,
+        "lo68": 3.348,
+        "hi68": 4.189,
+        "lo90": 3.098,
+        "hi90": 4.456
+      },
+      {
+        "quarter": "2027Q1",
+        "median": 4.005,
+        "lo68": 3.29,
+        "hi68": 4.734,
+        "lo90": 2.775,
+        "hi90": 5.172
+      },
+      {
+        "quarter": "2027Q2",
+        "median": 4.086,
+        "lo68": 3.039,
+        "hi68": 5.168,
+        "lo90": 2.407,
+        "hi90": 5.763
+      },
+      {
+        "quarter": "2027Q3",
+        "median": 3.783,
+        "lo68": 2.466,
+        "hi68": 5.115,
+        "lo90": 1.619,
+        "hi90": 5.942
+      },
+      {
+        "quarter": "2027Q4",
+        "median": 3.517,
+        "lo68": 2.103,
+        "hi68": 5.057,
+        "lo90": 1.266,
+        "hi90": 5.997
+      },
+      {
+        "quarter": "2028Q1",
+        "median": 3.255,
+        "lo68": 1.803,
+        "hi68": 4.939,
+        "lo90": 0.955,
+        "hi90": 5.947
+      },
+      {
+        "quarter": "2028Q2",
+        "median": 3.146,
+        "lo68": 1.652,
+        "hi68": 4.868,
+        "lo90": 0.72,
+        "hi90": 5.926
+      },
+      {
+        "quarter": "2028Q3",
+        "median": 3.102,
+        "lo68": 1.555,
+        "hi68": 4.803,
+        "lo90": 0.505,
+        "hi90": 5.86
+      },
+      {
+        "quarter": "2028Q4",
+        "median": 3.048,
+        "lo68": 1.433,
+        "hi68": 4.776,
+        "lo90": 0.336,
+        "hi90": 5.781
+      },
+      {
+        "quarter": "2029Q1",
+        "median": 3.055,
+        "lo68": 1.375,
+        "hi68": 4.722,
+        "lo90": 0.488,
+        "hi90": 5.821
+      },
+      {
+        "quarter": "2029Q2",
+        "median": 3.039,
+        "lo68": 1.366,
+        "hi68": 4.717,
+        "lo90": 0.284,
+        "hi90": 5.801
+      },
+      {
+        "quarter": "2029Q3",
+        "median": 3.073,
+        "lo68": 1.401,
+        "hi68": 4.785,
+        "lo90": 0.374,
+        "hi90": 5.768
+      }
+    ],
+    "by_draws": {
+      "500": {
+        "accepted_draws": 35,
+        "ess": 12.1
+      },
+      "1000": {
+        "accepted_draws": 63,
+        "ess": 19.5
+      },
+      "2000": {
+        "accepted_draws": 137,
+        "ess": 41.2
+      },
+      "3500": {
+        "accepted_draws": 254,
+        "ess": 87.0
+      },
+      "4000": {
+        "accepted_draws": 291,
+        "ess": 105.5
+      },
+      "6000": {
+        "accepted_draws": 412,
+        "ess": 149.0
+      },
+      "10000": {
+        "accepted_draws": 665,
+        "ess": 258.7
       }
     }
   }

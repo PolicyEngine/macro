@@ -93,14 +93,14 @@ MODELS = {
         "uncertainty": "posterior 68% and 90% intervals",
         "status": (
             "partial replication of Brignone and Piffer (2025): global share "
-            "of GDP variance about 6pp below the paper, just outside the 5pp "
-            "evaluation rule; global share of CPI variance about 1pp above it, "
+            "of GDP variance about 5pp below the paper, just outside the 5pp "
+            "evaluation rule; global share of CPI variance about 0.5pp below it, "
             "with a wide band; domestic CPI share about 14pp short; no forecast "
             "skill against a drifting random walk"
         ),
-        "estimation_sample": "1992Q1-2025Q1",
-        "data_edge": "2026Q2",
-        "data_vintage": "2026Q2 conditioning data; estimation ends 2025Q1",
+        "estimation_sample": "1992Q1-2025Q3",
+        "data_edge": "2026Q3",
+        "data_vintage": "2026Q3 conditioning data; estimation ends 2025Q3",
     },
     "frb-us": {
         "display_name": "Federal Reserve FRB-US implementation",
@@ -302,7 +302,7 @@ MODEL_QUALITY = {
             "variable at any horizon. In the evaluation run, without Covid "
             "dummies, the grid runs 64 variable-by-horizon tests; adjusted "
             "together, the smallest Benjamini-Hochberg q is "
-            "0.46. UK CPI comes closest (0.74 at h=1) and does not "
+            "0.45. UK CPI comes closest (0.75 at h=1) and does not "
             "survive. The model looks strong against a driftless walk, but "
             "that benchmark forfeits the trend on a trending log level and "
             "is too weak to learn from. Under the published specification, with the dummies, "
@@ -317,11 +317,11 @@ MODEL_QUALITY = {
             "moderate",
             "On the paper's own definition -- the posterior mean of the "
             "per-draw group share of TOTAL four-quarter-ahead variance -- UK "
-            "GDP is 34.1% against ~40%, which misses the 5pp evaluation rule, "
-            "and UK CPI is 51.3% against ~50%; the 68% bands are roughly "
+            "GDP is 34.8% against ~40%, which misses the 5pp evaluation rule, "
+            "and UK CPI is 49.5% against ~50%; the 68% bands are roughly "
             "+/-14pp and +/-18pp, wider than either gap. The domestic share "
-            "of UK CPI is about 14pp short (26.4% against ~40%), and monetary "
-            "policy explains 10.7% of UK GDP variance against about 20% read off the "
+            "of UK CPI is about 14pp short (25.7% against ~40%), and monetary "
+            "policy explains 10.0% of UK GDP variance against about 20% read off the "
             "paper's figure. Proxy world aggregates remain a candidate "
             "explanation.",
             "Show conclusions across lag, prior, proxy-data and weighting grids "
@@ -337,7 +337,7 @@ MODEL_QUALITY = {
             "moderate",
             "Posterior 68% and 90% intervals are produced. A 50-origin "
             "out-of-sample coverage study, without Covid dummies, finds they run narrow: the 90% band "
-            "covers about 77% of outturns and the 68% band about 62%.",
+            "covers about 78% of outturns and the 68% band about 62%.",
             "Report rolling empirical coverage and proper predictive scores.",
         ),
         "vintage_reproducibility": _quality(

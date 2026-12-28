@@ -1171,9 +1171,9 @@ PRIOR_CORRECTED = "2026-12-25"  # boe-var-model #57
 
 
 def made_before_the_prior_was_corrected(round_id: str) -> bool:
-    """The boundary the fans use: ``rounds_until`` in band_calibration.json."""
-    calibration = json.loads(BAND_CALIBRATION.read_text())
-    return round_id <= max(block["rounds_until"] for block in calibration["earlier"])
+    """Archived before the correction. Not the last ``rounds_until`` in
+    band_calibration.json: that also moves when only the model's data does."""
+    return round_id < PRIOR_CORRECTED
 
 
 def render_rounds(card: dict) -> str:

@@ -1889,8 +1889,11 @@ def _covid_dummies(index) -> np.ndarray:
 # the sample boe-var-model's production replication now runs on. Held one
 # quarter short of the 2026Q1 data edge, matching the repo, so the forecast
 # origin sits outside the estimation sample.
+#
+# 2026-12-28 refresh: 2025Q1 -> 2025Q3 (133 -> 135 observations), four quarters
+# before the 2026Q3 data edge, as in boe-var-model #65.
 _SVAR_EST_START = "1992Q1"
-_SVAR_EST_END = "2025Q1"
+_SVAR_EST_END = "2025Q3"
 
 # Default posterior draws for hosted calls. Re-measured on the 1992Q1-2025Q1
 # estimation sample with the 2026Q2 dataset pinned since #233 (seed 0, six
@@ -1913,7 +1916,11 @@ _SVAR_EST_END = "2025Q1"
 # With the lag decay of the prior corrected (boe-var-model #57, 25 Dec 2026):
 # 500 -> 27, ESS 10.6; 1000 -> 51, ESS 21.9; 2000 -> 120, ESS 60.4; 3500 ->
 # 217, ESS 97.7; 4000 -> 250, ESS 111.6; 6000 -> 368, ESS 168.9; 10000 -> 580,
-# ESS 227.6 ("by_draws" in papers/boe-svar/figures/draw_count_comparison.json).
+# ESS 227.6.
+# On data through 2026Q3, estimated to 2025Q3 (boe-var-model #65, 28 Dec 2026):
+# 500 -> 35, ESS 12.1; 1000 -> 63, ESS 19.5; 2000 -> 137, ESS 41.2; 3500 ->
+# 254, ESS 87.0; 4000 -> 291, ESS 105.5; 6000 -> 412, ESS 149.0; 10000 -> 665,
+# ESS 258.7 ("by_draws" in papers/boe-svar/figures/draw_count_comparison.json).
 # The whole estimate takes about 5 seconds locally and on a GitHub runner; a
 # cold hosted call is not timed yet. This constant is the only place the
 # default is set: the MCP tools and the CLI read it. A run whose ESS is below
@@ -5175,7 +5182,7 @@ def svar_summary() -> dict:
         "provenance": _provenance(
             model_id="boe-svar",
             distribution="boe_var",
-            data_vintage="estimation through 2025Q1; conditioning data through 2026Q2",
+            data_vintage="estimation through 2025Q3; conditioning data through 2026Q3",
             baseline="committed replication and forecast artefacts",
         ),
     }

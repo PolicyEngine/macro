@@ -121,5 +121,14 @@ class ArchivedRounds(unittest.TestCase):
             self.assertNotIn("forecast_archived_log_basis", e)
 
 
+class ModelChangeNoteTest(unittest.TestCase):
+    def test_a_data_refresh_does_not_move_the_prior_correction(self):
+        """The 26 Dec 2026 round came after the correction, though its band
+        factors are frozen under ``earlier`` like those made before it."""
+        score = _load_score()
+        self.assertTrue(score.made_before_the_prior_was_corrected("2026-12-24"))
+        self.assertFalse(score.made_before_the_prior_was_corrected("2026-12-26"))
+
+
 if __name__ == "__main__":
     unittest.main()

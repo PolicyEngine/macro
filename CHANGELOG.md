@@ -10,6 +10,13 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### BoE SVAR: data through 2026Q3
+
+- **The model** (boe-var-model #65) now uses data through 2026Q3 and is estimated through 2025Q3, two quarters more than before. No check changes its verdict: 51 forecast origins in place of 50, global shocks' share of GDP variance 34.8% (was 34.1%), of CPI variance 49.5% (was 51.3%).
+- **The hosted forecast** starts in 2026Q4: GDP growth 2.08%, CPI inflation 3.77% (665 of 10,000 draws accepted, ESS 258.7). `latest_shocks` now reads 2026Q3.
+- **No archived round changes.** The round of 26 December keeps the band factors of the model that made it. The charts still show that round; a new one is not made here.
+- `/svar` said its chart was the 12 November round. It has been the 26 December round since that was archived.
+
 ### OBR model: jobs fixed, and an optional Bank of England response
 
 - **The jobs option** (off by default) used 20% of GDP for government output; ONS data say 12% (obr-macroeconomic-model #108). Extra spending of 1% of GDP now raises market sector jobs by 34,000, 52,000 and 61,000 after one, two and three years. Before, they fell.
