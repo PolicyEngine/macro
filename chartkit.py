@@ -555,15 +555,20 @@ def fan_plot(rows: list[dict], *, median_name: str, band_note: str,
              dots: list[tuple[str, float]] | None = None,
              dots_name: str = "ONS outturn",
              y_range: tuple[float, float] | None = None, zero: bool = False,
-             target: float | None = None, height: int = 300) -> dict:
+             target: float | None = None, height: int = 300,
+             variant: tuple[str, str] | None = None) -> dict:
     """A forecast fan as Plotly JSON: 90% and 68% bands, the median, an
-    optional published path (``overlay`` = (label, row key), dashed) and
+    optional published path (``overlay`` = (label, row key), dashed), an
+    optional ``variant`` of our own median (same shape, dotted) and
     outturn dots. ``rows`` carry period, median, lo68, hi68, lo90, hi90."""
     traces = [
         *plot_band([(r["period"], r["lo90"], r["hi90"]) for r in rows], f"90% band {band_note}".strip(), "var(--band-90)"),
         *plot_band([(r["period"], r["lo68"], r["hi68"]) for r in rows], f"68% band {band_note}".strip(), "var(--band-68)"),
         plot_line([(r["period"], r["median"]) for r in rows], median_name, "var(--series-ours)", digits=2),
     ]
+    if variant:
+        traces.append(plot_line([(r["period"], r[variant[1]]) for r in rows], variant[0],
+                                "var(--series-ours)", dash="dot", width=2, digits=2))
     if overlay:
         traces.append(plot_line([(r["period"], r[overlay[1]]) for r in rows], overlay[0],
                                 "var(--series-official)", dash="dash", width=2, digits=2))

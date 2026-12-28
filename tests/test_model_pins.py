@@ -51,6 +51,10 @@ HISTORICAL_PINS = {
     # Newer than the pin, on purpose: an off-by-default option that only exists at
     # this commit. The section says it is not in the hosted tool.
     ("svar/validation/index.html", "034044e"),
+    # Newer than the pins, on purpose: write-ups of tests that exist only at these
+    # commits. Neither changes the model code the hosted tools run.
+    ("forecasts/index.html", "04b46a3"),
+    ("frb-us/validation/index.html", "96365f7"),
 }
 
 
