@@ -10,6 +10,11 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### BoE SVAR: a second CPI line with a 2% anchor, and FRB/US against history
+
+- **`/forecasts`:** the CPI chart gains a dotted line, the shown round's own simulated paths reweighted so that inflation averages 2% three years out. It is labelled as an assumption. The published forecast, its bands and every archived round are unchanged. `forecasts/make_anchored_line.py` first reproduces the archived medians exactly.
+- **`/frb-us/validation`** reports how the Fed's equations track US history from 198 past quarters (us-frb-model #39): better than a simple rule on the 10-year yield, no clear difference on core inflation, unemployment or GDP growth. It is a report, with no verdict on `/evaluation`.
+
 ### US HANK: two checks settled by the authors' code
 
 - **`/evaluation`** goes from 12 passes, 7 fails and 6 without a verdict to 14, 7 and 4. US HANK's impact consumption response (0.864% of output against 0.86) and its disutility of labour (1.7135 against 1.713) can now get a verdict, and both pass. We knew both values when we made the change.

@@ -24,6 +24,7 @@ random directions, and the mean absolute error hides the difference.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import re
@@ -742,6 +743,32 @@ VS_OFFICIAL_SPECS = {
 }
 
 
+ANCHOR_NOTE = (
+    '      <p class="chart-intro">The dotted line is not our forecast. It assumes that inflation '
+    "averages the Bank&rsquo;s 2% target three years out, so ending near 2% is built in. In past "
+    "forecasts this did slightly better, but not clearly, and not since 2020 "
+    '(<a href="https://github.com/PolicyEngine/boe-var-model/blob/'
+    '04b46a3880e4e3a59194a10f6d67e0a556215bdb/docs/long_run_anchor.md">test</a>).</p>'
+)
+ANCHORED_NAME = "BoE SVAR with a 2% anchor (assumption)"
+
+
+def anchored_cpi() -> dict[str, float]:
+    """CPI medians of the shown round with mean inflation tied to 2%.
+
+    Written by forecasts/make_anchored_line.py from the round's own simulated
+    paths. Empty when the shown round has no such file, or when the file was made
+    from different round bytes; the chart then has the published line only.
+    """
+    path = HERE / "anchored" / f"{SVAR_ROUND.parent.name}.json"
+    if not path.exists():
+        return {}
+    doc = json.loads(path.read_text())
+    if doc["round_sha256"] != hashlib.sha256(SVAR_ROUND.read_bytes()).hexdigest():
+        return {}
+    return {q: v["cpi"] for q, v in doc["median"].items()}
+
+
 def outturn_values(variable: str) -> dict[str, float]:
     """Newest stored outturn per period, for the outturn dots on the fans."""
     doc = json.loads(OUTTURNS.read_text())
@@ -794,6 +821,11 @@ def render_vs_official_variable(variable: str, include_note: bool = False) -> st
     chart_id = spec["chart_id"]
     if not rows:
         return "      <!-- no overlapping quarters -->"
+    anchored = anchored_cpi() if variable == "cpi" else {}
+    if anchored and all(r["period"] in anchored for r in rows):
+        rows = [{**r, "anchored": anchored[r["period"]]} for r in rows]
+    else:
+        anchored = {}
     efo_name = efo_label(rows)
     source_note = OCT_EFO_SOURCE[variable] if efo_name == OBR_OCT_LABEL else spec["source_note"]
 
@@ -829,6 +861,8 @@ def render_vs_official_variable(variable: str, include_note: bool = False) -> st
     band = band_points("lo68", "hi68")
     median = " ".join(f"{x(i):.1f},{y(r['median']):.1f}" for i, r in enumerate(rows))
     efo = " ".join(f"{x(i):.1f},{y(r['efo']):.1f}" for i, r in enumerate(rows))
+    alt = (" ".join(f"{x(i):.1f},{y(r['anchored']):.1f}" for i, r in enumerate(rows))
+           if anchored else "")
 
     gridlines = []
     # One labelled gridline per point: at 0.5 the labels stacked on a phone.
@@ -864,12 +898,16 @@ def render_vs_official_variable(variable: str, include_note: bool = False) -> st
             "The BoE SVAR archived median with its 68 and 90 percent bands, "
             "empirically re-calibrated for measured under-coverage, is shown beside "
             f"the {efo_name} path over the overlapping quarters."
+            + (f" A dotted line shows our median if inflation is assumed to average 2% three years "
+               f"out: {rows[-1]['anchored']:.2f} percent in {rows[-1]['period']}, against "
+               f"{rows[-1]['median']:.2f}." if anchored else "")
             + "".join(f" ONS outturn for {rows[i]['period']}: {v:.2f} percent." for i, v in dots)
             + "</desc>",
             *gridlines,
             f'<polygon class="vc-band90" points="{band90}"/>',
             f'<polygon class="vc-band68" points="{band}"/>',
             f'<polyline class="vc-s1" points="{median}"/>',
+            *([f'<polyline class="vc-s1 vc-s1-alt" points="{alt}"/>'] if anchored else []),
             f'<polyline class="vc-s2" points="{efo}"/>',
             *(f'<circle class="vc-out-dot" cx="{x(i):.1f}" cy="{y(v):.1f}" r="4"/>'
               for i, v in dots),
@@ -879,6 +917,7 @@ def render_vs_official_variable(variable: str, include_note: bool = False) -> st
     )
     block = chartkit.figure(svg, legend=[
         ("ln-s1", "BoE SVAR median"),
+        *([("ln-s1-alt", ANCHORED_NAME)] if anchored else []),
         ("sw-band68", "68% band (re-calibrated)"),
         ("sw-band90", "90% band (re-calibrated)"),
         ("ln-s2", efo_name),
@@ -890,16 +929,20 @@ def render_vs_official_variable(variable: str, include_note: bool = False) -> st
         f'archived round <a class="mono" href="/forecasts/rounds/{SVAR_ROUND.parent.name}/'
         f'{SVAR_ROUND.name}">{SVAR_ROUND.parent.name}/{SVAR_ROUND.name}</a>; '
         + source_note
+        + (f'; dotted line from <a class="mono" href="/forecasts/anchored/{SVAR_ROUND.parent.name}'
+           f'.json">anchored/{SVAR_ROUND.parent.name}.json</a>' if anchored else "")
         + ('; outturns from the <a href="/economy#data">data store</a>' if dots else "")
     ))
     return "\n".join([
         '      <p class="chart-intro">'
         f'{spec["intro"].format(round_id=SVAR_ROUND.parent.name)}</p>',
+        *([ANCHOR_NOTE] if anchored else []),
         '      <figure class="vchart-figure">',
         # The numbers sit in the chart's own footer ("Details"), so they
         # travel with their fan when the chart-tab script moves the figure.
         chartkit.attach_table(chartkit.attach_plot(block, chartkit.fan_plot(
             rows, median_name="BoE SVAR median", band_note="(re-calibrated)",
+            variant=(ANCHORED_NAME, "anchored") if anchored else None,
             overlay=(efo_name, "efo"), dots=[(rows[i]["period"], v) for i, v in dots],
             dots_name=dots_label([outturn_vintages(variable)[rows[i]["period"]] for i, _ in dots],
                                  SVAR_ROUND.parent.name),
@@ -927,7 +970,8 @@ def vs_official_table(variable: str, rows: list[dict]) -> str:
         f'<td class="num">{pc(r["median"])}</td>'
         f'<td class="num">{pc(r["lo68"])}–{pc(r["hi68"])}</td>'
         f'<td class="num">{pc(r["lo90"])}–{pc(r["hi90"])}</td>'
-        f'<td class="num">{pc(r["efo"])}</td>'
+        + (f'<td class="num">{pc(r["anchored"])}</td>' if "anchored" in r else "")
+        + f'<td class="num">{pc(r["efo"])}</td>'
         "</tr>"
         for r in rows
     )
@@ -936,7 +980,7 @@ def vs_official_table(variable: str, rows: list[dict]) -> str:
       <div class="table-scroll">
         <table>
           <caption>BoE SVAR {esc(spec["name"])} forecast, round {SVAR_ROUND.parent.name}, beside the {efo_label(rows)}: % change on a year earlier. Bands are re-calibrated, as drawn.</caption>
-          <thead><tr><th scope="col">Quarter</th><th scope="col">Median</th><th scope="col">68% band (re-calibrated)</th><th scope="col">90% band (re-calibrated)</th><th scope="col">EFO</th></tr></thead>
+          <thead><tr><th scope="col">Quarter</th><th scope="col">Median</th><th scope="col">68% band (re-calibrated)</th><th scope="col">90% band (re-calibrated)</th>{'<th scope="col">Median with a 2% anchor</th>' if "anchored" in rows[0] else ""}<th scope="col">EFO</th></tr></thead>
           <tbody>
 {body}
           </tbody>

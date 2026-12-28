@@ -68,3 +68,7 @@ Add its artifact path to `SOURCES` in `archive.py`. The artifact needs a
 `forecast` block keyed `period → variable → {median, lo68, hi68, lo90, hi90}`,
 plus `data_edge` and `generated`. Rounds hold one file per model, so models can
 join at different dates without disturbing the existing history.
+
+## The dotted line on the CPI chart
+
+`make_anchored_line.py` writes `anchored/<round>.json`: the newest boe-svar round's own simulated paths, reweighted so that mean inflation is 2% twelve quarters after the data edge. It is an assumption, never scored and never archived as a forecast. The script stops if it cannot reproduce the round's medians. Run it by hand after a new round; until then the chart shows the published line only.

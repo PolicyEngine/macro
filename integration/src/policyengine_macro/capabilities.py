@@ -332,7 +332,11 @@ MODEL_QUALITY = {
         "predictive_validation": _quality(
             "not_assessed",
             "LONGBASE is an illustrative tracking baseline, not an official Fed "
-            "forecast, and no historical forecast evaluation is published here.",
+            "forecast, and no historical forecast evaluation is published here. "
+            "A tracking test over 1975-2024, which is given the realised funds "
+            "rate, finds the equations no better than simple rules two years "
+            "ahead on GDP growth, unemployment or core inflation, and better "
+            "on the 10-year yield.",
             "Run vintage-preserving pseudo-out-of-sample forecast evaluation.",
         ),
         "identification_robustness": _quality(
