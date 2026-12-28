@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -117,6 +118,8 @@ def facts() -> dict[str, str]:
         out[f"{var}_half"] = f"{(float(out[f'{var}_global_hi']) - float(out[f'{var}_global_lo'])) / 2:.0f}"
     out["gdp_gap"] = f"{abs(float(out['gdp_global']) - 40):.1f}"
     out["cpi_gap"] = f"{abs(float(out['cpi_global']) - 50):.1f}"
+    # One seed's sign means little here: runs differ by about 1pp, so the prose gives the size.
+    out["cpi_gap_up"] = f"{math.ceil(abs(float(out['cpi_global']) - 50)):.0f}"
     out["gdp_gap_0"] = f"{abs(float(out['gdp_global']) - 40):.0f}"
     out["cpi_gap_0"] = f"{abs(float(out['cpi_global']) - 50):.0f}"
     out["cpi_dom_short"] = f"{40 - float(out['cpi_domestic']):.0f}"
@@ -210,14 +213,14 @@ C = "models/compare/results.json"
 R, O = "README.md", "models/index.html"
 K = "integration/src/policyengine_macro/capabilities.py"
 STATUS = ("lobal share of GDP variance about {gdp_gap_0}pp below the paper, just outside the 5pp evaluation rule; "
-          "global share of CPI variance about {cpi_gap}pp below it, with a wide band; domestic CPI share about "
+          "global share of CPI variance within {cpi_gap_up}pp of it, with a wide band; domestic CPI share about "
           "{cpi_dom_short}pp short")
 
 # (file, sentence, how many times it appears). ``{name}`` is a number from facts().
 PLACES = [
     # /svar
     (I, "share of GDP variance is about {gdp_gap_0}pp below its figure and just misses the 5pp evaluation rule, of CPI "
-        "variance about {cpi_gap}pp below its figure", 1),
+        "variance within {cpi_gap_up}pp of its figure", 1),
     (I, "the domestic share of CPI variance about {cpi_dom_short}pp short", 1),
     (I, '<span class="proof-num">{gdp_global}% (68% band {gdp_global_lo}&ndash;{gdp_global_hi})</span>', 1),
     (I, "holds {cpi90_h1}% at one quarter, {cpi90_h8}% at eight</small></span>"
@@ -235,7 +238,7 @@ PLACES = [
     (V, 'so a mean {cpi_gap}pp away is weak evidence</td><td class="sc-num">{cpi_global}% (68% band {cpi_global_lo}&ndash;{cpi_global_hi})</td>', 1),
     (V, '<td class="sc-num">{gdp_domestic}% / {cpi_domestic}%, CPI about {cpi_dom_short}pp short; monetary policy '
         "{gdp_mp}% of GDP variance: the smallest of the three, in this run (UK demand {gdp_demand}%) and on the "
-        "256-seed average ({many_mp}% against {many_demand}%)", 1),
+        "256-seed average for the 2026Q2 data ({many_mp}% against {many_demand}%)", 1),
     (V, "0 of 64 survive adjustment (smallest q {min_q})", 1),
     (V, "68% band {cov68_h1}% &rarr; {cov68_h8}%; UK CPI 90% band {cpi90_h1}% &rarr; {cpi90_h8}%", 1),
     (V, "about {mp_gdp_100}% of GDP per 100bp at h = 8", 1),
@@ -289,9 +292,9 @@ PLACES = [
     (V, "variable&times;horizon tests, {min_p}, is a loss", 1),
     # limits
     (V, "monetary policy {gdp_mp}%, below UK supply ({gdp_supply}%). It is the smallest of the three (UK demand "
-        "{gdp_demand}%), as on the 256-seed average ({many_mp}% against {many_demand}%", 1),
-    (V, "the 256-seed average is {many_gdp}%", 1),
-    (V, "random numbers the shares average {many_gdp}% for GDP and {many_cpi}% for CPI", 1),
+        "{gdp_demand}%), as on the 256-seed average for the 2026Q2 data ({many_mp}% against {many_demand}%", 1),
+    (V, "the 256-seed average on the 2026Q2 data is {many_gdp}%", 1),
+    (V, "random numbers, on the data through 2026Q2, the shares average {many_gdp}% for GDP and {many_cpi}% for CPI", 1),
     (V, "The GDP share misses the 5pp rule by {gdp_miss}pp", 1),
     (V, "UK CPI: UK supply {cpi_supply}%, UK demand {cpi_demand}%, monetary policy {cpi_mp}%.", 1),
     (V, "In {root_share}% of the 10,000 posterior draws", 1),
@@ -319,7 +322,7 @@ PLACES = [
     ("integration/src/policyengine_macro/mcp_server.py", "6000 gives ESS ~{host_6000} and 2000 ~{host_2000}.", 1),
     # capabilities.py
     (K, "of GDP variance about {gdp_gap_0}pp below the paper", 1),
-    (K, "global share of CPI variance about {cpi_gap}pp below it", 1),
+    (K, "global share of CPI variance within {cpi_gap_up}pp of it", 1),
     (K, "domestic CPI share about {cpi_dom_short}pp short", 1),
     (K, "{min_q}. UK CPI comes closest ({eval_cpisa_1} at h=1)", 1),
     (K, "GDP is {gdp_global}% against ~40%", 1),
@@ -414,7 +417,7 @@ def judgements() -> list[str]:
     means = {lv: [_mean(cells) for cells in cover[lv].values()] for lv in ("68", "90")}
     checks = {
         "global share of GDP variance below the paper and just outside 5pp of 40%": 5 < 40 - f["gdp_global"] < 7,
-        "global share of CPI variance below the paper and within 5pp of 50%": 0 < 50 - f["cpi_global"] <= 5,
+        "global share of CPI variance within 5pp of 50%": abs(f["cpi_global"] - 50) <= 5,
         "the paper's 40% and 50% are inside the 68% bands":
             f["gdp_global_lo"] < 40 < f["gdp_global_hi"] and f["cpi_global_lo"] < 50 < f["cpi_global_hi"],
         "monetary policy is the smallest domestic shock to GDP, in this run and on average over seeds":
