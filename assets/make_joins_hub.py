@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the joins hub (r12): microsimulation at the centre, six macro models
+"""Render the joins hub (r12): microsimulation at the centre, five macro models
 around it, three colour-coded flow types. Writes between
 <!-- joins-hub:begin --> and <!-- joins-hub:end --> in the pages below.
 
@@ -113,7 +113,7 @@ def render(page: str) -> str:
             f'<span class="uc-foot"><span class="uc-go">Details {icon("arrow-right", 14)}</span></span></a></li>')
     macro_tier = (
         '<div class="hub2-tier hub2-macro">\n'
-        f'    <p class="hub2-label">{icon("models", 14)}Six macro models: the economy-wide answer</p>\n'
+        f'    <p class="hub2-label">{icon("models", 14)}Five macro models: the economy-wide answer</p>\n'
         f'    <div class="mx-grid">\n{cards}\n    </div>\n  </div>'
     ) if False else ""
     note_link = '' if on_models else f'<a class="hub2-foot-go" href="/models#joins">How each link works {icon("arrow-right", 14)}</a>'

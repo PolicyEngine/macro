@@ -69,7 +69,7 @@ NOT_COVERED = (("PolicyEngine microsimulation", "/pe/validation"), ("OG-UK", "/o
 # A lower count of fails must not be read as better results (README.md, 28 December 2026).
 REMOVED = ('<p class="cmp-note" id="define-uk-removed">DEFINE-UK’s four checks (1 pass, 3 fail) left this page on '
            '28 December 2026 because the model was taken off the platform, not because any check changed, so the '
-           'lower number of fails is not an improvement.</p>')
+           'lower number of fails is not an improvement. We knew the values when we removed them.</p>\n')
 
 SECTION_WORDS = {
     "replication": "replication of the source", "shock_response": "standard shocks",
@@ -796,7 +796,7 @@ def body(data: dict, card: dict) -> str:
                 "Checks against numbers the model was not fitted to. We set each benchmark, tolerance and threshold "
                 f"ourselves on {set_on}, with the model’s value at the time already known. Models are in site "
                 "order, not ranked.",
-                banner + SQUARE_KEY + strip(data) + rules + f'<p class="cmp-note">Not covered here: {others}. The rules set no checks for them yet.</p>\n' + REMOVED),
+                REMOVED + banner + SQUARE_KEY + strip(data) + rules + f'<p class="cmp-note">Not covered here: {others}. The rules set no checks for them yet.</p>\n'),
         section("replication", "book", "Replication of the source",
                 "Does the model reproduce the paper or program it comes from? A pass here shows the source was "
                 "reproduced. It is not evidence that the model fits the data.",

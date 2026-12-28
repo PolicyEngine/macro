@@ -563,7 +563,7 @@ verdict (§2.1): an orange box on six of seven Overviews read as "this model is 
   HTML `figcaption.spark-axis`, the full series in the SVG `aria-label`. From 900 px a panel with a
   sparkline lays the sparkline (3fr) beside its note (2fr); `.scen-panel[hidden]` must stay
   `display: none` under that grid.
-- **Join** `#pe-bridge` is headed "With the microsimulation" on the six macro models and "With
+- **Join** `#pe-bridge` is headed "With the microsimulation" on the five macro models and "With
   the macro models" on PolicyEngine, which is the microsimulation; the model card's matching row
   is "Joins the microsimulation".
 - **Where next** `nav#where-next.where-next.ov-next > .chip-row`: 3–4 chips on every model tab
