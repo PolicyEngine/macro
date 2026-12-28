@@ -919,3 +919,70 @@ def test_obr_shock_forwards_the_borrowing_aggregate_labels(monkeypatch):
     assert "PSNI" in invest["investment_total_warning"]
     assert "procurement_offset_note" not in invest
     assert "procurement_offset_m" not in invest
+
+
+def _published_frame(available=True):
+    import pandas as pd
+
+    n = 12
+    df = pd.DataFrame({
+        "period": [f"{2025 + q // 4}Q{q % 4 + 1}" for q in range(n)],
+        "delta_gdp_bn": [1.0] * n, "pct_gdp": [0.1] * n,
+        "delta_cons_m": [0.0] * n, "delta_if_m": [0.0] * n,
+    })
+    if available:
+        df["obr_published_multiplier"] = [0.45] * 4 + [0.42] * 4 + [0.29] * 4
+        df["obr_published_gdp_m"] = [450.0] * 4 + [420.0] * 4 + [290.0] * 4
+        df["obr_published_pct_gdp"] = [0.06] * 4 + [0.05] * 4 + [0.04] * 4
+        df.attrs.update(obr_published_effect=True, obr_published_effect_row="public services",
+                        obr_published_effect_note="not a result of this model")
+    else:
+        df.attrs.update(obr_published_effect=False,
+                        obr_published_effect_off_reason="no row fits")
+    return df
+
+
+def test_obr_published_effect_comes_before_the_models_rows(monkeypatch):
+    monkeypatch.setattr(core, "_import_obr", lambda: lambda **kw: _published_frame())
+    out = core.obr_shock("CGG", 1000)
+    block = out["obr_published"]
+    assert block["available"] and block["first_four_quarters_delta_gdp_bn"] == 1.8
+    assert block["cumulative_delta_gdp_bn_over_shock_periods"] == 4.64
+    assert out["cumulative_delta_gdp_bn_over_shock_periods"] == 12.0
+    keys = list(out)
+    assert keys.index("obr_published") < keys.index("results")
+
+
+def test_obr_published_effect_says_why_there_is_none(monkeypatch):
+    monkeypatch.setattr(core, "_import_obr", lambda: lambda **kw: _published_frame(False))
+    assert core.obr_shock("TCPRO", 0.01)["obr_published"] == {
+        "available": False, "reason": "no row fits"}
+
+
+def test_obr_row_reaches_the_model_only_when_given(monkeypatch):
+    calls = []
+
+    def fake(**kw):
+        calls.append(kw)
+        return _published_frame()
+
+    monkeypatch.setattr(core, "_import_obr", lambda: fake)
+    core.obr_shock("HHDI_ADDFACTOR", 1000)
+    core.obr_shock("HHDI_ADDFACTOR", 1000, obr_row="welfare")
+    assert "obr_row" not in calls[0] and calls[1]["obr_row"] == "welfare"
+
+
+@pytest.mark.parametrize("reform, row", [
+    ({"gov.hmrc.income_tax.rates.uk[0].rate": 0.21}, "tax"),
+    ({"gov.hmrc.national_insurance.class_1.rates.employee.main": 0.09}, "tax"),
+    ({"gov.dwp.universal_credit.standard_allowance.amount.SINGLE_OLD": 420}, "welfare"),
+    ({"gov.hmrc.child_benefit.amount.eldest": 30}, "welfare"),
+    ({"gov.hmrc.national_insurance.class_1.rates.employer": 0.16}, None),
+    ({"gov.hmrc.national_insurance.class_1.thresholds.secondary_threshold": 100}, None),
+    ({"gov.contrib.something": 1}, None),
+    ({"gov.hmrc.income_tax.rates.uk[0].rate": 0.21,
+      "gov.hmrc.child_benefit.amount.eldest": 30}, None),
+])
+def test_reform_gets_an_obr_row_only_when_it_is_clear(reform, row):
+    got, reason = core.obr_row_for_reform(reform)
+    assert got == row and (reason is None) == (row is not None)
