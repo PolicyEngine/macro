@@ -284,8 +284,8 @@ def test_svar_canary_matches_the_committed_run_at_the_default_draws():
     f = json.loads((REPO / "papers/boe-svar/figures/draw_count_comparison.json").read_text())["after"]
     assert CANARIES["svar_forecast_median"]["args"]["draws"] == f["draws"] == core._SVAR_DEFAULT_DRAWS
     exp = {ch["name"]: ch["expected"] for ch in CANARIES["svar_forecast_median"]["checks"]}
-    assert exp["gdp_2026Q3_median"] == f["gdp_growth_yoy"][0]["median"]
-    assert exp["cpi_2026Q3_median"] == f["cpi_inflation_yoy"][0]["median"]
+    assert exp["gdp_2026Q4_median"] == f["gdp_growth_yoy"][0]["median"]
+    assert exp["cpi_2026Q4_median"] == f["cpi_inflation_yoy"][0]["median"]
 
 
 def test_every_canary_has_an_anchor():

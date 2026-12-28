@@ -706,7 +706,7 @@ def forecast_uk(
 ) -> dict:
     """Forecast UK YoY GDP growth and CPI inflation with the UK SVAR model.
 
-    Estimates a Bayesian VAR (1992Q1-2025Q1 sample, sign-identified structural
+    Estimates a Bayesian VAR (1992Q1-2025Q3 sample, sign-identified structural
     shocks) and simulates the predictive distribution from the latest data
     quarter. Returns, per future quarter, the median and 68%/90% bands for YoY
     GDP growth and YoY CPI inflation, both in percent. The response includes a
@@ -715,9 +715,9 @@ def forecast_uk(
 
     Args:
         horizons: Forecast horizon in quarters (1-40; default 12 = 3 years).
-        draws: Posterior draws (default 10,000: ~580 accepted draws, ESS ~228,
+        draws: Posterior draws (default 10,000: ~665 accepted draws, ESS ~259,
             seconds of estimation on first call). Fewer draws give noisier
-            medians and bands: 6000 gives ESS ~169 and 2000 ~60. Below an ESS
+            medians and bands: 6000 gives ESS ~149 and 2000 ~41. Below an ESS
             of 100 the response warns and says to use the default.
             Must be between 50 and 10,000. Results are cached in-process, so
             repeated calls with the same

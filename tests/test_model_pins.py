@@ -41,6 +41,11 @@ HISTORICAL_PINS = {
     # "the figures before that are at bd77c88": the run before the importance
     # weights were corrected, named as such.
     ("svar/validation/index.html", "bd77c88"),
+    # The figures on data through 2026Q2, named as such.
+    ("svar/validation/index.html", "af2e5f7"),
+    # The paper page names the run its PDF was built from, and says it is older
+    # than the site (tests/test_paper_numbers_boe_svar.py checks that note).
+    ("papers/boe-svar/index.html", "af2e5f7"),
     # The figures on the old prior, named as such.
     ("svar/validation/index.html", "f7c4339"),
     # Newer than the pin, on purpose: an off-by-default option that only exists at

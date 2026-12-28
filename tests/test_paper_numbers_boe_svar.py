@@ -245,7 +245,7 @@ def test_seed_averages_match_the_frozen_runs():
     assert f"{many['UK GDP: global']:.1f} per cent for GDP and {many['UK CPI: global']:.1f} for CPI" in COMPARISON
 
 
-NOTE = "Written before the prior was corrected on 25 December 2026"
+NOTE = "Written before the data moved to 2026Q3 on 28 December 2026"
 
 
 def unmarked_links(html: str) -> list[str]:
