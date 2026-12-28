@@ -289,10 +289,15 @@ MODEL_QUALITY = {
     },
     "boe-svar": {
         "implementation_fidelity": _quality(
-            "strong",
+            "moderate",
             "Zero/sign restrictions and decomposition identities are tested on "
-            "real data to numerical precision.",
-            "Keep all exact invariants hard-gated for every specification.",
+            "real data to numerical precision, but the paper's own results are "
+            "only partly reproduced: two of its four variance shares miss the "
+            "5pp evaluation rule (global shocks' share of UK GDP, UK shocks' "
+            "share of UK CPI). World GDP and CPI are public proxies for "
+            "unpublished Bank series.",
+            "Bring all four variance shares within the evaluation rule without "
+            "tuning to them, and keep all exact invariants hard-gated.",
         ),
         # Figures in the next two entries and in "uncertainty_calibration" are
         # filled by tools/svar_numbers.py from the model's results at the pin.
@@ -395,7 +400,7 @@ MODEL_QUALITY = {
     },
     "us-hank": {
         "implementation_fidelity": _quality(
-            "strong",
+            "moderate",
             "Built directly on the authors' sequence-jacobian toolkit at the "
             "paper's asset grids (nB=50, nA=70). The model repo's replication suite gates "
             "the seven Table B.III parameters (vphi after the wage-markup "
@@ -407,8 +412,9 @@ MODEL_QUALITY = {
             "1.485% of consumption and 0.864% of output; each reading was "
             "picked because it matches. Every other IRF magnitude is a "
             "regression pin on this implementation.",
-            "Keep the replication gates hard-failing and extend them across "
-            "all three shock kinds and both variants.",
+            "Settle the units of the paper's stated response from the "
+            "authors' published data and programs, then gate magnitudes "
+            "across all three shock kinds and both variants.",
         ),
         "predictive_validation": _quality(
             "not_applicable",

@@ -45,6 +45,11 @@ def test_quality_contract_separates_fidelity_from_economic_evidence():
     assert obr["predictive_validation"]["level"] == "weak"
     assert svar["identification_robustness"]["level"] == "moderate"
     assert frbus["implementation_fidelity"]["level"] == "strong"
+    # Exact internal checks are not enough for "strong": the paper's own
+    # results must be reproduced too (issue #227).
+    hank = capabilities.get_status("us-hank")["quality"]
+    assert svar["implementation_fidelity"]["level"] == "moderate"
+    assert hank["implementation_fidelity"]["level"] == "moderate"
     assert frbus["predictive_validation"]["level"] == "not_assessed"
 
 

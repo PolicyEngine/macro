@@ -10,6 +10,11 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### Implementation fidelity: BoE SVAR and US HANK are now "moderate"
+
+- **Both were "strong"**, the grade FRB/US holds for matching the Board's own program (#227). The BoE SVAR misses two of the paper's four variance shares. For US HANK the size of the responses is not established, because the paper does not state its units.
+- FRB/US keeps "strong". No model result or evaluation verdict changes.
+
 ### Forecast round of 28 December 2026
 
 - **A new BoE SVAR round**, `forecasts/rounds/2026-12-28`, from the hosted model on data through 2026Q3. It covers 2026Q4 to 2029Q4 and is the first drawn with the band factors measured on that data. The home, `/svar`, `/forecasts` and topic charts now show it. Earlier rounds are unchanged.
