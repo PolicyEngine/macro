@@ -199,7 +199,7 @@ class USHankShockAdapter(ModelAdapter):
                 "parameters that match Econometrica 2021 Table B.III, market "
                 "clearing, shock-response signs and one published magnitude "
                 "(impact consumption after the paper's monetary shock, within "
-                "about 2%, shock units inferred); every other IRF magnitude is "
+                "about 1%, units from the authors' code); every other IRF magnitude is "
                 "a regression pin on this implementation, not validated "
                 "against the paper",
             ],

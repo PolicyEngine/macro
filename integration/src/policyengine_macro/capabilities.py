@@ -144,18 +144,19 @@ MODELS = {
         "uncertainty": "none quantified; deterministic linear IRFs",
         "status": (
             # us-hank-model docs/VALIDATION.md: the solved steady-state
-            # parameters are validated (Table B.III, phi after a convention
-            # conversion) and so is one IRF magnitude, impact consumption
-            # after the paper's monetary shock (Fig. 7a, within about 2%,
+            # parameters are validated (Table B.III, vphi against
+            # the authors' code) and so is one IRF magnitude, impact consumption
+            # after the paper's monetary shock (Fig. 7a, within about 1%,
             # tests/test_published_magnitude.py). No other magnitude is, and
             # the by-wealth split is an accounting allocation
             # (distributional.py), not a solved response.
             "partial replication of Auclert et al. (2021): six of seven "
-            "solved parameters match directly and the seventh (vphi) after "
-            "a wage-markup convention conversion; "
+            "solved parameters match the paper's table and the seventh "
+            "(vphi) matches the authors' own code; "
             "steady-state targets are inputs; shock signs are tested; one "
             "published magnitude (impact consumption after a monetary shock, "
-            "units inferred) is matched within about 2%, the others are not "
+            "units taken from the authors' code) is matched within about 1%, "
+            "the others are not "
             "checked; not a forecaster; distributional outputs "
             "are steady-state statistics and an MPC-proportional split of "
             "the aggregate"
@@ -368,18 +369,15 @@ MODEL_QUALITY = {
             "moderate",
             "Built directly on the authors' sequence-jacobian toolkit at the "
             "paper's asset grids (nB=50, nA=70). The model repo's replication suite gates "
-            "the seven Table B.III parameters (vphi after the wage-markup "
-            "convention conversion), market clearing and shock-response signs "
-            "against Econometrica 2021. Response magnitudes are not "
-            "established: the paper states one, impact consumption after a "
-            "-5pp Taylor-rule shock, as 1.46% in the working paper and 0.86% "
-            "in Econometrica, and neither states its units. The model gives "
-            "1.485% of consumption and 0.864% of output; each reading was "
-            "picked because it matches. Every other IRF magnitude is a "
+            "the seven Table B.III parameters (vphi against the value the "
+            "authors' code prints), market clearing and shock-response signs "
+            "against Econometrica 2021. One response size is "
+            "checked: impact consumption after a -5pp Taylor-rule shock is "
+            "0.864% of output against 0.86% in Econometrica, in the units "
+            "the authors' published code uses. Every other IRF magnitude is a "
             "regression pin on this implementation.",
-            "Settle the units of the paper's stated response from the "
-            "authors' published data and programs, then gate magnitudes "
-            "across all three shock kinds and both variants.",
+            "Compare all the response paths with the authors' published "
+            "programs, across all three shock kinds and both variants.",
         ),
         "predictive_validation": _quality(
             "not_applicable",
