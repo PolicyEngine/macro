@@ -438,7 +438,7 @@ def hank_shock(
 
     HONEST FRAMING: a partial replication (six of seven solved steady-state
     parameters match; one published IRF magnitude is matched within about
-    2%, the others are not validated) scoring STYLIZED
+    1%, the others are not validated) scoring STYLIZED
     shocks. It is NOT a forecaster and does NOT score
     detailed tax reforms (score_reform rejects model='hank'); distributional
     outputs are first-order approximations. Responses are linear deviations

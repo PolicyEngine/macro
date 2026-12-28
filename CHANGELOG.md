@@ -10,6 +10,13 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### US HANK: two checks settled by the authors' code
+
+- **`/evaluation`** goes from 12 passes, 7 fails and 6 without a verdict to 14, 7 and 4. US HANK's impact consumption response (0.864% of output against 0.86) and its disutility of labour (1.7135 against 1.713) can now get a verdict, and both pass. We knew both values when we made the change.
+- **One benchmark changes:** the disutility of labour is compared with the value the authors' code prints, 1.713, not the 2.073 in the paper's table, which uses an older definition. The dated reason is in `evaluation/README.md`.
+- This shows the paper is reproduced, not that its sizes are right for the US. No model result, default or tolerance changes.
+- `us-hank` pinned to `6447d3b` (us-hank-model #27, #28 and #29). The first two add options that are off by default and that the hosted tools do not offer.
+
 ### DEFINE-UK is off the platform, for now
 
 - **Removed:** the DEFINE-UK pages, its paper and replication report pages, its row on every list and comparison, and the MCP tools `define_list_scenarios`, `define_scenario` and `define_scenario_incidence`. The hosted server goes from 28 tools to 25. The CLI commands `define-scenarios`, `define-scenario` and `define-incidence`, the `EconomicAssumptions.from_define_scenario` constructor and the question type `climate_policy_scenario` go too. This breaks any client that used them.

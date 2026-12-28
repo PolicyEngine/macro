@@ -65,8 +65,9 @@ def test_registry_is_one_the_page_can_judge():
     # 17 since #309 gave the three FRB/US tightening rows a no-verdict reason;
     # 20 with the checks added on 25 December 2026 (five rows, two without one);
     # 23 since the tightening rows are scored from 2020Q1 (26 December 2026);
-    # 19 without DEFINE-UK's four.
-    assert sum(not c.get("no_verdict_reason") for c in held) == 19
+    # 19 without DEFINE-UK's four; 21 since the authors' code settled two
+    # US HANK rows (28 December 2026).
+    assert sum(not c.get("no_verdict_reason") for c in held) == 21
 
 
 def test_no_fixture_can_be_a_live_source():
@@ -267,7 +268,7 @@ def test_a_row_off_its_benchmark_without_a_verdict_is_still_named():
     assert "0.104" in text and "0.046 below" in text and "0.15 to 0.25" in text
     assert "No verdict:" in text and 'href="/us-hank/validation"' in text
     assert "failed" not in text.lower()
-    near = _real_row("us-hank", "impact_consumption_paper", 0.8643)
+    near = _real_row("us-hank", "impact_consumption_paper", 0.8643, approx=True)
     assert near["verdict"].result == "none" and not build.misses_rule(near)
 
 

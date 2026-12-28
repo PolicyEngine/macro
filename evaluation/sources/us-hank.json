@@ -62,22 +62,22 @@
    "interval": null,
    "benchmark": {
     "kind": "point",
-    "value": 2.073,
+    "value": 1.713,
     "low": null,
     "high": null,
-    "source": "Auclert, Bardoczy, Rognlie and Straub (2021), Econometrica",
-    "locator": "Table B.III, appendix p. 10",
-    "url": "https://econometricsociety.org/publications/econometrica/2021/09/01/using-sequence-space-jacobian-solve-and-estimate-heterogeneous/supp/ecta200326-sup-0001-onlineappendix.pdf",
-    "quote": "Disutility of labor 2.073",
-    "opened": "2026-12-24",
+    "source": "Auclert, Bardoczy, Rognlie and Straub (2021), Econometrica, replication files",
+    "locator": "figures_tables.ipynb, printed output for Table B.3",
+    "url": "https://www.econometricsociety.org/publications/econometrica/2021/09/01/using-sequence-space-jacobian-solve-and-estimate-heterogeneous/supp/17434_Data_and_Programs.zip",
+    "quote": "vphi = 1.713 ( N= 1 )",
+    "opened": "2026-12-28",
     "approx": false,
-    "printed": "2.073"
+    "printed": "1.713"
    },
    "evidence": {
     "path": "scripts/build_evaluation.py",
-    "test": "tests/test_steady_state.py::test_vphi_matches_published_table_in_the_working_paper_convention"
+    "test": "tests/test_steady_state.py::test_vphi_matches_the_authors_own_printed_output"
    },
-   "note": "The model does not print the paper's number. The same appendix's wage equation (B.3) defines the parameter one way and its table appears to use the definition in the 2019 working paper (NBER w26123, eq. 69), which is larger by the wage markup squared, 1.21. This model follows the equation. In the other definition it gives 2.0733, which rounds to the printed 2.073. That conversion was found after the mismatch was seen, so the row gets no verdict. Added on 25 December 2026 with its value known."
+   "note": "The benchmark is what the authors' own code prints. The paper's Table B.III says 2.073 instead. That is this value times the wage markup squared, 1.21: 2.0733, the definition in the 2019 working paper (NBER w26123, eq. 69). The paper's wage equation (B.3) and the authors' code both use the definition used here. Until 28 December 2026 the benchmark was 2.073 and the row had no verdict. It was changed with this model's value known, after the authors' file was opened."
   },
   {
    "id": "impact_consumption_paper",
@@ -99,9 +99,9 @@
    },
    "evidence": {
     "path": "scripts/build_evaluation.py",
-    "test": "tests/test_published_magnitude.py::test_econometrica_impact_consumption_under_both_unit_readings"
+    "test": "tests/test_published_magnitude.py::test_econometrica_impact_consumption_in_percent_of_output"
    },
-   "note": "Shock: -5pp to the Taylor rule, quarterly persistence 0.6, read as annualised (-1.25pp a quarter). THE UNITS ARE NOT SETTLED by the sources opened. The figure axis says \"% deviation from ss\". Output reading (100 times the level change, steady-state output equal to 1): the model gives 0.864 against 0.86. Consumption reading (% of steady-state consumption, the literal one): the model gives 1.485, about 73% above 0.86 but within 2% of the 1.46 in the NBER working paper (w26123, quoted here since November 2026, not reopened). Neither version states its unit. The output reading was picked because it matches, so it is not independent evidence. See docs/VALIDATION.md. Consumption on impact only."
+   "note": "Shock: -5pp annualised to the Taylor rule (-1.25pp a quarter), quarterly persistence 0.6. The figure's axis says only \"% deviation from ss\". The authors' own replication code (the publisher's data and programs file, opened 28 December 2026) settles the units: it shocks the quarterly rate by -0.0125 and plots 100 times the change in the level of consumption, with steady-state output equal to 1. So the figure is a % of output, and the model gives 0.864 against 0.86. As a % of consumption the same response is 1.485. We had already seen that the output reading matches before opening the code. One variable, one shock, on impact only: it shows the paper is reproduced, not that the size is right for the US."
   },
   {
    "id": "spending_multiplier_impact",

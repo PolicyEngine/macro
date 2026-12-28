@@ -1648,9 +1648,9 @@ def hank_shock(
         "framing": (
             "Partial replication of Auclert, Bardóczy, Rognlie & Straub "
             "(Econometrica 2021): six of seven solved steady-state parameters "
-            "match the paper; shock signs are tested; one published magnitude "
+            "match the paper's table and the seventh the authors' code; shock signs are tested; one published magnitude "
             "(impact consumption after a monetary shock) is matched within "
-            "about 2%, the other magnitudes are not validated; "
+            "about 1%, the other magnitudes are not validated; "
             "stylized shocks around a calibrated steady state; NOT a "
             "forecaster and does not score detailed tax reforms; responses "
             "are linear/first-order."
@@ -1799,7 +1799,7 @@ def hank_summary() -> dict:
         "framing": (
             "Partial replication: six of seven solved steady-state parameters "
             "match; one published IRF magnitude (impact consumption after a "
-            "monetary shock) is matched within about 2%, the other IRF "
+            "monetary shock) is matched within about 1%, the other IRF "
             "magnitudes are not validated; stylized shocks; not a "
             "forecaster; distributional outputs are "
             "first-order: steady-state MPCs and an MPC-proportional split of "
@@ -1835,8 +1835,8 @@ def hank_summary() -> dict:
                      "steady-state parameters that match the paper's Table "
                      "B.III, market clearing, shock-response signs, and "
                      "one published magnitude (impact consumption after a "
-                     "monetary shock, Fig. 7a, within about 2%, units "
-                     "inferred); the other IRF magnitudes are regression "
+                     "monetary shock, Fig. 7a, within about 1%, units "
+                     "from the authors' code); the other IRF magnitudes are regression "
                      "pins on this implementation, not checks against the "
                      "paper",
             "note": "a replication gate, not a forecast-accuracy claim: no "
