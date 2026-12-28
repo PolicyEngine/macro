@@ -7,7 +7,7 @@ Exposes the same adapter functions as the `pe-macro` CLI as MCP tools.
 
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated, Literal
 
 from mcp.server.fastmcp import FastMCP
 from pydantic import Field
@@ -227,6 +227,7 @@ def obr_shock(
     name: str | None = None,
     investment_closure: bool | None = None,
     price_passthrough: bool = False,
+    obr_row: Literal["tax", "welfare"] | None = None,
 ) -> dict:
     """Shock one OBR model variable directly, in model units (the escape
     hatch under score_reform — no PolicyEngine reform translation).
@@ -269,7 +270,12 @@ def obr_shock(
             shipped listing; the result carries price_passthrough_note and
             cpi_pct_delta. It adds three re-solves, so run it through
             start_job on the hosted server.
+        obr_row: Only for HHDI_ADDFACTOR: "tax" or "welfare", whichever the
+            costing is. Without it that lever gets no published OBR figure.
 
+    QUOTE obr_published FIRST when its available is true: the OBR's own
+    published multiplier times this shock. It is not a result or a test of this
+    model. Give the model's own figure beside it, and never add the two.
     Returns per-period rows (period, delta_gdp_bn, pct_gdp, delta_cons_m,
     delta_if_m), the cumulative GDP effect in £bn over the shocked periods, and
     the peak percent-of-GDP effect, plus a caveat for levers whose channel is
@@ -305,6 +311,7 @@ def obr_shock(
         var=var, shock=shock, periods=periods, name=name,
         investment_closure=investment_closure,
         price_passthrough=price_passthrough,
+        obr_row=obr_row,
     )
 
 

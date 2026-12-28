@@ -140,7 +140,7 @@ OBR_VARIABLES = [
         "description": "Real government consumption",
         "units": "£m per quarter (e.g. 1250 = £5bn/year increase)",
         "investment_closure": False,
-        # Measured at obr 9e04a2e (October 2026 EFO, nominal-GDP pin, imports
+        # Measured at obr 4ad63cf (October 2026 EFO, nominal-GDP pin, imports
         # responding, every quarter converged; results/demo_shocks.json row
         # cgg): +1250/qtr moves GDP +1.136bn in the first quarter and +1.147bn
         # in the twelfth, a multiplier of 0.91 to 0.92. With imports held, the
@@ -194,7 +194,7 @@ OBR_VARIABLES = [
         "description": "Bank Rate",
         "units": "percentage points, held each shocked quarter (e.g. 1.0 = +1pp)",
         "investment_closure": False,
-        # Measured at obr 9e04a2e (October 2026 EFO; results/demo_shocks.json
+        # Measured at obr 4ad63cf (October 2026 EFO; results/demo_shocks.json
         # row bank_rate): +1pp for four quarters gives the figures below. Held
         # for 12 quarters only the large model answers: GDP falls by £93m,
         # £298m, £333m and £351m at q1/q4/q8/q12.
@@ -215,7 +215,7 @@ OBR_VARIABLES = [
         "units": "£m per quarter of revenue raised (positive = household income falls; e.g. 1637.5 = £6.55bn/year)",
         "investment_closure": False,
         # The channel score_reform feeds with the microsimulation's costing.
-        # Measured at obr 9e04a2e, imports responding: +1,637.5/qtr lowers real
+        # Measured at obr 4ad63cf, imports responding: +1,637.5/qtr lowers real
         # GDP by £379m at q12; GDP per pound raised is 0.151 after a year and
         # 0.264 after three in current prices (0.23 at q12 in real GDP). With
         # imports held: £536m, 0.211, 0.374 and 0.33.
@@ -232,7 +232,7 @@ OBR_VARIABLES = [
         "description": "VAT receipts (the indirect-tax lever)",
         "units": "£m per quarter of receipts (e.g. 2200 = a 1pp rise in the standard rate)",
         "investment_closure": False,
-        # obr results/demo_shocks.json at 9e04a2e (October 2026 EFO, every
+        # obr results/demo_shocks.json at 4ad63cf (October 2026 EFO, every
         # quarter converged): +2,200/qtr for 12 quarters gives current-price
         # GDP per pound of 0.009 / 0.018 / 0.030 at q1/q4/q12 by default, and
         # 0.175 / 0.345 / 0.638 with price_passthrough=True (CPI up about
@@ -256,15 +256,15 @@ OBR_VARIABLES = [
         "units": "£m nominal per quarter (e.g. 3000 ≈ £2.5bn real per quarter)",
         "investment_closure": False,
         # Default (demand closure). Measured at obr 0e44ec8 and unchanged at
-        # 9e04a2e (October 2026 EFO, nominal-GDP pin, every quarter
-        # converged; obr results/site_figures.json at 9e04a2e, run at
+        # 4ad63cf (October 2026 EFO, nominal-GDP pin, every quarter
+        # converged; obr results/site_figures.json at 4ad63cf, run at
         # 84cf020): delta_IF is
         # exactly 0.0 because IF has no live equation; business investment
         # (IBUSX) is the residual of IBUS = IF - GGI - ... (l.84) and falls by
         # exactly -delta GGI (+1500/qtr over 8 quarters from 2026Q1: -1,408 at
         # q4); GDP falls only by the induced consumption (-3.8 at q4).
         # Opt-in (investment_closure=True; obr results/demo_shocks.json at
-        # 9e04a2e, run at 84cf020, every quarter converged): the listing's
+        # 4ad63cf, run at 84cf020, every quarter converged): the listing's
         # commented-out IF identity (l.86) is live, and +3,000/qtr for 12
         # quarters from 2025Q1 moves GDP +3,075 / +2,901 / +2,903 at
         # q1/q4/q12. The OBR's published capital multiplier is 1.0, tapering.
@@ -377,6 +377,43 @@ def _obr_result_rows(df) -> list[dict]:
     return rows
 
 
+def _obr_published(df, shocked_quarters: int) -> dict | None:
+    """The OBR's own published GDP effect for this shock (obr #111).
+
+    Its November 2023 multiplier times the shock, computed by the model package
+    without a solve: a published figure to quote, not a result or a test of the
+    model. ``available`` is False, with the reason, for a lever the OBR's table
+    does not clearly cover. None on a model that predates it.
+    """
+    attrs = getattr(df, "attrs", {}) or {}
+    if "obr_published_effect" not in attrs:
+        return None
+    if not attrs["obr_published_effect"]:
+        return {
+            "available": False,
+            "reason": str(attrs.get("obr_published_effect_off_reason", "")),
+        }
+    gdp_m = [float(v) for v in df["obr_published_gdp_m"]]
+    pct = [float(v) for v in df["obr_published_pct_gdp"]]
+    peak = max(range(len(pct)), key=lambda q: abs(pct[q]))
+    return {
+        "available": True,
+        "quote_first": True,
+        "row": str(attrs["obr_published_effect_row"]),
+        "first_four_quarters_delta_gdp_bn": round(
+            sum(gdp_m[: min(4, shocked_quarters)]) / 1000.0, 3
+        ),
+        "cumulative_delta_gdp_bn_over_shock_periods": round(
+            sum(gdp_m[:shocked_quarters]) / 1000.0, 3
+        ),
+        "peak_pct_gdp": round(pct[peak], 4),
+        "peak_period": str(df["period"].iloc[peak]),
+        "multiplier": _rounded_or_none(df["obr_published_multiplier"], len(df), 4),
+        "delta_gdp_m": _rounded_or_none(df["obr_published_gdp_m"], len(df), 1),
+        "note": str(attrs["obr_published_effect_note"]),
+    }
+
+
 def _obr_small_model(df) -> dict:
     """The OBR's small model's answer to a Bank Rate shock.
 
@@ -448,6 +485,7 @@ def obr_shock(
     name: str | None = None,
     investment_closure: bool | None = None,
     price_passthrough: bool = False,
+    obr_row: str | None = None,
 ) -> dict:
     """Shock one OBR exogenous variable directly, in model units.
 
@@ -468,6 +506,10 @@ def obr_shock(
     overlay for an indirect-tax shock (VREC, TXFUEL): it passes the tax into
     CPI through the listing's own cost-push weights with the retail markup
     held. It is defined only under the demand closure.
+
+    ``obr_row`` ("tax" or "welfare") is only for HHDI_ADDFACTOR: it says which
+    of the OBR's published multipliers fits the costing. It sets the
+    ``obr_published`` block and nothing else.
 
     ``periods`` defaults to 12 quarters, and to 4 for Bank Rate: the one-year
     rise the OBR and the Bank of England publish, and the longest the OBR's
@@ -501,6 +543,8 @@ def obr_shock(
     # Forwarded only when asked for, so a default run makes exactly the call
     # it made before the option existed.
     overlays = {"price_passthrough": True} if price_passthrough else {}
+    if obr_row is not None:
+        overlays["obr_row"] = obr_row
     df = run_reform(
         name=name,
         var=var,
@@ -529,6 +573,7 @@ def obr_shock(
             f"shock (window {_OBR_START}..{end})"
         )
     peak = max(rows, key=lambda r: abs(r["pct_gdp"]))
+    published = _obr_published(df, int(periods))
     # A lever whose channel is absent or non-convergent must say so in the
     # payload, not only in a docstring nobody reads over MCP. Of the fiscal
     # instruments here exactly one contains behaviour: CGG is mostly an
@@ -556,6 +601,8 @@ def obr_shock(
         "periods": int(periods),
         "window": {"start": _OBR_START, "end": end},
         "investment_closure": bool(investment_closure),
+        # Before the model's own figures: this is the one to quote first.
+        **({"obr_published": published} if published else {}),
         "borrowing": _obr_borrowing_note(df),
         "investment_closure_plateau_fraction": (
             round(float(plateau_fraction), 4)
@@ -3826,6 +3873,49 @@ def _obr_corp_tax_paths(reform: dict) -> list[str]:
             if any(m in p for m in _OBR_CORP_TAX_MARKERS)]
 
 
+# Which of the OBR's published multipliers a household reform fits. Only prefixes
+# that are clearly one or the other are listed; the OBR's table does not say
+# whether its tax row covers taxes on companies, so employer NICs are not.
+_OBR_TAX_PREFIXES = (
+    "gov.hmrc.income_tax.",
+    "gov.hmrc.national_insurance.",
+    "gov.hmrc.vat.",
+    "gov.hmrc.fuel_duty.",
+)
+_OBR_WELFARE_PREFIXES = (
+    "gov.dwp.",
+    "gov.hmrc.child_benefit.",
+    "gov.hmrc.tax_credits.",
+)
+
+
+def obr_row_for_reform(reform: dict) -> tuple[str | None, str | None]:
+    """("tax" | "welfare", None), or (None, why no published figure fits)."""
+    def row(path: str) -> str | None:
+        if path.startswith(_OBR_WELFARE_PREFIXES):
+            return "welfare"
+        if path.startswith(_OBR_TAX_PREFIXES) and not any(
+            word in path for word in ("employer", "secondary_threshold")
+        ):
+            return "tax"
+        return None
+
+    rows = {path: row(path) for path in reform}
+    unknown = sorted(p for p, r in rows.items() if r is None)
+    if unknown:
+        return None, (
+            "it is not clear which row of the OBR's table fits "
+            f"{', '.join(unknown)}"
+        )
+    kinds = set(rows.values())
+    if len(kinds) != 1:
+        return None, (
+            "the reform changes both taxes and benefits, and the OBR publishes "
+            "a different figure for each; score the two parts separately"
+        )
+    return kinds.pop(), None
+
+
 def obr_costing_to_shock(annual_budget_bn) -> list[float]:
     """Pure translation: annual static costings -> the OBR add-factor path.
 
@@ -3946,6 +4036,7 @@ def obr_score_reform(
     shock_path = obr_costing_to_shock(annual_bn)
 
     name = f"PE static costing via {OBR_BRIDGE_VAR}: {reform}"
+    obr_row, no_row_reason = obr_row_for_reform(reform)
     t_solve = time.perf_counter()
     df = run_reform(
         name=name,
@@ -3954,6 +4045,7 @@ def obr_score_reform(
         start=start,
         end=end,
         investment_closure=False,
+        **({"obr_row": obr_row} if obr_row else {}),
     )
     solve_seconds = round(time.perf_counter() - t_solve, 1)
     rows = _obr_result_rows(df)
@@ -3961,6 +4053,10 @@ def obr_score_reform(
     cumulative_gdp_bn = round(sum(r["delta_gdp_bn"] for r in shocked), 3)
     peak = max(rows, key=lambda r: abs(r["pct_gdp"]))
     mean_costing_bn = round(sum(annual_bn) / len(annual_bn), 3)
+
+    published = _obr_published(df, len(shock_path))
+    if published and no_row_reason:
+        published["reason"] = f"No OBR published GDP effect is shown: {no_row_reason}."
 
     caveats = [
         "static costing enters through the declared HHDI_ADDFACTOR path "
@@ -3973,6 +4069,15 @@ def obr_score_reform(
         "corporation-tax reforms are out of scope (direct TCPRO lever via "
         "obr_shock)",
     ]
+    if published and published["available"]:
+        caveats.insert(0, (
+            "quote the OBR's own published effect first: "
+            f"{published['cumulative_delta_gdp_bn_over_shock_periods']:+.3f} £bn "
+            f"over the window (its November 2023 multiplier, row "
+            f"{published['row']}, times this costing). The figures here are "
+            f"this model's, {cumulative_gdp_bn:+.3f} £bn, and its first-year "
+            "effect of a household costing is well below the OBR's"
+        ))
     # The solver warning is a caveat about the numbers themselves, so it goes
     # in the list a caller is most likely to read, not only in the block a
     # caller has to know to look for.
@@ -3999,6 +4104,7 @@ def obr_score_reform(
             for y, bn in zip(window, annual_bn)
         ],
         "quarterly_shock_path_m": shock_path,
+        **({"obr_published": published} if published else {}),
         "borrowing": _obr_borrowing_note(df),
         "solver": solver_diagnostics,
         "results": rows,

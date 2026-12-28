@@ -246,14 +246,17 @@ def compare(country, reform, models, year, as_json):
 @click.option("--price-passthrough", is_flag=True, default=False,
               help="Opt-in overlay for VREC/TXFUEL: pass the tax into CPI "
                    "(labelled judgement, off by default).")
+@click.option("--obr-row", type=click.Choice(["tax", "welfare"]), default=None,
+              help="For HHDI_ADDFACTOR: is the costing a tax or a benefit change? "
+                   "Sets which OBR published figure is shown.")
 @click.option("--json", "as_json", is_flag=True, help="Emit JSON.")
-def obr_shock(var, shock, periods, name, investment_closure, price_passthrough, as_json):
+def obr_shock(var, shock, periods, name, investment_closure, price_passthrough, obr_row, as_json):
     """Shock one OBR variable directly, in model units (escape hatch)."""
     try:
         res = core.obr_shock(
             var=var, shock=shock, periods=periods, name=name,
             investment_closure=investment_closure,
-            price_passthrough=price_passthrough,
+            price_passthrough=price_passthrough, obr_row=obr_row,
         )
     except ValueError as e:
         # A refused input (bad periods, a misapplied overlay) is a usage
@@ -264,6 +267,16 @@ def obr_shock(var, shock, periods, name, investment_closure, price_passthrough, 
         return
     click.echo(f"Reform: {res['name']}  (var={res['var']}, shock={res['shock']:+g}, "
                f"periods={res['periods']}, investment_closure={res['investment_closure']})")
+    published = res.get("obr_published")
+    if published and published["available"]:
+        click.echo(
+            f"\nOBR published GDP effect ({published['row']}): "
+            f"{published['first_four_quarters_delta_gdp_bn']:+} £bn in the first year, "
+            f"{published['cumulative_delta_gdp_bn_over_shock_periods']:+} £bn over the shocked "
+            "periods.\nThis is the OBR's own multiplier times the shock, not a result "
+            "of this model.\n\nThis model:")
+    elif published:
+        click.echo(f"\n{published['reason']}")
     borrowing = res.get("borrowing")
     click.echo(_table(res["results"],
                       ["period", "delta_gdp_bn", "pct_gdp", "delta_cons_m", "delta_if_m"]

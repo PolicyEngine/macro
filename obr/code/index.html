@@ -54,7 +54,7 @@
           <li><a class="mh-chip mh-trust" href="/glossary#anchored-not-validated"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>Anchored, not validated</a></li>
           <li class="mh-chip mh-hosted"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.5-9 6 6 0 0 1 11.5 1.5A3.8 3.8 0 0 1 17.5 18H7Z"/></svg>Hosted</li>
           <li class="mh-chip"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Quarterly</li>
-          <li><a class="mh-chip mh-pin" href="https://github.com/PolicyEngine/obr-macroeconomic-model/tree/9e04a2e96264dc96c3313cb391f4a5a36e391317" title="Model code this site is pinned to: obr-macroeconomic-model at commit 9e04a2e (integration/pyproject.toml)" aria-label="Model code pinned at commit 9e04a2e"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><line x1="3" x2="9" y1="12" y2="12"/><line x1="15" x2="21" y1="12" y2="12"/></svg>9e04a2e</a></li>
+          <li><a class="mh-chip mh-pin" href="https://github.com/PolicyEngine/obr-macroeconomic-model/tree/4ad63cf8a1d80b09037b91d54c420b1a27b6d876" title="Model code this site is pinned to: obr-macroeconomic-model at commit 4ad63cf (integration/pyproject.toml)" aria-label="Model code pinned at commit 4ad63cf"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><line x1="3" x2="9" y1="12" y2="12"/><line x1="15" x2="21" y1="12" y2="12"/></svg>4ad63cf</a></li>
         </ul>
       </div>
       <a class="mh-checks" href="/evaluation#model-obr-macro"><span class="mh-checks-t">Checks</span><span class="sqs" aria-hidden="true"><i class="sq sq-pass"></i><i class="sq sq-pass"></i><i class="sq sq-fail"></i><i class="sq sq-fail"></i><i class="sq sq-fail"></i></span><span class="mh-words">2 pass, 3 fail</span></a>
@@ -114,7 +114,7 @@ pe-macro score --country uk \
           October 2026 EFO forecast tables and the ONS snapshot ship inside
           it, so there is no data step.</p>
         <div class="codeblock"><button class="cb-copy" data-copy>copy</button><pre><code>pip install git+https://github.com/PolicyEngine/obr-macroeconomic-model</code></pre></div>
-        <div class="codeblock"><button class="cb-copy" data-copy>copy</button><pre><code><span class="kw">from</span> obr_macro <span class="kw">import</span> run_reform
+        <div class="codeblock"><button class="cb-copy" data-copy>copy</button><pre><code><span class="kw">from</span> obr_macro <span class="kw">import</span> gdp_summary, run_reform
 
 <span class="cm"># £5bn/yr government spending shock (£1.25bn per quarter)</span>
 results = run_reform(
@@ -123,7 +123,8 @@ results = run_reform(
     shock=1250,        <span class="cm"># £1.25bn per quarter, in £m</span>
     periods=12,
 )
-<span class="kw">print</span>(results[[<span class="kw">"period"</span>, <span class="kw">"delta_gdp_bn"</span>, <span class="kw">"pct_gdp"</span>]])
+<span class="kw">print</span>(gdp_summary(results))
+<span class="cm"># First year: OBR published +2.25bn, this model +4.56bn</span>
 <span class="cm"># ΔGDP ≈ £1.14bn rising to £1.15bn — the shock enters the GDP</span>
 <span class="cm"># identity and a tenth goes on imports: about 0.91 to 0.92 (OBR: 0.45);</span>
 <span class="cm"># borrowing rises by the cash cost (nominal_consistent=True, the default)</span></code></pre></div>

@@ -10,6 +10,13 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### OBR emulator: the OBR's published effect comes first
+
+- **`obr_shock` and `score_reform` (OBR)** return `obr_published`, the OBR's own November 2023 multiplier times the shock, before the model's figures. The CLI and `/obr` lead with it. It matches the OBR by construction and is not a validation.
+- **`obr_row`** (`tax` or `welfare`) says what a household costing is. `score_reform` works it out from the reform's parameters. It gives no figure, with the reason, when a reform mixes taxes and benefits or when it is not clear which row fits.
+- No model figure, default, check or verdict changes: the two multiplier checks still fail.
+- `obr-macro-model` pinned to `4ad63cf` (obr-macroeconomic-model #111).
+
 ### BoE SVAR: a second CPI line with a 2% anchor, and FRB/US against history
 
 - **`/forecasts`:** the CPI chart gains a dotted line, the shown round's own simulated paths reweighted so that inflation averages 2% three years out. It is labelled as an assumption. The published forecast, its bands and every archived round are unchanged. `forecasts/make_anchored_line.py` first reproduces the archived medians exactly.
