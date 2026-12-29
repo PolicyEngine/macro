@@ -10,6 +10,11 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### BoE SVAR: two forecast options tested together
+
+- **`/svar/validation#flat-path`** compares the published forecast with flat sterling and oil, the 2% inflation anchor, and both (boe-var-model #68). Both together lower the average error by about 7% but miss a rule set beforehand: the UK CPI score two quarters ahead is 2.1% worse, against a limit of 2%. The published forecast is unchanged.
+- The section now uses the 2026Q3 data, like the rest of the page. It still showed the 50 forecast dates of an earlier commit.
+
 ### BoE SVAR: one set of forecast bands everywhere
 
 - **`/svar`, `/economy/topics/growth` and `/economy/topics/inflation`** now draw the re-calibrated bands that the home page and `/forecasts` already used. The same forecast was shown with two different ranges. Medians and archived rounds are unchanged. The unemployment satellite's bands stay raw and are labelled so.

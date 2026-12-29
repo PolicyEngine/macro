@@ -5,8 +5,8 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-RESULTS = json.loads((ROOT / "papers/boe-svar/figures/flat_path_evaluation.json").read_text())["candidates"]
-PUBLISHED, OPTION = RESULTS["unconditional"], RESULTS["flat_eri_oil"]
+RESULTS = json.loads((ROOT / "papers/boe-svar/figures/flat_and_anchored.json").read_text())
+SPECS = RESULTS["specs"]
 
 
 def block(page: str, start: str, end: str) -> str:
@@ -17,25 +17,31 @@ def block(page: str, start: str, end: str) -> str:
 def test_boe_bars_and_counts():
     html = block("svar/validation/index.html", 'id="flat-path"', "</section>")
     values = re.findall(r'opt-val num">([0-9.]+)<', html)
-    keys = ("mean_relative_rmse_vs_drift", "mean_first_half", "mean_second_half")
-    assert values == [f"{r[k]:.2f}" for k in keys for r in (PUBLISHED, OPTION)]
-    assert (f"{OPTION['below_drift_of_64']} of 64 forecasts beat the benchmark, "
-            f"up from {PUBLISHED['below_drift_of_64']}") in html
-    assert OPTION["significantly_below_drift_of_64"] == 0 and "none significantly" in html
+    means = [SPECS[n]["vs_drift"]["mean_rmse_ratio"] for n in ("published", "flat", "anchor", "both")]
+    assert values == [f"{m:.2f}" for m in means]
+    # The reference line sits at 80% of the track, so 1.00 is 80%.
+    assert re.findall(r'opt-fill [\w-]+" style="width:([0-9.]+)%', html) == [f"{80 * m:.1f}" for m in means]
+    both, published = SPECS["both"]["vs_drift"], SPECS["published"]["vs_drift"]
+    assert (f"{both['rmse_below_of_64']} of 64 average errors beat the benchmark, "
+            f"up from {published['rmse_below_of_64']}") in html
+    assert both["significantly_below_of_64"] == 0 and "none significantly" in html
+    assert f"{RESULTS['origins']} forecast dates" in html
 
 
 def test_boe_changes_by_variable():
     html = block("svar/validation/index.html", 'id="flat-path"', "</section>")
-    ratios = OPTION["relative_rmse_vs_unconditional"]
+    ratios = SPECS["both"]["vs_published"]
+    falls = [100 * (1 - v) for v in ratios["rmse_ratio"]["bank_rate"]]
+    assert f"Bank Rate errors fall by {min(falls):.0f}&ndash;{max(falls):.0f}%" in html
+    assert round(100 * (1 - ratios["rmse_ratio"]["cpisa"][7])) == 1
+    assert all(1 < v < 1.03 for v in ratios["crps_ratio"]["cpisa"][:4])
 
-    def cut(name):
-        falls = [100 * (1 - v) for v in ratios[name]]
-        return f"{min(falls):.0f}&ndash;{max(falls):.0f}%"
 
-    assert f"Bank Rate errors fall by {cut('bank_rate')}" in html
-    assert f"sterling by {cut('eri')} and oil by {cut('oil_price')}" in html
-    assert all(abs(v - 1) < 0.01 for v in ratios["uk_gdp"])
-    assert all(1 <= v <= 1.0101 for v in ratios["cpisa"])
+def test_the_page_says_the_rule_failed_and_where():
+    html = block("svar/validation/index.html", 'id="flat-path"', "</section>")
+    worst = RESULTS["rule"]["all_origins"]
+    assert not RESULTS["rule"]["met"] and worst["worst_cell"] == "crps_cpisa_h2"
+    assert f"UK CPI two quarters ahead got {100 * (worst['worst_ratio'] - 1):.1f}% worse" in html
 
 
 def test_each_option_says_whether_it_is_on():
