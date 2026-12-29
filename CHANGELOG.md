@@ -17,6 +17,13 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 - **Unchanged:** the data store, the release digests, the forecasts and their scores, every page address and every JSON file. Core CPI, pay, vacancies, gilt yields, borrowing and debt are still stored, and each topic page still lists their files under "Data and sources".
 - `TRACKER_URL` in `economy/topics.py` is the one place the generators read the tracker's address from.
 
+### BoE SVAR: three checks lose their verdict
+
+- **`/evaluation`** goes from 14 passes, 7 fails and 4 without a verdict to 13, 5 and 7. One BoE SVAR row that passed and two that failed no longer get a verdict. No model, value or benchmark changed, so the lower number of fails is not an improvement.
+- **Forecast skill:** a forecast with no error at all would pass 13 of the 64 tests, and the rule needs 32. The row still shows 0 of 64, and the site still says the model has no demonstrated forecast skill.
+- **UK shocks' share of UK GDP and CPI:** the legend of the paper's Figure 4, which draws these shares, mislabels at least one shock (boe-var-model #67). The dated reasons are in `evaluation/README.md`.
+- **`/svar/validation`** no longer calls the monetary policy share "the clearest open gap": the 19% in the figure is most likely UK supply, where this model has 19.6%. The headline gap in the global GDP share now reads 5pp, not 6pp (34.8% against 40%).
+
 ### OBR emulator: the OBR's published effect comes first
 
 - **`obr_shock` and `score_reform` (OBR)** return `obr_published`, the OBR's own November 2023 multiplier times the shock, before the model's figures. The CLI and `/obr` lead with it. It matches the OBR by construction and is not a validation.

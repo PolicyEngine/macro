@@ -66,8 +66,9 @@ def test_registry_is_one_the_page_can_judge():
     # 20 with the checks added on 25 December 2026 (five rows, two without one);
     # 23 since the tightening rows are scored from 2020Q1 (26 December 2026);
     # 19 without DEFINE-UK's four; 21 since the authors' code settled two
-    # US HANK rows (28 December 2026).
-    assert sum(not c.get("no_verdict_reason") for c in held) == 21
+    # US HANK rows (28 December 2026); 18 since three BoE SVAR rows lost theirs
+    # (29 December 2026: a doubtful legend, and a rule a zero-error forecast fails).
+    assert sum(not c.get("no_verdict_reason") for c in held) == 18
 
 
 def test_no_fixture_can_be_a_live_source():
@@ -352,7 +353,8 @@ def test_our_own_tolerances_and_thresholds_are_labelled_as_ours(data, built):
                 seen.add(kind)
             if kind == "at_least":
                 assert spec["benchmark"]["value"] == 32 and "below 0.05" in spec["rule"]["description"]
-    assert seen == set(labels)
+    # No "at_least" row has a verdict since 29 December 2026; its wording is still checked above.
+    assert seen == {"point", "coverage"}
 
 
 def test_registry_reasons_and_sources_are_on_the_page(data, built):

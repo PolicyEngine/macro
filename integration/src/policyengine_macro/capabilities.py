@@ -95,8 +95,8 @@ MODELS = {
             "partial replication of Brignone and Piffer (2025): global share "
             "of GDP variance about 5pp below the paper, just outside the 5pp "
             "evaluation rule; global share of CPI variance within 1pp of it, "
-            "with a wide band; domestic CPI share about 14pp short; no forecast "
-            "skill against a drifting random walk"
+            "with a wide band; domestic CPI share about 14pp short of the "
+            "paper's text; no forecast skill against a drifting random walk"
         ),
         "estimation_sample": "1992Q1-2025Q3",
         "data_edge": "2026Q3",
@@ -291,10 +291,12 @@ MODEL_QUALITY = {
             "GDP is 34.8% against ~40%, which misses the 5pp evaluation rule, "
             "and UK CPI is 49.5% against ~50%; the 68% bands are roughly "
             "+/-14pp and +/-18pp, wider than either gap. The domestic share "
-            "of UK CPI is about 14pp short (25.7% against ~40%), and monetary "
-            "policy explains 10.0% of UK GDP variance against about 20% read off the "
-            "paper's figure. Proxy world aggregates remain a candidate "
-            "explanation.",
+            "of UK CPI is about 14pp short (25.7% against ~40%), which "
+            "the paper gives in its text; the legend of the figure that draws "
+            "these shares mislabels at least one shock (boe-var-model #67), so "
+            "the domestic split is not a firm benchmark. Here UK monetary "
+            "policy explains 10.0% of UK GDP variance. Proxy world aggregates "
+            "remain a candidate explanation for the global gap.",
             "Show conclusions across lag, prior, proxy-data and weighting grids "
             "with effective-sample-size diagnostics.",
         ),
