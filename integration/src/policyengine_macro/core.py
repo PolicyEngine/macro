@@ -140,7 +140,7 @@ OBR_VARIABLES = [
         "description": "Real government consumption",
         "units": "£m per quarter (e.g. 1250 = £5bn/year increase)",
         "investment_closure": False,
-        # Measured at obr 4ad63cf (October 2026 EFO, nominal-GDP pin, imports
+        # Measured at obr a96b476 (October 2026 EFO, nominal-GDP pin, imports
         # responding, every quarter converged; results/demo_shocks.json row
         # cgg): +1250/qtr moves GDP +1.136bn in the first quarter and +1.147bn
         # in the twelfth, a multiplier of 0.91 to 0.92. With imports held, the
@@ -194,7 +194,7 @@ OBR_VARIABLES = [
         "description": "Bank Rate",
         "units": "percentage points, held each shocked quarter (e.g. 1.0 = +1pp)",
         "investment_closure": False,
-        # Measured at obr 4ad63cf (October 2026 EFO; results/demo_shocks.json
+        # Measured at obr a96b476 (October 2026 EFO; results/demo_shocks.json
         # row bank_rate): +1pp for four quarters gives the figures below. Held
         # for 12 quarters only the large model answers: GDP falls by £93m,
         # £298m, £333m and £351m at q1/q4/q8/q12.
@@ -215,7 +215,7 @@ OBR_VARIABLES = [
         "units": "£m per quarter of revenue raised (positive = household income falls; e.g. 1637.5 = £6.55bn/year)",
         "investment_closure": False,
         # The channel score_reform feeds with the microsimulation's costing.
-        # Measured at obr 4ad63cf, imports responding: +1,637.5/qtr lowers real
+        # Measured at obr a96b476, imports responding: +1,637.5/qtr lowers real
         # GDP by £379m at q12; GDP per pound raised is 0.151 after a year and
         # 0.264 after three in current prices (0.23 at q12 in real GDP). With
         # imports held: £536m, 0.211, 0.374 and 0.33.
@@ -232,7 +232,7 @@ OBR_VARIABLES = [
         "description": "VAT receipts (the indirect-tax lever)",
         "units": "£m per quarter of receipts (e.g. 2200 = a 1pp rise in the standard rate)",
         "investment_closure": False,
-        # obr results/demo_shocks.json at 4ad63cf (October 2026 EFO, every
+        # obr results/demo_shocks.json at a96b476 (October 2026 EFO, every
         # quarter converged): +2,200/qtr for 12 quarters gives current-price
         # GDP per pound of 0.009 / 0.018 / 0.030 at q1/q4/q12 by default, and
         # 0.175 / 0.345 / 0.638 with price_passthrough=True (CPI up about
@@ -256,15 +256,15 @@ OBR_VARIABLES = [
         "units": "£m nominal per quarter (e.g. 3000 ≈ £2.5bn real per quarter)",
         "investment_closure": False,
         # Default (demand closure). Measured at obr 0e44ec8 and unchanged at
-        # 4ad63cf (October 2026 EFO, nominal-GDP pin, every quarter
-        # converged; obr results/site_figures.json at 4ad63cf, run at
+        # a96b476 (October 2026 EFO, nominal-GDP pin, every quarter
+        # converged; obr results/site_figures.json at a96b476, run at
         # 84cf020): delta_IF is
         # exactly 0.0 because IF has no live equation; business investment
         # (IBUSX) is the residual of IBUS = IF - GGI - ... (l.84) and falls by
         # exactly -delta GGI (+1500/qtr over 8 quarters from 2026Q1: -1,408 at
         # q4); GDP falls only by the induced consumption (-3.8 at q4).
         # Opt-in (investment_closure=True; obr results/demo_shocks.json at
-        # 4ad63cf, run at 84cf020, every quarter converged): the listing's
+        # a96b476, run at 84cf020, every quarter converged): the listing's
         # commented-out IF identity (l.86) is live, and +3,000/qtr for 12
         # quarters from 2025Q1 moves GDP +3,075 / +2,901 / +2,903 at
         # q1/q4/q12. The OBR's published capital multiplier is 1.0, tapering.
@@ -319,6 +319,8 @@ _OBR_BORROWING_BASIS = (
 # only for these levers and only under the demand closure; run_reform raises
 # otherwise. Mirrored here so a bad call fails before the model import.
 _OBR_PRICE_PASSTHROUGH_VARS = frozenset({"VREC", "TXFUEL"})
+# The same for its opt-in response to income losses (obr #112).
+_OBR_INCOME_LOSS_VARS = ("HHDI_ADDFACTOR", "TYEM", "EENIC", "CGSB")
 
 
 def obr_list_variables() -> list[dict]:
@@ -486,6 +488,7 @@ def obr_shock(
     investment_closure: bool | None = None,
     price_passthrough: bool = False,
     obr_row: str | None = None,
+    income_loss_response: bool = False,
 ) -> dict:
     """Shock one OBR exogenous variable directly, in model units.
 
@@ -506,6 +509,11 @@ def obr_shock(
     overlay for an indirect-tax shock (VREC, TXFUEL): it passes the tax into
     CPI through the listing's own cost-push weights with the retail markup
     held. It is defined only under the demand closure.
+
+    ``income_loss_response`` (default False) is the model's opt-in, labelled
+    overlay for a household income shock: where income falls, spending falls by
+    64p for each pound lost, a survey average, unless the listing already gives
+    more. Income gains are unchanged. Default closure only.
 
     ``obr_row`` ("tax" or "welfare") is only for HHDI_ADDFACTOR: it says which
     of the OBR's published multipliers fits the costing. It sets the
@@ -537,12 +545,25 @@ def obr_shock(
             "price_passthrough is defined for the demand closure only; do "
             "not combine it with investment_closure"
         )
+    income_loss_response = bool(income_loss_response)
+    if income_loss_response and var not in _OBR_INCOME_LOSS_VARS:
+        raise ValueError(
+            "income_loss_response applies only to a household income shock "
+            f"({', '.join(_OBR_INCOME_LOSS_VARS)}); got var={var!r}"
+        )
+    if income_loss_response and investment_closure:
+        raise ValueError(
+            "income_loss_response is defined for the default closure only; do "
+            "not combine it with investment_closure"
+        )
     run_reform = _import_obr()
     if name is None:
         name = f"{var} shock {shock:+g}"
     # Forwarded only when asked for, so a default run makes exactly the call
     # it made before the option existed.
     overlays = {"price_passthrough": True} if price_passthrough else {}
+    if income_loss_response:
+        overlays["income_loss_response"] = True
     if obr_row is not None:
         overlays["obr_row"] = obr_row
     df = run_reform(
@@ -716,6 +737,10 @@ def obr_shock(
         cpi = (attrs.get("price_passthrough_detail") or {}).get("cpi_pct_delta")
         if cpi is not None:
             result["cpi_pct_delta"] = _rounded_or_none(cpi, len(rows))
+    if income_loss_response:
+        result["income_loss_response"] = True
+        if attrs.get("income_loss_response_note"):
+            result["income_loss_response_note"] = str(attrs["income_loss_response_note"])
     return result
 
 
