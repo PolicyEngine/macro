@@ -1290,9 +1290,11 @@ def jobs_chart(facts: dict) -> str:
     rows = [(p, v["unemployment"]) for p, v in round_file["forecast"].items() if p > last]
     rows = [(p, {"unemployment": v}) for p, v in rows]
     rid = esc(round_file["round_id"])
+    carries = ("GDP and equation uncertainty and still run narrow" if round_file.get("bands") == "joint"
+               else "GDP-forecast uncertainty only and are too narrow")
     source = (f'BoE SVAR unemployment satellite round {rid}, '
               f'<a class="mono" href="/forecasts/rounds/{rid}/okun-unemployment.json">'
-              "okun-unemployment.json</a>; bands carry GDP-forecast uncertainty only and are too narrow "
+              f"okun-unemployment.json</a>; bands carry {carries} "
               '(<a href="/svar/validation#rolling">measured coverage</a>)')
     return path_chart(
         "topic-unemployment-path", "unemployment", "UK unemployment rate", "%",
@@ -1361,12 +1363,13 @@ def jobs_model() -> str:
     # inflation pages. It restates two of the round file's own caveats, so it
     # is printed only while the round still states them.
     stated = " ".join(round_file["caveats"])
-    if "GDP-forecast uncertainty only" not in stated or "capped at 4 quarters" not in stated:
+    if "GDP, residual and coefficient uncertainty" not in stated or "Four quarters only" not in stated:
         raise RuntimeError(
             f"{UNEMPLOYMENT_ROUND.name}: the round no longer states the two "
             "caveats the jobs page's verdict line summarises; rewrite the line"
         )
-    verdict = "They carry GDP-forecast uncertainty only, and the forecast stops at four quarters."
+    verdict = ("They now include the equation's own uncertainty but still run narrow from two quarters "
+               "ahead. The forecast stops at four quarters and does not beat no-change significantly.")
     caveats = limits_list([esc(caveat) for caveat in round_file["caveats"]] + [
         registry,
         "Vacancies and average weekly earnings have no model view: they are "
@@ -1410,7 +1413,7 @@ def jobs_model() -> str:
 def jobs_run() -> str:
     return f"""    <div class="prose">
       <p>
-        The satellite is a deterministic mapping applied to the GDP forecast, so
+        The satellite is an equation applied to the GDP forecast, so
         the runnable half is the forecast itself; the mapping's coefficients are
         in the archived round file, not behind a command.
       </p>
