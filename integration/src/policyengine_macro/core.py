@@ -2099,12 +2099,53 @@ def _estimate(draws: int = _SVAR_DEFAULT_DRAWS, seed: int = 0) -> dict:
     return out
 
 
+# How far each band edge moves from the median, by horizon in quarters 1 to 8,
+# from how often the model's own bands held past outturns (the 8-quarter factor is kept after that). Measured on the pinned
+# boe-var-model; a test keeps these equal to "k" in
+# forecasts/band_calibration.json, which the site's fans use.
+SVAR_BAND_FACTORS = {
+    "gdp": {
+        "68": (0.9479, 1.1151, 1.0279, 0.9871, 0.9479, 0.9479, 1.0705, 0.9871),
+        "90": (1.0511, 1.217, 1.2724, 1.2724, 1.3286, 1.217, 1.217, 1.217),
+    },
+    "cpi": {
+        "68": (1.1151, 1.1622, 1.4413, 1.4413, 1.6595, 1.7443, 1.6595, 1.6595),
+        "90": (1.217, 1.2724, 1.5052, 1.6326, 1.7001, 1.7001, 1.7706, 1.8444),
+    },
+}
+_CALIBRATED_BANDS_NOTE = (
+    "Quote these bands. The model's own 68% and 90% bands (lo68 to hi90 above) "
+    "held past outturns less often than they say, UK inflation most of all. "
+    "These keep the median and move each edge by a factor measured on 51 past "
+    "forecasts over 8 quarters; later quarters keep the 8-quarter factor. They "
+    "may still be a little narrow: scored on forecasts it was not fitted to, a "
+    "90% band widened this way held 85% of outturns (72% to 95%), over the "
+    "model's eight series together. They "
+    "are the bands drawn on the site."
+)
+
+
+def _calibrated_bands(rows: list[dict], variable: str) -> list[dict]:
+    """The same quarters with band edges moved by ``SVAR_BAND_FACTORS``."""
+    out = []
+    for h, row in enumerate(rows):
+        new = {"quarter": row["quarter"], "median": row["median"]}
+        for level, factors in SVAR_BAND_FACTORS[variable].items():
+            k = factors[min(h, len(factors) - 1)]
+            for edge in ("lo", "hi"):
+                raw = row[edge + level]
+                new[edge + level] = round(row["median"] + (raw - row["median"]) * k, 3)
+        out.append(new)
+    return out
+
+
 def svar_forecast(horizons: int = 12,
                   draws: int = _SVAR_DEFAULT_DRAWS) -> dict:
     """YoY UK GDP growth and CPI inflation forecast from the UK SVAR.
 
     Returns median and 68/90 percent bands per future quarter. Bands combine
-    parameter and shock uncertainty. Cached in-process by (horizons, draws).
+    parameter and shock uncertainty; ``calibrated_bands`` has the same quarters
+    with the bands widened for how often past ones held. Cached in-process by (horizons, draws).
     """
     horizons = _bounded_int(
         "horizons", horizons, _SVAR_MIN_HORIZONS, _SVAR_MAX_HORIZONS
@@ -2185,6 +2226,11 @@ def svar_forecast(horizons: int = 12,
                  "publish (converted from the model's log difference)",
         "gdp_growth_yoy": _series(list(est["df_full"].columns).index(_COL_GDP)),
         "cpi_inflation_yoy": _series(list(est["df_full"].columns).index(_COL_CPI)),
+    }
+    out["calibrated_bands"] = {
+        "note": _CALIBRATED_BANDS_NOTE,
+        "gdp_growth_yoy": _calibrated_bands(out["gdp_growth_yoy"], "gdp"),
+        "cpi_inflation_yoy": _calibrated_bands(out["cpi_inflation_yoy"], "cpi"),
     }
     _FORECAST_CACHE[key] = out
     return out

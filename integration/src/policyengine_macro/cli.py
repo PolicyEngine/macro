@@ -709,7 +709,10 @@ def forecast(horizons, draws, as_json):
     for key, label in [("gdp_growth_yoy", "YoY GDP growth (%)"),
                        ("cpi_inflation_yoy", "YoY CPI inflation (%)")]:
         click.echo(f"\n{label}")
-        click.echo(_table(res[key], ["quarter", "median", "lo68", "hi68", "lo90", "hi90"]))
+        click.echo(_table(res["calibrated_bands"][key],
+                          ["quarter", "median", "lo68", "hi68", "lo90", "hi90"]))
+    click.echo("\nBands are re-calibrated: widened or narrowed to match how often past "
+               "ones held. --json also has the model's own.")
 
 
 @main.command()

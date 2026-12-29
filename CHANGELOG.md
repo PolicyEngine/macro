@@ -10,6 +10,12 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### BoE SVAR: one set of forecast bands everywhere
+
+- **`/svar`, `/economy/topics/growth` and `/economy/topics/inflation`** now draw the re-calibrated bands that the home page and `/forecasts` already used. The same forecast was shown with two different ranges. Medians and archived rounds are unchanged. The unemployment satellite's bands stay raw and are labelled so.
+- **`forecast_uk`** returns `calibrated_bands` beside the model's own bands, with the same factors, and `pe-macro forecast` prints them. No existing key changes.
+- The coverage check on `/evaluation` scores the model's own bands and still fails.
+
 ### BoE SVAR: three checks lose their verdict
 
 - **`/evaluation`** goes from 14 passes, 7 fails and 4 without a verdict to 13, 5 and 7. One BoE SVAR row that passed and two that failed no longer get a verdict. No model, value or benchmark changed, so the lower number of fails is not an improvement.
