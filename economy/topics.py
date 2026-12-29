@@ -403,7 +403,7 @@ def path_chart(chart_id: str, variable: str, name: str, unit: str,
                open_rows: list[tuple[str, dict]], generated: str,
                history: list[dict] | None = None, vintage: str = "",
                history_note: str = "", model: str = "BoE SVAR",
-               source: str = "", zero: bool = True) -> str:
+               source: str = "", zero: bool = True, band_note: str = "re-calibrated") -> str:
     """Fan chart of the archived boe-svar path, joined to the outturns before it.
 
     ``history`` is the last few published quarters from the committed ONS
@@ -419,7 +419,8 @@ def path_chart(chart_id: str, variable: str, name: str, unit: str,
     ``source`` replaces the default current_forecast.json foot (HTML, without
     the ONS part, which is added from ``history_note``); ``zero=False`` lets
     the axis start near the data, for a level such as the unemployment rate
-    where an axis from 0 would flatten the fan into a line.
+    where an axis from 0 would flatten the fan into a line. ``band_note`` says
+    whether the bands are the model's own ("raw") or re-calibrated.
     """
     import chartkit  # repo root, on sys.path above
 
@@ -502,7 +503,7 @@ def path_chart(chart_id: str, variable: str, name: str, unit: str,
     if hist:
         legend.append(("ln-out", f"ONS outturn, snapshot {esc(vintage)}"))
     legend += [("ln-s1", f"{esc(model)} median, round {esc(generated)}"),
-               ("sw-band68", "68% band (raw)"), ("sw-band90", "90% band (raw)")]
+               ("sw-band68", f"68% band ({band_note})"), ("sw-band90", f"90% band ({band_note})")]
     source = source or (f"BoE SVAR round generated {esc(generated)}, "
                         '<a class="mono" href="https://github.com/PolicyEngine/macro/blob/main/'
                         'papers/boe-svar/figures/current_forecast.json">current_forecast.json</a>')
@@ -557,6 +558,14 @@ def pct_range(lo: float, hi: float, digits: int = 2) -> str:
     """A band as "lo% to hi%": an en dash beside a negative bound reads as a
     second minus ("-0.09%–2.50%")."""
     return f"{pct(lo, digits)} to {pct(hi, digits)}"
+
+
+def load_forecast() -> dict:
+    """The current BoE SVAR forecast, its bands re-calibrated as on /forecasts."""
+    data = json.loads(FORECAST_FILE.read_text())
+    calibration = json.loads((ROOT / "forecasts" / "band_calibration.json").read_text())
+    return {**data, "forecast": chartkit.widened_forecast(
+        calibration, data["forecast"], data["source_round"], data["data_edge"])}
 
 
 def band_text(values: dict) -> str:
@@ -1037,7 +1046,7 @@ def growth_facts() -> dict:
     gdp = load("uk_gdp_cvm")
     growth = yoy(gdp, 4)
     now = growth[-1]
-    forecast = json.loads(FORECAST_FILE.read_text())
+    forecast = load_forecast()
     period, values = next_open(forecast["forecast"], "gdp", now["period"])
     return {
         "gdp": gdp, "now": now, "forecast": forecast,
@@ -1090,7 +1099,7 @@ def growth_model() -> str:
       <figure class="vchart-figure">
 {chartkit.attach_table(path_chart("topic-gdp-path", "gdp", "UK real GDP", "% change on a year earlier", open_rows[:5], forecast["generated"], history=yoy(facts["gdp"], 4)[-8:], vintage=facts["gdp"]["vintage"], history_note="ABMI, growth derived from the stored level,"), f"""      <div class="table-scroll">
         <table data-stack="no">
-          <caption>BoE SVAR year-on-year real GDP growth: median and predictive ranges, from the archived round. Bands are raw model quantiles; the fans on the <a href="/forecasts#open">track record</a> are re-calibrated to measured coverage.</caption>
+          <caption>BoE SVAR year-on-year real GDP growth: median and predictive ranges, from the archived round. Bands are re-calibrated to measured coverage, as on the <a href="/forecasts#open">track record</a>.</caption>
           <thead><tr><th scope="col">Quarter</th><th scope="col">Median</th><th scope="col">68%</th><th scope="col">90%</th></tr></thead>
           <tbody>
 {chr(10).join(rows)}
@@ -1140,7 +1149,7 @@ def growth_run() -> str:
 def inflation_facts() -> dict:
     cpi = load("uk_cpi_yoy")
     core = load("uk_core_cpi_yoy")
-    forecast = json.loads(FORECAST_FILE.read_text())
+    forecast = load_forecast()
     now = latest(cpi)
     period, values = next_open(forecast["forecast"], "cpi", now["period"])
     above = next(
@@ -1208,7 +1217,7 @@ def inflation_model() -> str:
       <figure class="vchart-figure">
 {chartkit.attach_table(path_chart("topic-cpi-path", "cpi", "UK CPI", "% change on a year earlier", open_rows[:5], facts["forecast"]["generated"], history=facts["cpi"]["observations"][-8:], vintage=facts["cpi"]["vintage"], history_note="D7G7,"), f"""      <div class="table-scroll">
         <table data-stack="no">
-          <caption>BoE SVAR year-on-year CPI inflation: median and predictive ranges, from the archived round. Bands are raw model quantiles; the fans on the <a href="/forecasts#open">track record</a> are re-calibrated to measured coverage.</caption>
+          <caption>BoE SVAR year-on-year CPI inflation: median and predictive ranges, from the archived round. Bands are re-calibrated to measured coverage, as on the <a href="/forecasts#open">track record</a>.</caption>
           <thead><tr><th scope="col">Quarter</th><th scope="col">Median</th><th scope="col">68%</th><th scope="col">90%</th></tr></thead>
           <tbody>
 {chr(10).join(rows)}
@@ -1290,7 +1299,7 @@ def jobs_chart(facts: dict) -> str:
         rows, round_file["round_id"],
         history=facts["unemployment"]["observations"][-8:],
         vintage=facts["unemployment"]["vintage"], history_note="MGSX,",
-        model="BoE SVAR unemployment satellite", source=source, zero=False)
+        model="BoE SVAR unemployment satellite", source=source, zero=False, band_note="raw")
 
 
 def jobs_table(facts: dict) -> str:
