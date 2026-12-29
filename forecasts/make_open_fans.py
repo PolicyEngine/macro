@@ -43,6 +43,15 @@ def _latest_round() -> Path:
     return candidates[-1]
 
 
+def held(level: int) -> str:
+    """Share of outturns inside bands with GDP uncertainty only, 1 to 4 quarters
+    ahead, from the pinned model's backtest (the figures /svar/validation uses)."""
+    block = json.loads((ROOT / "evaluation/sources/boe-svar/unemployment_satellite_validation.json").read_text())
+    cells = block["band_coverage"]["ex_covid_targets"]["gdp_only"][str(level)]
+    values = [100 * cells[f"h{h}"]["coverage"] for h in range(1, 5)]
+    return f"{min(values):.0f}–{max(values):.0f}%"
+
+
 def render() -> str:
     """Fan chart of the archived unemployment medians with 68/90% bands."""
     src = _latest_round()
@@ -123,7 +132,7 @@ def render() -> str:
             f"{src.parent.name}; no official path to overlay. Bands carry GDP "
             "uncertainty only and run narrow: in a "
             '<a href="/svar/validation#rolling">backtest</a> excluding Covid quarters, '
-            "68% bands built this way held 22–48% of outturns and 90% bands 30–61% "
+            f"68% bands built this way held {held(68)} of outturns and 90% bands {held(90)} "
             '(<a href="/glossary#coverage">coverage</a>: the share inside a band).</p>',
             '      <figure class="vchart-figure">',
             # Same footer as the GDP and CPI fans: one "Details" disclosure

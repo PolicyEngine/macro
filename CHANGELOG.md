@@ -10,6 +10,12 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### BoE SVAR: two forecast options tested together
+
+- **`/svar/validation#flat-path`** compares the published forecast with flat sterling and oil, the 2% inflation anchor, and both (boe-var-model #68). Both together lower the average error by about 7%, or 4% without sterling and oil, but miss a rule set beforehand: the UK CPI score two quarters ahead is 2.1% worse, against a limit of 2%. The published forecast is unchanged.
+- The section now uses the 2026Q3 data, like the rest of the page. It still showed the 50 forecast dates of an earlier commit.
+- **`/forecasts`** reads the unemployment bands' past coverage from the same stored results as `/svar/validation`. The two pages disagreed (22–48% against 19–46% for the 68% band).
+
 ### OBR emulator: an opt-in response to income losses
 
 - **`obr_shock`** takes `income_loss_response` (`--income-loss-response`), off by default, for a household income shock. Where income falls, spending falls by 64p for each pound lost, a Bank of England survey average. A tax rise then costs 0.47 of GDP per pound in the first year, against 0.11 by default and the OBR's 0.33. The result says it is a judgement overlay.
