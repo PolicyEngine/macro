@@ -2,6 +2,7 @@
 """Archive an unemployment forecast made from the newest boe-svar round.
 
     python3 forecasts/make_unemployment_round.py --round YYYY-MM-DD
+    python3 forecasts/make_unemployment_round.py --check   # recompute the newest, write nothing
 
 Unemployment is not in the VAR. A separate equation turns the VAR's GDP growth
 into the ONS unemployment rate. This draws the same simulated GDP paths as the
@@ -110,8 +111,17 @@ def build(source: Path) -> dict:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--round", required=True, help="the new round's date")
+    what = ap.add_mutually_exclusive_group(required=True)
+    what.add_argument("--round", help="the new round's date")
+    what.add_argument("--check", action="store_true")
     args = ap.parse_args()
+    if args.check:
+        path = sorted((HERE / "rounds").glob("20*/okun-unemployment.json"))[-1]
+        stored = json.loads(path.read_text())
+        source = ROOT / stored["information_set"]["gdp_input"].removeprefix("archived round ")
+        same = build(source)["forecast"] == stored["forecast"]
+        print(("reproduced: " if same else "NOT reproduced: ") + str(path.relative_to(ROOT)))
+        return 0 if same else 1
     out = HERE / "rounds" / args.round / "okun-unemployment.json"
     if out.exists():
         raise SystemExit(f"refusing to overwrite {out.relative_to(ROOT)}: use a new date")

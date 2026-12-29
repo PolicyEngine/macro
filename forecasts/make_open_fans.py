@@ -137,7 +137,9 @@ def render() -> str:
             f"{carries} and {'still ' if joint else ''}run narrow: in a "
             '<a href="/svar/validation#rolling">backtest</a> excluding Covid quarters, '
             f"68% bands built this way held {held(68, kind)} of outturns and 90% bands {held(90, kind)} "
-            '(<a href="/glossary#coverage">coverage</a>: the share inside a band).</p>',
+            '(<a href="/glossary#coverage">coverage</a>: the share inside a band).'
+            + (f" Bands like July's, with GDP uncertainty only, held {held(68, 'gdp_only')} "
+               f"and {held(90, 'gdp_only')}." if joint else "") + "</p>",
             '      <figure class="vchart-figure">',
             # Same footer as the GDP and CPI fans: one "Details" disclosure
             # holding the archived numbers and the full source line.
