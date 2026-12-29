@@ -533,7 +533,7 @@ def test_band_factors_are_the_ones_the_site_draws_with():
         (root / "papers/boe-svar/figures/current_forecast.json").read_text()
     )
     site = chartkit.widened_forecast(
-        published, data["forecast"], data["source_round"], data["data_edge"]
+        {"k": published["k"]}, data["forecast"], "current", data["data_edge"]
     )
     for variable in ("gdp", "cpi"):
         rows = [{"quarter": q, **e[variable]} for q, e in data["forecast"].items()]

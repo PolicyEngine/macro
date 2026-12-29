@@ -2118,8 +2118,9 @@ _CALIBRATED_BANDS_NOTE = (
     "held past outturns less often than they say, UK inflation most of all. "
     "These keep the median and move each edge by a factor measured on 51 past "
     "forecasts over 8 quarters; later quarters keep the 8-quarter factor. They "
-    "may still be a little narrow: tested on forecasts it was not fitted to, "
-    "the 90% band held about 85% of outturns across the model's series. They "
+    "may still be a little narrow: scored on forecasts it was not fitted to, a "
+    "90% band widened this way held 85% of outturns (72% to 95%), over the "
+    "model's eight series together. They "
     "are the bands drawn on the site."
 )
 
