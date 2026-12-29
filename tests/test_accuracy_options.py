@@ -1,6 +1,7 @@
 """The option figures on the validation pages match the model's own results."""
 
 import json
+import math
 import re
 from pathlib import Path
 
@@ -26,6 +27,19 @@ def test_boe_bars_and_counts():
             f"up from {published['rmse_below_of_64']}") in html
     assert both["significantly_below_of_64"] == 0 and "none significantly" in html
     assert f"{RESULTS['origins']} forecast dates" in html
+
+
+def test_boe_gain_without_sterling_and_oil():
+    html = block("svar/validation/index.html", 'id="flat-path"', "</section>")
+
+    def mean(name):
+        cells = [math.log(v) for k, row in SPECS[name]["vs_drift"]["rmse_ratio"].items()
+                 if k not in ("eri", "oil_price") for v in row]
+        return math.exp(sum(cells) / len(cells))
+
+    published, both = mean("published"), mean("both")
+    assert f"Without them the error goes from {published:.2f} to {both:.2f}" in html
+    assert f"or {100 * (1 - both / published):.0f}% without sterling and oil" in html
 
 
 def test_boe_changes_by_variable():
