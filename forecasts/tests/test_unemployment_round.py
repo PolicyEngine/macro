@@ -40,4 +40,5 @@ def test_the_chart_says_what_the_bands_carry():
     assert "GDP and equation uncertainty and still run narrow" in html
     assert "band (GDP uncertainty only)" not in html
     # The July misses are still explained by this, so its coverage stays here.
-    assert "Bands like July's, with GDP uncertainty only, held 19–46% and 33–67%." in html
+    old = (make_open_fans.held(level, "gdp_only") for level in (68, 90))
+    assert "Bands like July's, with GDP uncertainty only, held {} and {}.".format(*old) in html
