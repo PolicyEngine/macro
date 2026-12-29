@@ -10,6 +10,11 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### BoE SVAR: the unemployment test uses the published model
+
+- **`/svar/validation` and `/svar/methodology`:** the unemployment forecast's backtest now takes GDP from the published model, not from a version without Covid dummies (boe-var-model #69). On all targets its error is 0.95, 1.04, 1.21 and 1.22 times a no-change forecast's at one to four quarters, from 1.06, 1.33, 1.69 and 1.85. Its bands cover slightly less.
+- `boe_var` pinned to `8c509a3`. The code the hosted tools run is unchanged apart from an option that is off. No forecast, check or verdict changes.
+
 ### Forecasts: a new unemployment round
 
 - **Round `2026-12-29`:** UK unemployment, 2026Q4 to 2027Q3, from the GDP paths of the 28 December round. It replaces the July round in the charts on `/forecasts` and `/economy/topics/jobs`. The July round stays archived and scored.
