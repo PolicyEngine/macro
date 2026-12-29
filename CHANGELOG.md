@@ -10,6 +10,12 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### OBR emulator: an opt-in response to income losses
+
+- **`obr_shock`** takes `income_loss_response` (`--income-loss-response`), off by default, for a household income shock. Where income falls, spending falls by 64p for each pound lost, a Bank of England survey average. A tax rise then costs 0.47 of GDP per pound in the first year, against 0.11 by default and the OBR's 0.33. The result says it is a judgement overlay.
+- **`/obr/validation`** shows the three side by side under the income tax limit.
+- No default, figure, check or verdict changes. `obr-macro-model` pinned to `a96b476` (obr-macroeconomic-model #112).
+
 ### BoE SVAR: one set of forecast bands everywhere
 
 - **`/svar`, `/economy/topics/growth` and `/economy/topics/inflation`** now draw the re-calibrated bands that the home page and `/forecasts` already used. The same forecast was shown with two different ranges. Medians and archived rounds are unchanged. The unemployment satellite's bands stay raw and are labelled so.
