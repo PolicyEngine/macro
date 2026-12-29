@@ -10,6 +10,12 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### Forecasts: a new unemployment round
+
+- **Round `2026-12-29`:** UK unemployment, 2026Q4 to 2027Q3, from the GDP paths of the 28 December round. It replaces the July round in the charts on `/forecasts` and `/economy/topics/jobs`. The July round stays archived and scored.
+- Its bands include the unemployment equation's own uncertainty, which July's left out. They still run narrow from two quarters ahead, and the pages say so.
+- `forecasts/make_unemployment_round.py` writes the round and refuses to overwrite one.
+
 ### BoE SVAR: two forecast options tested together
 
 - **`/svar/validation#flat-path`** compares the published forecast with flat sterling and oil, the 2% inflation anchor, and both (boe-var-model #68). Both together lower the average error by about 7%, or 4% without sterling and oil, but miss a rule set beforehand: the UK CPI score two quarters ahead is 2.1% worse, against a limit of 2%. The published forecast is unchanged.

@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "model": {
+    "name": "okun-unemployment",
+    "description": "An equation that turns the boe-svar GDP growth forecast into the ONS unemployment rate (MGSX), fitted by OLS on 1992Q1-2025Q3 without the Covid quarters: alpha=0.0698, beta=-0.0489, gamma=0.1910, sigma=0.172pp, n=125, R2=0.375.",
+    "source_pipeline": "forecasts/make_unemployment_round.py, boe_var.unemployment_satellite at 767580e4d2e4959b9ecb787fbf4ba9a1d5213462",
+    "generated": "2026-12-29",
+    "seed": [
+      1,
+      1
+    ]
+  },
+  "information_set": {
+    "data_edge": "2026Q3",
+    "forecast_start": "2026Q4",
+    "first_period": "2026Q4",
+    "last_period": "2027Q3",
+    "gdp_input": "archived round forecasts/rounds/2026-12-28/boe-svar.json",
+    "gdp_input_sha256": "4b075743851de5eb4c60d069d805248b490be1180241cae5c717e92dcbdfad1c",
+    "unemployment_input": "ONS MGSX through 2026Q3 (u=4.6, du=-0.3)"
+  },
+  "units": "percent, unemployment rate level",
+  "variables": [
+    "unemployment"
+  ],
+  "bands": "joint",
+  "caveats": [
+    "Four quarters only, the range that was tested. The central forecast does not beat no-change significantly at any of them.",
+    "Bands carry GDP, residual and coefficient uncertainty. They still run narrow from two quarters ahead: see band_coverage in boe-var-model results/unemployment_satellite_validation.json."
+  ],
+  "benchmarks": {
+    "random_walk": null,
+    "drift": null,
+    "ar1": null,
+    "official": null
+  },
+  "forecast": {
+    "2026Q4": {
+      "unemployment": {
+        "median": 4.5118,
+        "lo68": 4.333,
+        "hi68": 4.6909,
+        "lo90": 4.2452,
+        "hi90": 4.7982
+      }
+    },
+    "2027Q1": {
+      "unemployment": {
+        "median": 4.4848,
+        "lo68": 4.1965,
+        "hi68": 4.7598,
+        "lo90": 4.0137,
+        "hi90": 4.9291
+      }
+    },
+    "2027Q2": {
+      "unemployment": {
+        "median": 4.4823,
+        "lo68": 4.1148,
+        "hi68": 4.8306,
+        "lo90": 3.8646,
+        "hi90": 5.0704
+      }
+    },
+    "2027Q3": {
+      "unemployment": {
+        "median": 4.5014,
+        "lo68": 4.0412,
+        "hi68": 4.9377,
+        "lo90": 3.7409,
+        "hi90": 5.2129
+      }
+    }
+  },
+  "round_id": "2026-12-29",
+  "archived_utc": "2026-12-29T13:12:48Z"
+}
