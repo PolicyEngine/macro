@@ -736,6 +736,67 @@ def test_cli_refuses_a_misapplied_price_passthrough_cleanly(runner):
     assert "indirect-tax shock" in res.output
 
 
+def test_obr_shock_income_loss_response_is_forwarded_and_labelled(monkeypatch):
+    """obr #112: forwarded only when asked for, with the model's own note."""
+    from policyengine_macro import core
+
+    seen = []
+
+    def fake_run_reform(**kw):
+        seen.append(kw)
+        asked = kw.get("income_loss_response")
+        return _obr_frame({"income_loss_response_note": "Judgement overlay."} if asked else {})
+
+    monkeypatch.setattr(core, "_import_obr", lambda: fake_run_reform)
+    monkeypatch.setattr(core, "_obr_window_end", lambda periods: "2025Q2")
+    out = core.obr_shock("HHDI_ADDFACTOR", 1637.5, periods=2, income_loss_response=True)
+    assert seen[0]["income_loss_response"] is True
+    assert out["income_loss_response"] is True
+    assert out["income_loss_response_note"] == "Judgement overlay."
+    out = core.obr_shock("HHDI_ADDFACTOR", 1637.5, periods=2)
+    assert "income_loss_response" not in seen[1]
+    assert "income_loss_response" not in out
+
+
+@pytest.mark.parametrize(
+    ("var", "kwargs", "match"),
+    [
+        ("CGG", {}, "household income shock"),
+        ("VREC", {}, "household income shock"),
+        ("HHDI_ADDFACTOR", {"investment_closure": True}, "default closure only"),
+    ],
+)
+def test_obr_shock_refuses_a_misapplied_income_loss_response(monkeypatch, var, kwargs, match):
+    from policyengine_macro import core
+
+    def no_import():
+        raise AssertionError("the model was imported for a refused call")
+
+    monkeypatch.setattr(core, "_import_obr", no_import)
+    with pytest.raises(ValueError, match=match):
+        core.obr_shock(var, 1000.0, periods=2, income_loss_response=True, **kwargs)
+
+
+def test_income_loss_response_reaches_core_from_the_cli_and_mcp(runner, monkeypatch):
+    """Off unless asked for on both surfaces, and forwarded when asked."""
+    seen = []
+
+    def fake_obr_shock(**kwargs):
+        seen.append(kwargs["income_loss_response"])
+        return {"name": "x", "var": "HHDI_ADDFACTOR", "shock": 1000.0, "periods": 12,
+                "investment_closure": False, "results": [],
+                "cumulative_delta_gdp_bn_over_shock_periods": 0.0,
+                "peak_pct_gdp": 0.0, "peak_period": "2025Q1"}
+
+    monkeypatch.setattr(core, "obr_shock", fake_obr_shock)
+    base = ["obr-shock", "--var", "HHDI_ADDFACTOR", "--shock", "1000", "--json"]
+    assert runner.invoke(main, base).exit_code == 0
+    assert runner.invoke(main, base + ["--income-loss-response"]).exit_code == 0
+    assert seen == [False, True]
+    schema = _registered_tools()["obr_shock"].inputSchema["properties"]
+    assert schema["income_loss_response"]["default"] is False
+
+
 def test_cli_help_header_names_every_subcommand():
     # The header said "the OBR emulator and the UK SVAR model" long after
     # FRB/US, HANK, OG-UK and the microsim joined (issue #225).

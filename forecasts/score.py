@@ -406,6 +406,7 @@ def score_round(rnd: dict, outturns: dict[tuple[str, str], dict]) -> dict:
         "round_id": rnd["round_id"],
         "model": rnd["model"]["name"],
         "label": MODEL_LABELS.get(rnd["model"]["name"], rnd["model"]["name"]),
+        "bands": rnd.get("bands"),
         "data_edge": rnd["information_set"]["data_edge"],
         "archived_utc": rnd.get("archived_utc"),
         "path": rnd["_path"],
@@ -1371,7 +1372,7 @@ def render_results(card: dict) -> str:
         horizon = (f'<a class="fc-h" href="/glossary#horizon" title="Quarters after the round\'s data edge">h{h}</a>'
                    + ('<a class="fc-h fc-h-back" href="/glossary#backcast" title="The quarter had already ended when the round was archived">backcast</a>' if back else ""))
         note = ('<a class="fc-row-note" href="#limits">Band carries GDP uncertainty only</a>'
-                if e["variable"] == "unemployment" else "")
+                if e["variable"] == "unemployment" and detail.get("bands") != "joint" else "")
         body.append(
             '        <div class="fc-row" role="row">'
             f'<div class="fc-tgt" role="rowheader"><span class="fc-var">{icon(e["variable"] if e["variable"] in _ICON_PATHS else "target")}</span>'
@@ -1560,7 +1561,7 @@ def render_home_record(card: dict) -> str:
     for d, e in live:
         label = name.get(e["variable"], e["variable"]) + (" (satellite)" if who(d) else "")
         band = "inside the 68% band" if e["in_68"] else ("inside the 90% band, outside the 68%" if e["in_90"] else "outside the 90% band")
-        if who(d) and not e["in_68"]:
+        if who(d) and not e["in_68"] and d.get("bands") != "joint":
             band += " (the satellite's band carries GDP uncertainty only and is too narrow)"
         tip = esc(f"{label}, {e['period']}: forecast {e['forecast']:.2f}% on {short_date(d['round_id'])}, outturn {e['outturn']:.2f}%; {band}.")
         # Word and tone, no icon: the same dot-and-word form as the verdict
@@ -1592,7 +1593,7 @@ def render_home_record(card: dict) -> str:
         "        </div>",
         *([f'        <p class="lp-rec-note">Unemployment comes from a satellite of the BoE SVAR. Its archived band carries GDP uncertainty only '
            f'and is too narrow, so a small miss can land outside it.</p>']
-          if any(who(d) and not e["in_68"] for d, e in live) else []),
+          if any(who(d) and not e["in_68"] and d.get("bands") != "joint" for d, e in live) else []),
         f'        <p class="lp-score-foot"><span class="chip chip-warn">{_lucide("alert", 14)}Too few to judge skill yet</span>'
         f'<span>{lead} ran {"low" if bias < 0 else "high"} on {st["low"] if bias < 0 else scored - st["low"]} of {scored} scored forecasts ({"&minus;" if bias < 0 else "+"}{abs(bias):.2f}pp on average).</span>'
         '<a href="/forecasts#scored">See every score &rarr;</a></p>',

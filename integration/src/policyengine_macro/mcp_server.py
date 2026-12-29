@@ -228,6 +228,7 @@ def obr_shock(
     investment_closure: bool | None = None,
     price_passthrough: bool = False,
     obr_row: Literal["tax", "welfare"] | None = None,
+    income_loss_response: bool = False,
 ) -> dict:
     """Shock one OBR model variable directly, in model units (the escape
     hatch under score_reform — no PolicyEngine reform translation).
@@ -272,6 +273,15 @@ def obr_shock(
             start_job on the hosted server.
         obr_row: Only for HHDI_ADDFACTOR: "tax" or "welfare", whichever the
             costing is. Without it that lever gets no published OBR figure.
+        income_loss_response: Opt-in, default False, for a household income
+            shock only (HHDI_ADDFACTOR, TYEM, EENIC or CGSB) and not with
+            investment_closure. Where income falls, households cut spending by
+            64p for each pound lost, the average UK households reported in a
+            Bank of England survey, instead of the listing's slower response.
+            Income gains are unchanged. A labelled judgement overlay: a tax
+            rise then costs about 0.47 of GDP per pound in the first year,
+            above the OBR's 0.3, where the default gives 0.11. The result
+            carries income_loss_response_note. It adds a solve.
 
     QUOTE obr_published FIRST when its available is true: the OBR's own
     published multiplier times this shock. It is not a result or a test of this
@@ -290,7 +300,8 @@ def obr_shock(
     Imports respond to demand by default (import_response); the note says what
     that assumes, and import_response_off_reason why a run holds them.
     Identity-passthrough and overlay runs are labelled in the payload
-    (mechanical_passthrough, transmission_note, price_passthrough_note).
+    (mechanical_passthrough, transmission_note, price_passthrough_note,
+    income_loss_response_note).
     Each row also has the change in public borrowing in £m that quarter
     (delta_psnb_m is public sector net borrowing; positive = MORE borrowing)
     with borrowing_label. Read the label first, and give it with the figure:
@@ -312,6 +323,7 @@ def obr_shock(
         investment_closure=investment_closure,
         price_passthrough=price_passthrough,
         obr_row=obr_row,
+        income_loss_response=income_loss_response,
     )
 
 
@@ -716,7 +728,9 @@ def forecast_uk(
     Estimates a Bayesian VAR (1992Q1-2025Q3 sample, sign-identified structural
     shocks) and simulates the predictive distribution from the latest data
     quarter. Returns, per future quarter, the median and 68%/90% bands for YoY
-    GDP growth and YoY CPI inflation, both in percent. The response includes a
+    GDP growth and YoY CPI inflation, both in percent. Quote the bands in
+    `calibrated_bands`: the model's own have been too narrow, for inflation
+    above all. The response includes a
     `warnings` list flagging weak inference (fewer than 100 accepted draws or
     importance-weight ESS below 100) with a recommended draw count.
 

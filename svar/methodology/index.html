@@ -55,7 +55,7 @@
           <li><a class="mh-chip mh-trust" href="/glossary#partial-replication"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>Partial replication</a></li>
           <li class="mh-chip mh-hosted"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.5-9 6 6 0 0 1 11.5 1.5A3.8 3.8 0 0 1 17.5 18H7Z"/></svg>Hosted</li>
           <li class="mh-chip"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Quarterly</li>
-          <li><a class="mh-chip mh-pin" href="https://github.com/PolicyEngine/boe-var-model/tree/767580e4d2e4959b9ecb787fbf4ba9a1d5213462" title="Model code this site is pinned to: boe-var-model at commit 767580e (integration/pyproject.toml)" aria-label="Model code pinned at commit 767580e"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><line x1="3" x2="9" y1="12" y2="12"/><line x1="15" x2="21" y1="12" y2="12"/></svg>767580e</a></li>
+          <li><a class="mh-chip mh-pin" href="https://github.com/PolicyEngine/boe-var-model/tree/8c509a388d9dd7aa6422866f657bffa74a080ade" title="Model code this site is pinned to: boe-var-model at commit 8c509a3 (integration/pyproject.toml)" aria-label="Model code pinned at commit 8c509a3"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><line x1="3" x2="9" y1="12" y2="12"/><line x1="15" x2="21" y1="12" y2="12"/></svg>8c509a3</a></li>
         </ul>
       </div>
       <a class="mh-checks" href="/evaluation#model-boe-svar"><span class="mh-checks-t">Checks</span><span class="sqs" aria-hidden="true"><i class="sq sq-pass"></i><i class="sq sq-pass"></i><i class="sq sq-pass"></i><i class="sq sq-fail"></i><i class="sq sq-fail"></i><i class="sq sq-none"></i><i class="sq sq-none"></i><i class="sq sq-none"></i></span><span class="mh-words">3 pass, 2 fail, 3 no verdict</span></a>
@@ -255,7 +255,7 @@
         <details class="xp">
   <summary><span class="xp-ic"><svg class="i" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/></svg></span><span class="xp-t"><strong>Accept/reject sampling</strong><small>Production run · hosted default · forecast runs</small></span><span class="xp-chev" aria-hidden="true"></span></summary>
   <div class="xp-body">
-        <p>Few draws pass the sign restrictions, so medians and bands are noisier than the paper's. The production run uses data through 2026Q3 and seed 20260812 (<a href="https://github.com/PolicyEngine/boe-var-model/blob/767580e/results/summary.md">results/summary.md</a> at boe-var-model 767580e). Before the prior was <a href="/svar/validation#prior-fix">corrected</a> on 25 Dec 2026 the same run accepted 652 draws, with an ESS of 267.8.</p>
+        <p>Few draws pass the sign restrictions, so medians and bands are noisier than the paper's. The production run uses data through 2026Q3 and seed 20260812 (<a href="https://github.com/PolicyEngine/boe-var-model/blob/8c509a3/results/summary.md">results/summary.md</a> at boe-var-model 8c509a3). Before the prior was <a href="/svar/validation#prior-fix">corrected</a> on 25 Dec 2026 the same run accepted 652 draws, with an ESS of 267.8.</p>
 
         <div class="meth-inline">
         <div class="meth-sec-title">Accept/reject sampling</div>
@@ -295,13 +295,13 @@
           <h4>How the bands work</h4>
           <ul>
             <li><strong>Archived 28 Jul 2026 round:</strong> unemployment falls as GDP growth rises, so the GDP median and bands pass through with the bounds swapped. These bands carry GDP-forecast uncertainty only, so they are too narrow.</li>
-            <li><strong>The model now</strong> (<a href="https://github.com/PolicyEngine/boe-var-model/pull/32">boe-var-model #32</a>): simulates along every GDP path with residual and coefficient draws, adding the satellite's own residual and estimation uncertainty. No round with these bands is archived yet.</li>
+            <li><strong>The model now</strong> (<a href="https://github.com/PolicyEngine/boe-var-model/pull/32">boe-var-model #32</a>): simulates along every GDP path with residual and coefficient draws, adding the satellite's own residual and estimation uncertainty. The <a href="/forecasts#unemployment-bands">29 December 2026 round</a> is the first with these bands.</li>
             <li>Measured coverage of both: <a href="/svar/validation#rolling">validation tab</a>.</li>
           </ul>
           <h4>How far it is validated</h4>
           <ul>
             <li>The published path is capped at four quarters, the range that was tested.</li>
-            <li>73-origin rolling test (origins 2005Q1 to 2023Q1): excluding the Covid quarters the satellite beats no-change at horizons 1&ndash;4, not significantly; on all 73 targets it is level at h=1 and worse from h=2.</li>
+            <li>73-origin rolling test (origins 2005Q1 to 2023Q1): excluding the Covid quarters the satellite beats no-change at horizons 1&ndash;4, not significantly; on all 73 targets it is slightly better at h=1 and worse from h=2, again not significantly.</li>
           </ul>
         
   </div>

@@ -76,7 +76,8 @@ def obr_chart() -> str:
 def boe_chart() -> str:
     source = ROOT / "papers/boe-svar/figures/current_forecast.json"
     data = json.loads(source.read_text())
-    table = data["forecast"]
+    calibration = json.loads((ROOT / "forecasts" / "band_calibration.json").read_text())
+    table = chartkit.widened_forecast(calibration, data["forecast"], data["source_round"], data["data_edge"])
     q = list(table)
     med = [table[x]["gdp"]["median"] for x in q]
     lo68 = [table[x]["gdp"]["lo68"] for x in q]
@@ -103,7 +104,7 @@ def boe_chart() -> str:
         f'<svg class="vchart" data-chart="boe-current-outlook" viewBox="{x0 - 6} {top - 6} '
         f'{x1 - x0 + 12} {bot - top + 12}" role="img" aria-labelledby="boe-current-t boe-current-d">',
         '<title id="boe-current-t">Current BoE SVAR UK real GDP growth forecast</title>',
-        f'<desc id="boe-current-d">Fan chart from the latest complete quarterly data edge, {data["data_edge"]}, forecasting {q[0]} to {q[-1]}. Median with 68 and 90 percent predictive bands.</desc>',
+        f'<desc id="boe-current-d">Fan chart from the latest complete quarterly data edge, {data["data_edge"]}, forecasting {q[0]} to {q[-1]}. Median with 68 and 90 percent bands, re-calibrated for measured coverage.</desc>',
     ]
     for tick in ticks:
         y = ymap(tick)
@@ -126,11 +127,11 @@ def boe_chart() -> str:
     return "\n".join([
         '<figure class="vfig current-outlook">',
         chartkit.add_source(chartkit.figure("\n".join(out), legend=[
-            ("ln-s1", "median"), ("sw-band68", "68% band"), ("sw-band90", "90% band"),
+            ("ln-s1", "median"), ("sw-band68", "68% band (re-calibrated)"), ("sw-band90", "90% band (re-calibrated)"),
         ], unit="UK real GDP, % change on a year earlier",
             notes=[f"Forecast made {data['generated']} from data through {data['data_edge']}."]),
-            chartkit.file_source((f"forecasts/rounds/{data['source_round']}/boe-svar.json",))),
-        f"<figcaption>Bands are raw posterior quantiles, not rescaled to measured coverage; the calibrated version, with the CPI fan, is on the <a href='/forecasts#open'>forecast record</a>."
+            chartkit.file_source((f"forecasts/rounds/{data['source_round']}/boe-svar.json", "forecasts/band_calibration.json"))),
+        f"<figcaption>Bands are re-calibrated: the model&rsquo;s own are widened or narrowed for how often past ones held. The 90% band <a href='/svar/validation#rolling'>may still be a little narrow</a>. The CPI fan is on the <a href='/forecasts#open'>forecast record</a>."
         f"<details class=\"expander\"><summary>Run details</summary><p>Live-facing forecast, distinct from the frozen 2024Q2 validation experiment. Data through {data['data_edge']}; forecast begins {data['forecast_start']}. Estimated on {data['estimation_sample'].replace('-', '&ndash;')}; a separate forecast run, {data['accepted']} of {data['draws']:,} posterior draws accepted, not the production estimation run behind the <a href='/svar/methodology'>methodology</a> and validation figures. {_shock_run_note(data)} Source: the archived round <a href='/forecasts/rounds/{data['source_round']}/boe-svar.json'><code>forecasts/rounds/{data['source_round']}/boe-svar.json</code></a>, shown through <code>papers/boe-svar/figures/current_forecast.json</code>.</p></details></figcaption>",
         "</figure>",
     ])

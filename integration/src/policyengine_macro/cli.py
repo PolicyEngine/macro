@@ -246,17 +246,23 @@ def compare(country, reform, models, year, as_json):
 @click.option("--price-passthrough", is_flag=True, default=False,
               help="Opt-in overlay for VREC/TXFUEL: pass the tax into CPI "
                    "(labelled judgement, off by default).")
+@click.option("--income-loss-response", is_flag=True, default=False,
+              help="Opt-in overlay for HHDI_ADDFACTOR/TYEM/EENIC/CGSB: households "
+                   "cut spending by 64p for each pound of income lost (labelled "
+                   "judgement, off by default).")
 @click.option("--obr-row", type=click.Choice(["tax", "welfare"]), default=None,
               help="For HHDI_ADDFACTOR: is the costing a tax or a benefit change? "
                    "Sets which OBR published figure is shown.")
 @click.option("--json", "as_json", is_flag=True, help="Emit JSON.")
-def obr_shock(var, shock, periods, name, investment_closure, price_passthrough, obr_row, as_json):
+def obr_shock(var, shock, periods, name, investment_closure, price_passthrough,
+              income_loss_response, obr_row, as_json):
     """Shock one OBR variable directly, in model units (escape hatch)."""
     try:
         res = core.obr_shock(
             var=var, shock=shock, periods=periods, name=name,
             investment_closure=investment_closure,
             price_passthrough=price_passthrough, obr_row=obr_row,
+            income_loss_response=income_loss_response,
         )
     except ValueError as e:
         # A refused input (bad periods, a misapplied overlay) is a usage
@@ -709,7 +715,10 @@ def forecast(horizons, draws, as_json):
     for key, label in [("gdp_growth_yoy", "YoY GDP growth (%)"),
                        ("cpi_inflation_yoy", "YoY CPI inflation (%)")]:
         click.echo(f"\n{label}")
-        click.echo(_table(res[key], ["quarter", "median", "lo68", "hi68", "lo90", "hi90"]))
+        click.echo(_table(res["calibrated_bands"][key],
+                          ["quarter", "median", "lo68", "hi68", "lo90", "hi90"]))
+    click.echo("\nBands are re-calibrated: widened or narrowed to match how often past "
+               "ones held. --json also has the model's own.")
 
 
 @main.command()

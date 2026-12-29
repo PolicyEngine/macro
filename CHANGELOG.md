@@ -17,6 +17,35 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 - **Unchanged:** the data store, the release digests, the forecasts and their scores, every page address and every JSON file. Core CPI, pay, vacancies, gilt yields, borrowing and debt are still stored, and each topic page still lists their files under "Data and sources".
 - `TRACKER_URL` in `economy/topics.py` is the one place the generators read the tracker's address from.
 
+### BoE SVAR: the unemployment test uses the published model
+
+- **`/svar/validation` and `/svar/methodology`:** the unemployment forecast's backtest now takes GDP from the published model, not from a version without Covid dummies (boe-var-model #69). On all targets its error is 0.95, 1.04, 1.21 and 1.22 times a no-change forecast's at one to four quarters, from 1.06, 1.33, 1.69 and 1.85. Its bands cover slightly less.
+- `boe_var` pinned to `8c509a3`. The code the hosted tools run is unchanged apart from an option that is off. No forecast, check or verdict changes.
+
+### Forecasts: a new unemployment round
+
+- **Round `2026-12-29`:** UK unemployment, 2026Q4 to 2027Q3, from the GDP paths of the 28 December round. It replaces the July round in the charts on `/forecasts` and `/economy/topics/jobs`. The July round stays archived and scored.
+- Its bands include the unemployment equation's own uncertainty, which July's left out. They still run narrow from two quarters ahead, and the pages say so.
+- `forecasts/make_unemployment_round.py` writes the round and refuses to overwrite one.
+
+### BoE SVAR: two forecast options tested together
+
+- **`/svar/validation#flat-path`** compares the published forecast with flat sterling and oil, the 2% inflation anchor, and both (boe-var-model #68). Both together lower the average error by about 7%, or 4% without sterling and oil, but miss a rule set beforehand: the UK CPI score two quarters ahead is 2.1% worse, against a limit of 2%. The published forecast is unchanged.
+- The section now uses the 2026Q3 data, like the rest of the page. It still showed the 50 forecast dates of an earlier commit.
+- **`/forecasts`** reads the unemployment bands' past coverage from the same stored results as `/svar/validation`. The two pages disagreed (22–48% against 19–46% for the 68% band).
+
+### OBR emulator: an opt-in response to income losses
+
+- **`obr_shock`** takes `income_loss_response` (`--income-loss-response`), off by default, for a household income shock. Where income falls, spending falls by 64p for each pound lost, a Bank of England survey average. A tax rise then costs 0.47 of GDP per pound in the first year, against 0.11 by default and the OBR's 0.33. The result says it is a judgement overlay.
+- **`/obr/validation`** shows the three side by side under the income tax limit.
+- No default, figure, check or verdict changes. `obr-macro-model` pinned to `a96b476` (obr-macroeconomic-model #112).
+
+### BoE SVAR: one set of forecast bands everywhere
+
+- **`/svar`, `/economy/topics/growth` and `/economy/topics/inflation`** now draw the re-calibrated bands that the home page and `/forecasts` already used. The same forecast was shown with two different ranges. Medians and archived rounds are unchanged. The unemployment satellite's bands stay raw and are labelled so.
+- **`forecast_uk`** returns `calibrated_bands` beside the model's own bands, with the same factors, and `pe-macro forecast` prints them. No existing key changes.
+- The coverage check on `/evaluation` scores the model's own bands and still fails.
+
 ### BoE SVAR: three checks lose their verdict
 
 - **`/evaluation`** goes from 14 passes, 7 fails and 4 without a verdict to 13, 5 and 7. One BoE SVAR row that passed and two that failed no longer get a verdict. No model, value or benchmark changed, so the lower number of fails is not an improvement.

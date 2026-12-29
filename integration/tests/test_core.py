@@ -1,6 +1,8 @@
 """Unit tests for the policyengine_macro adapters (small draws to keep runtime low)."""
 
 import json
+import sys
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -188,6 +190,10 @@ def test_svar_forecast_and_cache():
     row = res["gdp_growth_yoy"][0]
     assert row["lo90"] <= row["lo68"] <= row["median"] <= row["hi68"] <= row["hi90"]
     json.dumps(res)
+    wide = res["calibrated_bands"]["cpi_inflation_yoy"][3]
+    raw = res["cpi_inflation_yoy"][3]
+    assert wide["median"] == raw["median"]
+    assert wide["lo90"] < raw["lo90"] and wide["hi90"] > raw["hi90"]
     # Second call must hit the in-process cache (same object).
     assert core.svar_forecast(horizons=4, draws=100) is res
 
@@ -508,6 +514,34 @@ def test_svar_forecast_reports_simple_yoy_rates_not_log_differences(monkeypatch)
         assert row["median"] == pytest.approx(simple, abs=1e-3)
         assert row["lo90"] == pytest.approx(simple, abs=1e-3)
     assert "simple" in res["units"]
+
+
+def test_band_factors_are_the_ones_the_site_draws_with():
+    """The hosted tool and the site must widen the same forecast the same way."""
+    root = Path(__file__).resolve().parents[2]
+    published = json.loads((root / "forecasts" / "band_calibration.json").read_text())
+    assert core.SVAR_BAND_FACTORS == {
+        v: {lv: tuple(ks[f"h{h}"] for h in range(1, 9)) for lv, ks in levels.items()}
+        for v, levels in published["k"].items()
+    }
+    # And give the site's own numbers for the current round.
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    import chartkit
+
+    data = json.loads(
+        (root / "papers/boe-svar/figures/current_forecast.json").read_text()
+    )
+    site = chartkit.widened_forecast(
+        {"k": published["k"]}, data["forecast"], "current", data["data_edge"]
+    )
+    for variable in ("gdp", "cpi"):
+        rows = [{"quarter": q, **e[variable]} for q, e in data["forecast"].items()]
+        for row in core._calibrated_bands(rows, variable):
+            for edge in ("median", "lo68", "hi68", "lo90", "hi90"):
+                assert row[edge] == pytest.approx(
+                    site[row["quarter"]][variable][edge], abs=6e-4
+                )
 
 
 def test_shock_reading_softens_under_weak_identification():

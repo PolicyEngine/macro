@@ -11,14 +11,14 @@
       "country": "UK",
       "href": "/obr",
       "repo": "https://github.com/PolicyEngine/obr-macroeconomic-model",
-      "revision": "4ad63cf (October 2026 EFO, anchored, nominal-GDP pin; imports respond by default; Bank Rate rows are the OBR small model; rate, spending and tax rows run 2026-12-26 at 4b2c1bb, unchanged at 4ad63cf)"
+      "revision": "a96b476 (October 2026 EFO, anchored, nominal-GDP pin; imports respond by default; Bank Rate rows are the OBR small model; rate, spending and tax rows run 2026-12-26 at 4b2c1bb, unchanged at a96b476)"
     },
     "svar": {
       "name": "BoE SVAR",
       "country": "UK",
       "href": "/svar",
       "repo": "https://github.com/PolicyEngine/boe-var-model",
-      "revision": "767580e (prior corrected 25 Dec 2026; +100bp row from results/irf_reference.json: 10,000 draws, seed 20260812, 576 accepted, effective sample size 220.8)"
+      "revision": "8c509a3 (prior corrected 25 Dec 2026; +100bp row from results/irf_reference.json: 10,000 draws, seed 20260812, 576 accepted, effective sample size 220.8)"
     },
     "frb-us": {
       "name": "FRB/US",
@@ -166,15 +166,15 @@
             "text": "Moving the mortgage rate with Bank Rate at the listing's own 0.9 pass-through (the opt-in monetary_conditioning) gives −0.149% at the peak in the large model, below the range. So the two OBR models miss it on opposite sides.",
             "source": {
               "label": "obr-macroeconomic-model docs/monetary_conditioning.md",
-              "url": "https://github.com/PolicyEngine/obr-macroeconomic-model/blob/4ad63cf8a1d80b09037b91d54c420b1a27b6d876/docs/monetary_conditioning.md"
+              "url": "https://github.com/PolicyEngine/obr-macroeconomic-model/blob/a96b476cc0f973b0ee83ff317acd99fe0d0069ac/docs/monetary_conditioning.md"
             }
           },
           {
             "label": "What narrows the gap, BoE SVAR",
             "text": "Part of it is the replication, not the method. For a one-standard-deviation surprise (8bp on Bank Rate on impact in the Bank's paper, 8bp in the replication), the paper's GDP response is −0.12% on impact and fades to −0.07% by five years, while the replication's persists: −0.12% on impact, −0.12% at two years and −0.12% at five. The paper's medians are read from its figures. The row above is the same run, with the surprise normalised to 25bp on impact. Scaled to 100bp the same way, the paper's own figure is also above the 1999 range. Open.",
             "source": {
-              "label": "boe-var-model results/irf_vs_paper.md at 767580e",
-              "url": "https://github.com/PolicyEngine/boe-var-model/blob/767580e4d2e4959b9ecb787fbf4ba9a1d5213462/results/irf_vs_paper.md"
+              "label": "boe-var-model results/irf_vs_paper.md at 8c509a3",
+              "url": "https://github.com/PolicyEngine/boe-var-model/blob/8c509a388d9dd7aa6422866f657bffa74a080ade/results/irf_vs_paper.md"
             }
           }
         ]
@@ -199,7 +199,7 @@
             },
             "date": "2026-12-26",
             "adapter": "0.2.0",
-            "label": "local run of the code merged as obr-macroeconomic-model 4b2c1bb (October 2026 EFO), 2026-12-26; unchanged at 4ad63cf"
+            "label": "local run of the code merged as obr-macroeconomic-model 4b2c1bb (October 2026 EFO), 2026-12-26; unchanged at a96b476"
           },
           "rate_path": "+1pp held 4 quarters, then zero",
           "pp_quarters": 4.0,
@@ -238,8 +238,8 @@
               "shock": "UK monetary-policy shock normalised to +25bp on Bank Rate on impact (one s.d. is about 8bp), scaled ×4"
             },
             "date": "2026-12-25",
-            "source": "https://github.com/PolicyEngine/boe-var-model/blob/767580e4d2e4959b9ecb787fbf4ba9a1d5213462/results/irf_reference.json",
-            "label": "committed output at boe-var-model 767580e"
+            "source": "https://github.com/PolicyEngine/boe-var-model/blob/8c509a388d9dd7aa6422866f657bffa74a080ade/results/irf_reference.json",
+            "label": "committed output at boe-var-model 8c509a3"
           },
           "rate_path": "+25bp on impact, still +0.14pp at h = 12 (a unit root: the rate does not revert); about 2.5 pp-quarters over h = 0–8 per 25bp",
           "pp_quarters": null,
@@ -258,7 +258,7 @@
           "verdict": "off",
           "verdict_label": "Off, sign right",
           "reason": "At h = 8 GDP is −1.5% (scaled to 100bp) against the BoE's −0.2% to −0.35% after about a year: 4–7× the peak, or 2–3× per pp-quarter once the SVAR's longer rate path is allowed for. The effect is there on impact, is about the same at h = 8 and does not revert within 5 years (the rate path has a unit root), against the BoE's fullest effect after about a year.",
-          "draws": "The medians are from the published replication run: 10,000 posterior draws, seed 20260812, 576 accepted, importance-weighted, effective sample size 220.8 (results/irf_reference.json at 767580e). A one-standard-deviation surprise raises Bank Rate 8bp on impact and lowers GDP by 0.12% on impact and 0.12% at h = 8; the row divides the median responses by the median Bank Rate response. The paper's own median, read from its Figure 3, is −0.12% on impact, fading to −0.07% by h = 20 (results/irf_vs_paper.md). Before the prior was corrected on 25 Dec 2026 the published run read −1.7% for GDP and −2.5% for the CPI level (boe-var-model #57). The 68% band for GDP now includes zero from two quarters after the shock.",
+          "draws": "The medians are from the published replication run: 10,000 posterior draws, seed 20260812, 576 accepted, importance-weighted, effective sample size 220.8 (results/irf_reference.json at 8c509a3). A one-standard-deviation surprise raises Bank Rate 8bp on impact and lowers GDP by 0.12% on impact and 0.12% at h = 8; the row divides the median responses by the median Bank Rate response. The paper's own median, read from its Figure 3, is −0.12% on impact, fading to −0.07% by h = 20 (results/irf_vs_paper.md). Before the prior was corrected on 25 Dec 2026 the published run read −1.7% for GDP and −2.5% for the CPI level (boe-var-model #57). The 68% band for GDP now includes zero from two quarters after the shock.",
           "issue": "boe-11"
         },
         {
@@ -488,7 +488,7 @@
             },
             "date": "2026-12-26",
             "adapter": "0.2.0",
-            "label": "local run of the code merged as obr-macroeconomic-model 4b2c1bb (October 2026 EFO), 2026-12-26; unchanged at 4ad63cf"
+            "label": "local run of the code merged as obr-macroeconomic-model 4b2c1bb (October 2026 EFO), 2026-12-26; unchanged at a96b476"
           },
           "gdp": {
             "value": 0.982,
@@ -614,7 +614,7 @@
             },
             "date": "2026-12-26",
             "adapter": "0.2.0",
-            "label": "local run of the code merged as obr-macroeconomic-model 4b2c1bb (October 2026 EFO), 2026-12-26; unchanged at 4ad63cf"
+            "label": "local run of the code merged as obr-macroeconomic-model 4b2c1bb (October 2026 EFO), 2026-12-26; unchanged at a96b476"
           },
           "linearity": "Peak GDP: −0.245 at 25bp, −0.982 at 100bp, −1.964 at 200bp, proportional apart from rounding. In the large model, per 100bp: 0.0428, 0.0422 and 0.0417.",
           "solver": "the OBR's small model, solved directly; the large model's runs converged in all 12 quarters",
@@ -742,7 +742,7 @@
             },
             "date": "2026-12-26",
             "adapter": "0.2.0",
-            "label": "local run of the code merged as obr-macroeconomic-model 4b2c1bb (October 2026 EFO), 2026-12-26; unchanged at 4ad63cf"
+            "label": "local run of the code merged as obr-macroeconomic-model 4b2c1bb (October 2026 EFO), 2026-12-26; unchanged at a96b476"
           },
           "experiment": "CGG +£7,000m a quarter (about 1.0% of GDP) for 4 quarters",
           "gdp": {
@@ -1004,7 +1004,7 @@
             },
             "date": "2026-12-26",
             "adapter": "0.2.0",
-            "label": "local run of the code merged as obr-macroeconomic-model 4b2c1bb (October 2026 EFO), 2026-12-26; unchanged at 4ad63cf"
+            "label": "local run of the code merged as obr-macroeconomic-model 4b2c1bb (October 2026 EFO), 2026-12-26; unchanged at a96b476"
           },
           "multiplier": "0.15 at q4, rising to 0.26 by q12, in current prices, the basis of the OBR's 0.3 and of the Overview (0.14 and 0.23 in real GDP)",
           "verdict": "off",
@@ -1143,8 +1143,8 @@
               "shock": "oil +$10/bbl"
             },
             "date": "2026-12-14",
-            "source": "https://github.com/PolicyEngine/obr-macroeconomic-model/blob/4ad63cf8a1d80b09037b91d54c420b1a27b6d876/docs/transmission_audit.md",
-            "label": "committed output, docs/transmission_audit.md at obr-macroeconomic-model 4ad63cf (regenerated under the default closure, obr-macroeconomic-model #91)"
+            "source": "https://github.com/PolicyEngine/obr-macroeconomic-model/blob/a96b476cc0f973b0ee83ff317acd99fe0d0069ac/docs/transmission_audit.md",
+            "label": "committed output, docs/transmission_audit.md at obr-macroeconomic-model a96b476 (regenerated under the default closure, obr-macroeconomic-model #91)"
           },
           "gdp": {
             "value": 0.0,

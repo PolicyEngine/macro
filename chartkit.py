@@ -214,6 +214,32 @@ def band_factors(calibration: dict, variable: str, round_id: str) -> dict[str, d
     return calibration["k"][variable]
 
 
+def widened_forecast(calibration: dict, forecast: dict, round_id: str, data_edge: str) -> dict:
+    """A round's GDP and CPI forecast with its bands re-calibrated, medians unchanged.
+
+    Each band edge moves away from the median by the factor measured for that
+    horizon; horizons past the last one measured keep its factor. The archived
+    round is not modified: this returns a new mapping, for drawing.
+    """
+    def index(quarter: str) -> int:
+        return int(quarter[:4]) * 4 + int(quarter[5])
+
+    out = {}
+    for quarter, entry in forecast.items():
+        out[quarter] = dict(entry)
+        for variable in ("gdp", "cpi"):
+            if variable not in entry:
+                continue
+            k, row = band_factors(calibration, variable, round_id), dict(entry[variable])
+            h = min(max(index(quarter) - index(data_edge), 1), len(k["68"]))
+            for level in ("68", "90"):
+                for edge in ("lo", "hi"):
+                    raw = row[edge + level]
+                    row[edge + level] = row["median"] + (raw - row["median"]) * k[level][f"h{h}"]
+            out[quarter][variable] = row
+    return out
+
+
 def file_source(local: tuple[str, ...], upstream: tuple[str, str, str] | None = None, note: str = "") -> str:
     """The source line of a chart drawn from committed files, every file a link.
 

@@ -43,10 +43,23 @@ def _latest_round() -> Path:
     return candidates[-1]
 
 
+def held(level: int, kind: str) -> str:
+    """Share of outturns inside bands of this kind, 1 to 4 quarters ahead, from
+    the pinned model's backtest (the figures /svar/validation uses)."""
+    block = json.loads((ROOT / "evaluation/sources/boe-svar/unemployment_satellite_validation.json").read_text())
+    cells = block["band_coverage"]["ex_covid_targets"][kind][str(level)]
+    values = [100 * cells[f"h{h}"]["coverage"] for h in range(1, 5)]
+    return f"{min(values):.0f}–{max(values):.0f}%"
+
+
 def render() -> str:
     """Fan chart of the archived unemployment medians with 68/90% bands."""
     src = _latest_round()
     rnd = json.loads(src.read_text())
+    # Rounds before 29 December 2026 left out the equation's own uncertainty.
+    joint = rnd.get("bands") == "joint"
+    kind = "joint" if joint else "gdp_only"
+    carries = "GDP and equation uncertainty" if joint else "GDP uncertainty only"
     rows = [
         {"period": period, **block["unemployment"]}
         for period, block in sorted(rnd["forecast"].items())
@@ -120,11 +133,13 @@ def render() -> str:
             # The home of the measured coverage figures on this page: the
             # limits list links here instead of restating them.
             '      <p class="chart-intro" id="unemployment-bands">Unemployment, satellite round '
-            f"{src.parent.name}; no official path to overlay. Bands carry GDP "
-            "uncertainty only and run narrow: in a "
+            f"{src.parent.name}; no official path to overlay. Bands carry "
+            f"{carries} and {'still ' if joint else ''}run narrow: in a "
             '<a href="/svar/validation#rolling">backtest</a> excluding Covid quarters, '
-            "68% bands built this way held 22–48% of outturns and 90% bands 30–61% "
-            '(<a href="/glossary#coverage">coverage</a>: the share inside a band).</p>',
+            f"68% bands built this way held {held(68, kind)} of outturns and 90% bands {held(90, kind)} "
+            '(<a href="/glossary#coverage">coverage</a>: the share inside a band).'
+            + (f" Bands like July's, with GDP uncertainty only, held {held(68, 'gdp_only')} "
+               f"and {held(90, 'gdp_only')}." if joint else "") + "</p>",
             '      <figure class="vchart-figure">',
             # Same footer as the GDP and CPI fans: one "Details" disclosure
             # holding the archived numbers and the full source line.
@@ -146,8 +161,8 @@ def render() -> str:
                 "</svg>",
             ]), legend=[
                 ("ln-s1", "BoE SVAR unemployment satellite median"),
-                ("sw-band68", "68% band (GDP uncertainty only)"),
-                ("sw-band90", "90% band (GDP uncertainty only)"),
+                ("sw-band68", f"68% band ({carries})"),
+                ("sw-band90", f"90% band ({carries})"),
                 *([("sw-dot-out", "ONS outturn")] if dots else []),
             ], unit="UK unemployment rate, %", y_gutter=True,
                source_short=f"BoE SVAR unemployment satellite, {chartkit.short_date(src.parent.name)} · ONS",
@@ -155,18 +170,18 @@ def render() -> str:
                        f'{src.parent.name}/{src.name}">{src.parent.name}/{src.name}</a>'
                        + ('; outturn, ONS series MGSX from the <a href="/economy#data">data store</a>'
                           if dots else ""))),
-                chartkit.fan_plot(rows, median_name="BoE SVAR unemployment satellite median", band_note="(GDP uncertainty only)",
+                chartkit.fan_plot(rows, median_name="BoE SVAR unemployment satellite median", band_note=f"({carries})",
                                   dots=[(rows[i]["period"], v) for i, v in dots], y_range=(lo, hi),
                                   dots_name=("ONS outturn (published after the round)"
                                              if all(seen[rows[i]["period"]][0] > src.parent.name for i, _ in dots)
                                              else "ONS outturn"))),
-                _table(src, rows)),
+                _table(src, rows, carries)),
             "      </figure>",
         ]
     )
 
 
-def _table(src: Path, rows: list[dict]) -> str:
+def _table(src: Path, rows: list[dict], carries: str) -> str:
     """The fan's own numbers, quarter by quarter, exactly as archived."""
 
     def pc(v: float) -> str:
@@ -183,7 +198,7 @@ def _table(src: Path, rows: list[dict]) -> str:
     )
     return f"""      <div class="table-scroll">
         <table>
-          <caption>BoE SVAR unemployment satellite, round {src.parent.name}: UK unemployment rate, %. Bands as archived (GDP uncertainty only).</caption>
+          <caption>BoE SVAR unemployment satellite, round {src.parent.name}: UK unemployment rate, %. Bands as archived ({carries}).</caption>
           <thead><tr><th scope="col">Quarter</th><th scope="col">Median</th><th scope="col">68% band</th><th scope="col">90% band</th></tr></thead>
           <tbody>
 {body}
