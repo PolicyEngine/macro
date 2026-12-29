@@ -166,7 +166,7 @@ EVIDENCE_ROOTS = {"papers", "reports"}
 # Display names used in the pathway line and the footer directory.
 PAGE_NAMES = {
     # The two country data hubs. Named for the job they do inside Forecasts —
-    # the series, the long view and the provenance the record is scored on —
+    # the topics, the series and the provenance the record is scored on —
     # rather than for the URL segment they still live under.
     "/economy": "UK data",
     # Nested topic pages: without these the crumb falls back to

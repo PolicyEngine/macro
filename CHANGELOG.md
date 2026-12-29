@@ -10,6 +10,13 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### Headline figures and their history move to the economy tracker
+
+- **Topic pages (UK and US):** the "Where it stands" tiles and "How it moved" are gone. One line above the model view gives the reading the model is about (GDP growth, CPI inflation, unemployment, or the policy rate), with its vintage and a link to the [economy tracker](https://country-diagnostic.vercel.app/economy-tracker/uk). Public finances has the link only. Links to `#stands` still work.
+- **`/economy` and `/economy/us`:** the "long view" charts are replaced by a link to the tracker. `#trends` and the old `/economy/trends` addresses still land there.
+- **Unchanged:** the data store, the release digests, the forecasts and their scores, every page address and every JSON file. Core CPI, pay, vacancies, gilt yields, borrowing and debt are still stored, and each topic page still lists their files under "Data and sources".
+- `TRACKER_URL` in `economy/topics.py` is the one place the generators read the tracker's address from.
+
 ### OBR emulator: the OBR's published effect comes first
 
 - **`obr_shock` and `score_reform` (OBR)** return `obr_published`, the OBR's own November 2023 multiplier times the shock, before the model's figures. The CLI and `/obr` lead with it. It matches the OBR by construction and is not a validation.
