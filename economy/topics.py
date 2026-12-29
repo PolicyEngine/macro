@@ -1252,12 +1252,37 @@ def rates_hook() -> str:
     )
 
 
+def gilt_line() -> str:
+    """The 5- and 20-year gilt yields, which the economy tracker does not show.
+
+    Each with its move over five observations, the comparison the page has
+    always made for these daily series. The 10-year yield is on the tracker.
+    """
+    parts = []
+    for years in (5, 20):
+        series = load(f"uk_gilt_{years}y")
+        now, before = series["observations"][-1], series["observations"][-6]
+        gap = f"{now['value'] - before['value']:+.3f}pp".replace("-", MINUS)
+        parts.append(
+            f"<strong>{years}-year gilt yield: {now['value']:.2f}%</strong> on "
+            f"{esc(period_label(now['period']))}, {gap} since "
+            f"{esc(period_label(before['period']))} ({esc(series['source'])} "
+            f"{esc(series['cdid'])}, vintage {esc(period_label(series['vintage']))})."
+        )
+    return (
+        f'    <p class="link-row" id="gilts">{site_nav.icon("activity", 16)}'
+        f'<span>{" ".join(parts)} Every daily value is in the '
+        '<a href="#data">stored files</a>.</span></p>'
+    )
+
+
 def rates_model() -> str:
     svar = MODELS["boe-svar"]
     microsim = MODELS["pe-microsim"]
     og = MODELS["og-uk"]
     frbus = MODELS["frb-us"]
-    return f"""    <div class="prose">
+    return f"""{gilt_line()}
+    <div class="prose">
       <p class="model-chips"><span class="mchip mchip-none">{site_nav.icon("x-circle", 14)}No forecast</span><span class="mchip-t">No model in this suite forecasts Bank Rate or gilt yields.</span></p>
       <details class="about tg-layers"><summary>What each model covers instead</summary>
 {limits_list([
@@ -2638,7 +2663,7 @@ UK_TOPICS = [
         "series_phrase": "official Bank Rate and the 5-, 10- and 20-year nominal par gilt yields",
         "series": ("uk_bank_rate", "uk_gilt_5y", "uk_gilt_10y", "uk_gilt_20y"),
         "reading": ("uk_bank_rate", None, "Bank Rate"),
-        "tracker": ("money_housing", "Interest rates and their history"),
+        "tracker": ("money_housing", "Bank Rate and the 10-year gilt yield, with their history,"),
         "hook": rates_hook,
         "method_note": (
             "Bank of England daily observations, to the precision the Bank "
@@ -2955,7 +2980,7 @@ SHORT_LEDES = {
     ("uk", "growth"): "UK output now, and the model's near-term path.",
     ("uk", "inflation"): "UK CPI now, and the model's path.",
     ("uk", "jobs"): "UK unemployment now, and the model's path.",
-    ("uk", "rates"): "Bank Rate now, and what the models leave out.",
+    ("uk", "rates"): "Bank Rate and gilt yields now, and what the models leave out.",
     ("uk", "public-finances"): "What the models can say about UK borrowing.",
     ("uk", "reform"): "Score a UK tax or benefit reform: static cost first, then macro feedback.",
     ("us", "growth"): "US output now, and what the US models can say.",

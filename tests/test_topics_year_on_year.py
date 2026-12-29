@@ -125,3 +125,12 @@ def test_every_data_topic_links_to_its_tracker_tab(topic):
     assert f'href="{topics.TRACKER_URL}/{topic["country"]}?tab={topic["tracker"][0]}"' in line
     # Every page but public finances carries one reading with its vintage.
     assert ("vintage" in line) == ("reading" in topic)
+
+
+def test_rates_page_keeps_the_gilt_yields_the_tracker_does_not_show():
+    page = topics.page(topics.TOPIC_BY_SLUG[("uk", "rates")])
+    for years in (5, 20):
+        series = topics.load(f"uk_gilt_{years}y")
+        now = series["observations"][-1]
+        assert f"{years}-year gilt yield: {now['value']:.2f}%</strong>" in page
+        assert f"{series['cdid']}, vintage {topics.period_label(series['vintage'])}" in page
