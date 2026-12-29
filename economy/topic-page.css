@@ -1,11 +1,10 @@
 /* Topic pages (economy/topics.py page()): progressive disclosure.
-   Visible: lede, stat tiles, the model view with its chart. Everything else
+   Visible: lede, the one reading, the model view with its chart. Everything else
    sits in the shared .xp expanders. Tokens only. */
 .economy-page .xp-stack { background: none; border: 0; box-shadow: none; padding: 0; display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
 /* minmax(0, 1fr): a grid item's default min-width is its content, so one long command line in
    "Run it yourself" widened the whole page (to 1,563px on a phone) when the expander opened. */
 .economy-page .xp-stack::before, .economy-page .xp-stack::after { content: none !important; display: none !important; }
-.economy-page .xp-list { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: var(--fs-ab-small, 14px); color: var(--text-body); }
 .economy-page .xp-body .prose { max-width: none; }
 .economy-page .hero .lede { margin-top: 16px; }
 .economy-page details.about { margin-top: 12px; }
@@ -25,19 +24,6 @@
 .economy-subnav .economy-topics a[href$="/topics/public-finances"]::before, .topics-pop a[href$="/topics/public-finances"]::before { content: ""; --tab-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cellipse cx='12' cy='5' rx='9' ry='3'/%3E%3Cpath d='M3 5v14a9 3 0 0 0 18 0V5'/%3E%3Cpath d='M3 12a9 3 0 0 0 18 0'/%3E%3C/svg%3E"); }
 .economy-subnav .economy-topics a[href$="/topics/reform"]::before, .topics-pop a[href$="/topics/reform"]::before { content: ""; --tab-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v18'/%3E%3Cpath d='M7 21h10'/%3E%3Cpath d='M3 7h18'/%3E%3Cpath d='m6 7-3 8a3 3 0 0 0 6 0Z'/%3E%3Cpath d='m18 7-3 8a3 3 0 0 0 6 0Z'/%3E%3C/svg%3E"); }
 
-/* stat tiles: value, label, change chip; metadata in an info popover */
-.economy-page .tp-stat { position: relative; gap: 4px; }
-.economy-page .tp-stat .stat-label { display: flex; align-items: center; gap: 6px; }
-.economy-page .stat-meta { position: relative; display: inline-flex; }
-.economy-page .stat-meta > summary { list-style: none; cursor: pointer; display: inline-flex; color: var(--text-faint); }
-.economy-page .stat-meta > summary::-webkit-details-marker { display: none; }
-.economy-page .stat-meta > summary svg { width: 14px; height: 14px; }
-.economy-page .stat-meta-pop { position: absolute; z-index: 5; top: 22px; left: -8px; width: max-content; max-width: 260px; padding: 10px 12px;
-  background: var(--surface-card); border: 1px solid var(--hairline); border-radius: 8px; box-shadow: 0 6px 18px rgba(17,24,39,.08);
-  font-size: var(--fs-ab-cap, 13px); line-height: 1.5; color: var(--text-body); font-weight: 400; }
-.economy-page .tp-stat .stat-sub { display: flex; align-items: center; gap: 8px; font-size: var(--fs-ab-cap, 13px); color: var(--text-faint); }
-.economy-page .stat-chg { display: inline-flex; align-items: center; gap: 3px; padding: 1px 8px; border-radius: 999px; background: var(--surface-sunken);
-  font-size: 12px; font-weight: 600; color: var(--text-strong); font-variant-numeric: tabular-nums; }
 /* models: chip row, amber verdict chip, link row */
 .economy-page .model-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; }
 .economy-page .mchip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--surface-tint);
@@ -76,15 +62,11 @@
 .economy-page details.about > summary::before { background: var(--teal-700) !important; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4'/%3E%3Cpath d='M12 8h.01'/%3E%3C/svg%3E") center / 14px no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4'/%3E%3Cpath d='M12 8h.01'/%3E%3C/svg%3E") center / 14px no-repeat;
   box-shadow: none; width: 18px; height: 18px; border-radius: 0; }
 .economy-page .mchip-none { background: var(--surface-sunken); color: var(--text-strong); }
-.economy-page .tp-stat .stat-sub { flex-wrap: nowrap; white-space: nowrap; }
 .economy-page .tp-next h2 { display: flex; align-items: center; gap: 12px; }
 .economy-page .tp-next h2::before { content: ""; width: 32px; height: 32px; border-radius: 50%; background: var(--surface-tint) center / 16px no-repeat; background-image: none;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 22%, transparent); -webkit-mask: none; }
 @media (max-width: 600px) {
   .economy-page .verdict-chip { display: flex; border-radius: 12px; }
-}
-@media (max-width: 480px) {
-  .economy-page .stat-row { grid-template-columns: minmax(0, 1fr) !important; }
 }
 
 /* per-type toggle icons; Read next icon */
@@ -101,8 +83,6 @@
 .economy-page .icon-items li { display: flex; align-items: flex-start; gap: 10px; font-size: var(--fs-ab-small, 14px); line-height: 1.5; color: var(--text-body); }
 .economy-page .ii-ic { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: var(--surface-tint); color: var(--teal-700); }
 .economy-page .ii-ic svg { width: 14px; height: 14px; }
-.economy-page .stat-ic { display: inline-grid; color: var(--text-faint); }
-.economy-page .stat-ic svg { width: 14px; height: 14px; }
 .economy-page .link-row span { color: var(--text-muted); }
 /* capability cards: one fact per row */
 .economy-page .economy-stat dl { display: grid; gap: 6px; margin: 10px 0 0; }
@@ -116,6 +96,9 @@
 .economy-page .xp-stack, .economy-page .tp-next { border: 0 !important; box-shadow: none !important; padding: 0 !important; background: none !important; }
 .economy-page .xp-stack::before, .economy-page .xp-stack::after, .economy-page .tp-next::before, .economy-page .tp-next::after { content: none !important; display: none !important; }
 .economy-page #stands > :last-child { margin-bottom: 0; }
+/* the one reading above the model view; a link to #stands lands with the section heading in view */
+.economy-page p#stands, .economy-page p#gilts { align-items: flex-start; margin-bottom: 16px; scroll-margin-top: calc(var(--sticky-top) + 120px); }
+.economy-page p#stands svg, .economy-page p#gilts svg { margin-top: 3px; }
 .economy-page .vchart-figure { overflow: hidden; }
 @media (max-width: 768px) {
   .economy-page main > section.band:not(.xp-stack):not(.tp-next):not(.hero) > :not(.band-head) { margin-left: 16px; margin-right: 16px; }
@@ -135,9 +118,6 @@
 .economy-page .tp-h1 .tp-icon { color: var(--teal-700); flex: none; }
 .economy-page .tp-h1 { display: inline-flex !important; align-items: center; gap: 10px; }
 .economy-page .tp-h1 .tp-icon { width: 22px; height: 22px; }
-/* info popovers stay inside their tile at every width */
-.economy-page .tp-stat .stat-meta { position: static; }
-.economy-page .tp-stat .stat-meta-pop { left: 12px; right: 12px; top: 40px; width: auto; max-width: none; }
 /* reform routes: three cards, stacked on phones */
 .economy-page .rt-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .economy-page .rt-card { display: flex; flex-direction: column; gap: 6px; padding: 16px; border: 1px solid var(--hairline); border-radius: 12px; background: var(--surface-card); }

@@ -191,7 +191,7 @@ python3 -m http.server 8000   # then open http://localhost:8000/
 | `us-hank/` | model 05 — the US two-asset HANK model: stylized shocks, sequence-space solution |
 | `olg/` | model 06 — the OG-UK overlapping-generations model (`psl-og`): install, quickstart, options, shocks, outputs |
 | ↳ `<model>/methodology/`, `<model>/validation/`, `<model>/code/` | every model page carries the same three sub-pages — 6 × 4 = 24 pages |
-| `economy/` | the UK economy — indicators, markets, trends, releases, and the topic directory |
+| `economy/` | the UK data hub: the topic directory, the data store and releases (headline figures and charts are on the economy tracker) |
 | `economy/us/` | the same for the US |
 | `economy/topics/<topic>/` | six question-first entry pages: `growth`, `inflation`, `jobs`, `rates`, `public-finances`, `reform` |
 | `forecasts/` | the forecast track record, plus the data store (`#data`) and the release notes index (`#notes`) |

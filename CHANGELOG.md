@@ -10,6 +10,13 @@ heading here; `tests/test_repo_hygiene.py` asserts that they do.
 
 ## [Unreleased]
 
+### Headline figures and their history move to the economy tracker
+
+- **Topic pages (UK and US):** the "Where it stands" tiles and "How it moved" are gone. One line above the model view gives the reading the model is about (GDP growth, CPI inflation, unemployment, or the policy rate), with its vintage and a link to the [economy tracker](https://country-diagnostic.vercel.app/economy-tracker/uk). Public finances has the link only. UK rates also keeps the 5- and 20-year gilt yields, which the tracker does not show. Links to `#stands` still work.
+- **`/economy` and `/economy/us`:** the "long view" charts are replaced by a link to the tracker. `#trends` and the old `/economy/trends` addresses still land there.
+- **Unchanged:** the data store, the release digests, the forecasts and their scores, every page address and every JSON file. Core CPI, pay, vacancies, gilt yields, borrowing and debt are still stored, and each topic page still lists their files under "Data and sources".
+- `TRACKER_URL` in `economy/topics.py` is the one place the generators read the tracker's address from.
+
 ### BoE SVAR: the unemployment test uses the published model
 
 - **`/svar/validation` and `/svar/methodology`:** the unemployment forecast's backtest now takes GDP from the published model, not from a version without Covid dummies (boe-var-model #69). On all targets its error is 0.95, 1.04, 1.21 and 1.22 times a no-change forecast's at one to four quarters, from 1.06, 1.33, 1.69 and 1.85. Its bands cover slightly less.

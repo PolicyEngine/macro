@@ -1925,13 +1925,6 @@ h3 { color: var(--text-strong); font-weight: 600; }
 .economy-stat dt { color: var(--paper-faint); }
 .economy-stat dd { color: var(--paper); margin: 0; text-align: right; }
 .economy-stat dd a { color: inherit; }
-.economy-method {
-  color: var(--paper-faint);
-  font-size: var(--fs-body-sm);
-  max-width: none;
-  margin-top: var(--s-5);
-}
-.economy-figure-grid,
 .economy-model-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1940,15 +1933,6 @@ h3 { color: var(--text-strong); font-weight: 600; }
   margin: var(--s-6) auto 0;
   padding: 0 var(--gutter);
 }
-.economy-figure {
-  min-width: 0;
-  margin: 0;
-  padding: var(--s-4);
-  border: 1px solid var(--line-soft);
-  border-radius: var(--radius);
-  background: var(--surface);
-}
-.economy-figure svg { display: block; width: 100%; height: auto; }
 .economy-chart-grid { stroke: var(--line-soft); stroke-width: 1; }
 .economy-chart-line {
   fill: none;
@@ -1965,20 +1949,6 @@ h3 { color: var(--text-strong); font-weight: 600; }
 .economy-chart-value {
   fill: var(--paper);
   font: 600 var(--fs-body-sm)/1 var(--mono);
-}
-.economy-figure figcaption { display: grid; gap: 7px; padding: 0 8px 8px; }
-.economy-figure figcaption strong {
-  color: var(--paper);
-  font: 600 var(--fs-body)/1.35 var(--display);
-}
-.economy-figure figcaption span {
-  color: var(--paper-faint);
-  font-size: var(--fs-body-sm);
-  line-height: 1.45;
-}
-.economy-figure figcaption a {
-  color: var(--brand-strong);
-  font: var(--fs-label)/1.4 var(--mono);
 }
 .economy-model-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .economy-model-card {
@@ -2107,20 +2077,6 @@ h3 { color: var(--text-strong); font-weight: 600; }
   gap: var(--s-5);
   max-width: 980px;
 }
-.trends-grid .economy-figure {
-  display: grid;
-  grid-template-columns: minmax(0, 1.75fr) minmax(210px, .65fr);
-  align-items: center;
-  gap: clamp(18px, 4vw, 46px);
-  padding: clamp(18px, 3vw, 32px);
-}
-.trends-grid .economy-figure figcaption {
-  align-content: center;
-  padding: 0;
-}
-.trends-grid .economy-figure figcaption strong {
-  font-size: var(--fs-h3-sm);
-}
 .trends-related {
   display: grid;
   grid-template-columns: minmax(220px, .7fr) minmax(280px, 1fr) auto;
@@ -2146,11 +2102,6 @@ h3 { color: var(--text-strong); font-weight: 600; }
 }
 .trends-related p { margin: 0; color: var(--paper-dim); }
 .trends-related .btn { white-space: nowrap; }
-.trends-page .economy-method {
-  max-width: 980px;
-  margin-right: auto;
-  margin-left: auto;
-}
 .economy-source-detail {
   margin-block: var(--s-5);
   border-top: 1px solid var(--line-soft);
@@ -2165,7 +2116,6 @@ h3 { color: var(--text-strong); font-weight: 600; }
 
 @media (max-width: 900px) {
   .economy-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .economy-figure-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 700px) {
@@ -2173,7 +2123,6 @@ h3 { color: var(--text-strong); font-weight: 600; }
   .economy-model-grid { grid-template-columns: 1fr; }
   .economy-trends-directory { grid-template-columns: 1fr; }
   .economy-trends-card dl { grid-template-columns: 1fr; }
-  .trends-grid .economy-figure { grid-template-columns: 1fr; gap: 8px; }
   .trends-related { grid-template-columns: 1fr; }
   .trends-related .btn { justify-self: start; }
   .contact-grid { grid-template-columns: 1fr; }
@@ -5527,12 +5476,6 @@ a .model-id, a:hover .model-id { text-decoration: none; display: inline-block; }
   .band table.t-stack.scoreboard td[colspan] { padding-left: 0; }
   .sb-strip { margin-top: 4px; }
 }
-/* /economy long view: three small multiples, title first, no frame inside the section card */
-.band .economy-figure { padding: 0; border: 0; border-radius: 0; background: none; }
-.band .economy-figure-grid { padding: 0; column-gap: var(--s-6); }
-.band .economy-figure figcaption { padding: 0 0 var(--s-2); gap: 2px; }
-.band .economy-figure figcaption strong { color: var(--text-strong); font: 600 var(--fs-body)/1.35 var(--body); }
-.band .economy-figure figcaption span { color: var(--text-muted); font-size: var(--fs-small); }
 /* tables in the generated topic and data pages: tighter rhythm inside a card */
 .economy-page .band .table-scroll { margin: var(--s-3) 0 var(--s-4); }
 .economy-page .band .prose > .table-scroll:first-child { margin-top: 0; }
@@ -5542,7 +5485,6 @@ a .model-id, a:hover .model-id { text-decoration: none; display: inline-block; }
 .digest-table thead th.num { text-align: right; }
 .band h3[id$="-series"] { margin: var(--s-5) 0 0; }
 .band h3[id$="-series"] + .table-scroll { margin-top: var(--s-2); }
-@media (min-width: 900px) { .band .economy-figure figcaption span { min-height: 2.9em; } }
 @media (max-width: 700px) { .fc-vmet .stat-row > .stat:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 /* /forecasts "Beyond the record" routes: names never break mid-id, the command gets the room */
 .route-table td:nth-child(2) a { white-space: nowrap; }
@@ -7863,7 +7805,7 @@ main > section:not(.hero):not(.lp-hero) + section.band:has(> .sh:first-child) { 
 main section.band.band-alt, main section.band.cmp-q { padding-left: 0; padding-right: 0; }
 main .fc-note-row { padding-left: 0; margin-left: 0; }
 main section.band.band-alt > .band-head, main section.band.cmp-q > .band-head { margin-left: 0; margin-right: 0; }
-main p.economy-method, main > .band > p.callout.callout-warn, main .cmp-intro p.callout { margin-left: 0; margin-right: 0; }
+main > .band > p.callout.callout-warn, main .cmp-intro p.callout { margin-left: 0; margin-right: 0; }
 /* Section pages (sub-nav present) and the compare page: bare bands keep no
    inner inset, so headings and content share the column edge. */
 body:has(.sn3) main section.band, main section.band.cmp-q, main section.band.cmp-pick { padding-left: 0 !important; padding-right: 0 !important; }
@@ -8211,7 +8153,7 @@ main :is(.where-next .chip-row > a, .tp-next .tp-chips > a, .where-next .entry-g
    ===================================================================== */
 :is(.icon-tile, .icon-badge, .sh-icon, .xp-ic, .qc-ic, .uc-ic, .mx-ic, .use-ic, .hub-ic, .hub2-micro-ic,
     #compare .row-ico, .row-ico, .h-ic, .step-ic, .prompt-ic, .cap-mic, .fc-h-ic, .fc-li-ic, .fc-badge, .fc-th-ic,
-    .tp-h-ic, .ii-ic, .stat-ic, .limits-ic, .mh-icon, .use-page .h-ic, .lp-score-head .icon-tile,
+    .tp-h-ic, .ii-ic, .limits-ic, .mh-icon, .use-page .h-ic, .lp-score-head .icon-tile,
     .lp-model .icon-tile, .mc-card .icon-tile, .ct-card .icon-tile, .pp-ic) {
   background: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important;
   padding: 0 !important; color: var(--ab-teal-700);

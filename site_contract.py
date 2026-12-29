@@ -63,20 +63,23 @@ def check_public_model_inventory() -> None:
 def check_economy_navigation() -> None:
     failures: list[str] = []
     overview_routes = {
-        "economy/index.html": "economy-trends-figures",
-        "economy/us/index.html": "us-economy-trends-figures",
+        "economy/index.html": "economy-tracker",
+        "economy/us/index.html": "us-economy-tracker",
     }
-    for path, trends_marker in overview_routes.items():
+    for path, tracker_marker in overview_routes.items():
         page = _read(path)
         for href in ('href="/economy"', 'href="/economy/us"'):
             if href not in page:
                 failures.append(f"{path}: missing country link {href}")
         if 'id="trends"' not in page:
             failures.append(f"{path}: missing in-page Trends section")
-        if f"<!-- {trends_marker}:begin -->" not in page:
-            failures.append(f"{path}: missing generated trends block {trends_marker}")
-        if page.count('class="economy-figure"') != 3:
-            failures.append(f"{path}: expected three generated trend figures")
+        # The headline charts moved to the economy tracker; the section that
+        # held them (#trends, a redirect target) has to link there. The address
+        # itself is TRACKER_URL in economy/topics.py, not repeated here.
+        block = page.partition(f"<!-- {tracker_marker}:begin -->")[2]
+        block = block.partition(f"<!-- {tracker_marker}:end -->")[0]
+        if 'href="https://' not in block:
+            failures.append(f"{path}: no economy tracker link in {tracker_marker}")
         for retired in ('href="/economy/trends"', 'href="/economy/us/trends"'):
             if retired in page:
                 failures.append(f"{path}: links to retired Trends page {retired}")

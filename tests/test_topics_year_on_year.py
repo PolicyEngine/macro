@@ -97,10 +97,13 @@ def test_us_inflation_note_survives_a_newest_month_with_no_year_earlier(october_
         assert f"{invented:.1f}%" not in note
 
 
-def test_us_inflation_card_names_the_month_its_rate_is_for(october_cpi):
-    card = topics.stat_card(october_cpi, "yoy")  # raised RuntimeError before the fix
-    assert '<span class="stat-sub">Sep 2026' in card  # the tile face names its month in the reader format
-    assert "2026-10, has no year-on-year rate here" in card
+def test_us_inflation_line_names_the_month_its_rate_is_for(october_cpi):
+    line = topics.reading_line(topics.TOPIC_BY_SLUG[("us", "inflation")])
+    rate = 100 * (_value(october_cpi, "2026-09") / _value(october_cpi, "2025-09") - 1)
+    assert f"CPI inflation: {rate:.1f}%</strong> in Sep 2026" in line
+    assert "worked out here from the stored index" in line
+    assert "vintage 11 Nov 2026" in line
+    assert "2026-10, has no year-on-year rate here" in line
 
 
 def test_us_inflation_hook_pairs_the_rate_with_its_own_index(october_cpi):
@@ -111,21 +114,23 @@ def test_us_inflation_hook_pairs_the_rate_with_its_own_index(october_cpi):
     assert topics.stored(_value(october_cpi, "2026-10")) not in hook
 
 
-def test_movement_does_not_call_a_two_month_gap_the_prior_month(monkeypatch):
-    series = _cpi("2026-11")  # 2026-10 has no rate, so 2026-11 is compared with 2026-09
-    monkeypatch.setattr(topics, "load", lambda name: series)
-    text = topics.movement("us_cpi")
-    assert "the prior month" not in text
-    assert "against Sep 2026, the latest earlier rate (Oct 2026 has none)" in text
+@pytest.mark.parametrize(
+    "topic",
+    [topic for topic in topics.TOPICS if "stands" not in topic],
+    ids=lambda topic: f"{topic['country']}-{topic['slug']}",
+)
+def test_every_data_topic_links_to_its_tracker_tab(topic):
+    line = topics.reading_line(topic)
+    assert 'id="stands"' in line  # the release digests link to #stands
+    assert f'href="{topics.TRACKER_URL}/{topic["country"]}?tab={topic["tracker"][0]}"' in line
+    # Every page but public finances carries one reading with its vintage.
+    assert ("vintage" in line) == ("reading" in topic)
 
 
-def test_movement_wording_is_unchanged_when_the_prior_month_has_a_rate(october_cpi):
-    text = topics.movement("us_cpi")
-    assert text.endswith("against the prior month (Aug 2026)")
-
-
-def test_previous_period():
-    assert topics.previous_period("2026-01") == "2025-12"
-    assert topics.previous_period("2026-11") == "2026-10"
-    assert topics.previous_period("2026Q1") == "2025Q4"
-    assert topics.previous_period("2026Q3") == "2026Q2"
+def test_rates_page_keeps_the_gilt_yields_the_tracker_does_not_show():
+    page = topics.page(topics.TOPIC_BY_SLUG[("uk", "rates")])
+    for years in (5, 20):
+        series = topics.load(f"uk_gilt_{years}y")
+        now = series["observations"][-1]
+        assert f"{years}-year gilt yield: {now['value']:.2f}%</strong>" in page
+        assert f"{series['cdid']}, vintage {topics.period_label(series['vintage'])}" in page

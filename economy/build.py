@@ -12,7 +12,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-import chartkit  # noqa: E402  (stdlib-only, repo root)
 PAGE = ROOT / "economy" / "index.html"
 US_PAGE = ROOT / "economy" / "us" / "index.html"
 
@@ -45,24 +44,7 @@ SERIES_TOPIC = {
     for name in topic["series"]
 }
 
-# Reading order on the hub index: the ONS series grouped the way the topics
-# are, then the Bank of England rate series under their own subhead.
-ONS_SERIES = (
-    "uk_gdp_cvm",
-    "uk_monthly_gva",
-    "uk_business_investment",
-    "uk_cpi_yoy",
-    "uk_core_cpi_yoy",
-    "uk_unemployment_rate",
-    "uk_average_weekly_earnings",
-    "uk_vacancies",
-    "uk_public_sector_net_borrowing",
-    "uk_public_sector_net_debt_gdp",
-)
-MARKET_SERIES = ("uk_bank_rate", "uk_gilt_5y", "uk_gilt_10y", "uk_gilt_20y")
-
-# The same two groups for the US hub, in the same reading order: the series
-# the topic pages read, then the two rate series under their own subhead.
+# The series the US topic pages read, and the two US rate series.
 FRED_SERIES = (
     "us_real_gdp",
     "us_cpi",
@@ -99,18 +81,6 @@ def public_label(series: dict) -> str:
     return PUBLIC_LABELS.get(series["cdid"], series["title"])
 
 
-def gdp_growth(series: dict) -> list[dict]:
-    obs = series["observations"]
-    return [
-        {
-            "period": row["period"],
-            "value": 100 * (row["value"] / obs[i - 4]["value"] - 1),
-        }
-        for i, row in enumerate(obs)
-        if i >= 4
-    ]
-
-
 def quarter_of(period: str) -> str:
     """Map a monthly period like 2026-06 to its quarter (2026Q2)."""
     if "Q" in period:
@@ -143,219 +113,14 @@ def baseline_next_open(rows: list[dict], last_observed: str) -> dict:
     return rows[-1]
 
 
-def yoy_growth(series: dict, periods: int) -> list[dict]:
-    obs = series["observations"]
-    by_period = {row["period"]: row["value"] for row in obs}
-    out = []
-    for row in obs:
-        period = row["period"]
-        if periods == 12 and re.fullmatch(r"\d{4}-\d{2}", period):
-            comparison = f"{int(period[:4]) - 1}{period[4:]}"
-        elif periods == 4 and re.fullmatch(r"\d{4}Q[1-4]", period):
-            comparison = f"{int(period[:4]) - 1}{period[4:]}"
-        else:
-            continue
-        if comparison not in by_period:
-            continue
-        out.append(
-            {
-                "period": period,
-                "value": 100 * (row["value"] / by_period[comparison] - 1),
-            }
-        )
-    return out
-
-
-def line_chart(
-    title: str,
-    description: str,
-    values: list[dict],
-    units: str,
-    source: str,
-    url: str,
-) -> str:
-    """Small accessible trend figure generated from committed observations."""
-    values = values[-20:]
-    width, height = 520, 230
-    left, right, top, bottom = 52, 18, 28, 38
-    low = min(row["value"] for row in values)
-    high = max(row["value"] for row in values)
-    padding = max((high - low) * 0.12, 0.25)
-    low, high = low - padding, high + padding
-
-    def x(index: int) -> float:
-        return left + index * (width - left - right) / (len(values) - 1)
-
-    def y(value: float) -> float:
-        return top + (high - value) * (height - top - bottom) / (high - low)
-
-    points = " ".join(
-        f"{x(i):.1f},{y(row['value']):.1f}" for i, row in enumerate(values)
+def tracker_note(country: str) -> str:
+    """Where the hub's headline charts went: a link to the economy tracker."""
+    label = _TOPICS.COUNTRIES[country]["label"]
+    return (
+        f'    <p class="fc-note-row">{_TOPICS.site_nav.icon("activity", 16)}<span>'
+        "Prices, jobs, pay, growth and public finances, with their history: "
+        f'<a href="{_TOPICS.tracker_url(country)}">{label} economy tracker →</a></span></p>'
     )
-    first, last = values[0], values[-1]
-    title_id = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
-    window_low = min(row["value"] for row in values)
-    window_high = max(row["value"] for row in values)
-    desc = (
-        f"{description.rstrip('.').replace(', latest ', ' over the latest ')}, "
-        f"from {first['value']:.1f}{units} in {first['period']} "
-        f"to {last['value']:.1f}{units} in {last['period']}; "
-        f"range {window_low:.1f}{units} to {window_high:.1f}{units}."
-    )
-    g_hi, g_lo = y(high - padding), y(low + padding)
-    svg = "\n".join([
-        f'<svg class="vchart" data-chart="trend-{title_id}" viewBox="{left - 4} {g_hi - 8:.1f} '
-        f'{width - left - right + 8} {g_lo - g_hi + 16:.1f}" role="img" '
-        f'aria-labelledby="{title_id}-title {title_id}-desc">',
-        f'<title id="{title_id}-title">{title}</title>',
-        f'<desc id="{title_id}-desc">{desc}</desc>',
-        f'<line class="vc-grid" x1="{left}" y1="{g_hi:.1f}" x2="{width - right}" y2="{g_hi:.1f}" />',
-        chartkit.ytick(left, g_hi, f"{high - padding:.1f}{units}".replace("-", "\u2212")),
-        f'<line class="vc-grid" x1="{left}" y1="{g_lo:.1f}" x2="{width - right}" y2="{g_lo:.1f}" />',
-        chartkit.ytick(left, g_lo, f"{low + padding:.1f}{units}".replace("-", "\u2212")),
-        *([f'<line class="vc-zero" x1="{left}" y1="{y(0):.1f}" x2="{width - right}" y2="{y(0):.1f}" />']
-          if low + padding < 0 < high - padding else []),
-        f'<polyline class="vc-out-line" points="{points}" />',
-        f'<circle class="vc-out-dot" cx="{x(len(values) - 1):.1f}" cy="{y(last['value']):.1f}" r="4" />',
-        chartkit.xtick(left, g_lo + 8, first["period"], 0, 1),
-        chartkit.xtick(width - right, g_lo + 8, last["period"], 1, 1),
-        "</svg>",
-    ])
-    # The latest reading is not restated here: it lives on the topic page
-    # (DESIGN.md §7.0). The two gridlines mark the window's range.
-    # Interactive version: the same 20 points, hover for date and value, the
-    # last point labelled, a 0 line on growth and the 2% target on UK CPI
-    # (the BoE's target is CPI; the Fed's 2% goal is for PCE, so US CPI has none).
-    pts = [(row["period"], row["value"]) for row in values]
-    spec = chartkit.plot_spec(
-        [chartkit.plot_line(pts, title, "var(--series-outturn)", unit=units),
-         chartkit.plot_last(last["period"], last["value"], "var(--series-outturn)", unit=units)],
-        unit=units, height=220, zero=low + padding < 0 < high - padding or "growth" in title.lower(),
-        target=2.0 if title == "UK CPI inflation" else None, target_label="2% target",
-        x_span=(first["period"], last["period"]),
-    )
-    # These are small multiples: three to a row from 640px, where a card's plot
-    # is about 140px wide. chartkit's default ticks (every year, or every
-    # quarter for a window under two years) put five to seven labels there and
-    # they ran into each other, so the hub charts tick every second year, or
-    # once a year for the short monthly windows.
-    xaxis = spec["layout"]["xaxis"]
-    xaxis["dtick"] = "M12" if xaxis.get("dtick") == "M3" else "M24"
-    # The "2% target" label hangs under its rule when the whole window is at
-    # or above it: above the rule it sat on the line where CPI dipped to 2%.
-    if window_low >= 2.0:
-        for note in spec["layout"]["annotations"]:
-            if note.get("text") == "2% target":
-                note["yanchor"] = "top"
-    fig = chartkit.attach_plot(
-        chartkit.figure(svg, source=f'<a href="{url}">{source} →</a>', source_short=source.split(' · ')[0]),
-        spec)
-    return f"""      <figure class="economy-figure">
-        <figcaption><strong>{title}</strong><span>{description}</span></figcaption>
-{fig}
-      </figure>"""
-
-
-def uk_figures() -> str:
-    gdp = load("uk_gdp_cvm")
-    cpi = load("uk_cpi_yoy")
-    unemployment = load("uk_unemployment_rate")
-    return "\n".join(
-        (
-            line_chart(
-                "UK real GDP growth",
-                "Year-on-year percent.",
-                gdp_growth(gdp),
-                "%",
-                f"ONS · {gdp['cdid']}",
-                gdp["url"],
-            ),
-            line_chart(
-                "UK CPI inflation",
-                "Year-on-year percent.",
-                cpi["observations"],
-                "%",
-                f"ONS · {cpi['cdid']}",
-                cpi["url"],
-            ),
-            line_chart(
-                "UK unemployment",
-                "Percent of the labour force.",
-                unemployment["observations"],
-                "%",
-                f"ONS · {unemployment['cdid']}",
-                unemployment["url"],
-            ),
-        )
-    )
-
-
-def us_figures() -> str:
-    gdp = load("us_real_gdp")
-    cpi = load("us_cpi")
-    unemployment = load("us_unemployment_rate")
-    return "\n".join(
-        (
-            line_chart(
-                "US real GDP growth",
-                "Year-on-year percent.",
-                gdp_growth(gdp),
-                "%",
-                "BEA via FRED · GDPC1",
-                gdp["url"],
-            ),
-            line_chart(
-                "US CPI inflation",
-                "Year-on-year percent.",
-                yoy_growth(cpi, 12),
-                "%",
-                "BLS via FRED · CPIAUCSL",
-                cpi["url"],
-            ),
-            line_chart(
-                "US unemployment",
-                "Percent of the labor force.",
-                unemployment["observations"],
-                "%",
-                "BLS via FRED · UNRATE",
-                unemployment["url"],
-            ),
-        )
-    )
-
-
-def us_trends_note() -> str:
-    """The long view, and the two respects in which it is shorter than the UK's.
-
-    The UK hub draws three quarterly series over 20 quarters. Two of the three
-    US series are monthly, so the identical 20-point window is 20 months, and
-    every US series in this store begins in 2020 where the ONS series behind
-    the UK charts run back decades. Both facts are derived from the manifest
-    and the observations rather than asserted, so the sentence cannot outlive
-    the data it describes.
-    """
-    index = _TOPICS.manifest()
-    gdp = gdp_growth(load("us_real_gdp"))[-20:]
-    cpi = yoy_growth(load("us_cpi"), 12)[-20:]
-    unemployment = load("us_unemployment_rate")["observations"][-20:]
-    us_start = min(
-        index[name]["coverage"][0] for name in FRED_SERIES + US_MARKET_SERIES
-    )
-    uk_start = min(index[name]["coverage"][0] for name in ONS_SERIES)
-    return f"""    <details class="about">
-      <summary>Why the US charts are shorter</summary>
-      <p>
-        The topic pages carry the current reading and, where one exists, the
-        conditioning baseline beside it. Two of the three charts are shorter
-        than their UK counterparts: GDPC1 is quarterly, so twenty points span
-        {gdp[0]['period']}–{gdp[-1]['period']}, but CPIAUCSL and UNRATE are
-        monthly, so the same twenty-point window covers only
-        {cpi[0]['period']}–{cpi[-1]['period']} and {unemployment[0]['period']}–{unemployment[-1]['period']}.
-        And no US series in this store starts before {us_start}, where the ONS
-        series behind the UK charts reach back to {uk_start}: the long view here
-        is as long as the store, not as long as the published record.
-      </p>
-    </details>"""
 
 
 def us_release_dates_absent(names: tuple[str, ...]) -> None:
@@ -397,15 +162,16 @@ def render_uk() -> str:
 
     No separate series index or release calendar: the data store (#data,
     spliced in by data/build_page.py) is their one home (DESIGN.md §7.0).
-    The hub is the topic directory, the long view, and the store.
+    The hub is the topic directory, the link to the economy tracker, and the
+    store.
     """
     html = PAGE.read_text()
-    html = replace(html, "economy-trends-figures", uk_figures())
+    html = replace(html, "economy-tracker", tracker_note("uk"))
     return html
 
 
 def render_us() -> str:
-    """The US hub, the same shape as the UK one: directory, long view, index.
+    """The US hub, the same shape as the UK one: directory, tracker link, sources.
 
     No stat cards and no indicator table: every reading they carried is on the
     topic page that owns the series, and the hub's job is the provenance
@@ -413,8 +179,7 @@ def render_us() -> str:
     """
     us_release_dates_absent(FRED_SERIES + US_MARKET_SERIES)
     html = US_PAGE.read_text()
-    html = replace(html, "us-economy-trends-note", us_trends_note())
-    html = replace(html, "us-economy-trends-figures", us_figures())
+    html = replace(html, "us-economy-tracker", tracker_note("us"))
     return html
 
 

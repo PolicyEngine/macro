@@ -19,12 +19,15 @@ they belong to, which ``site_nav.section`` decides, not the URL.
 
 The rest of this site is organised by model — a reader has to know what a
 structural VAR is before they can find the inflation forecast. These pages are
-the other axis: one page per question, each carrying the same four layers.
+the other axis: one page per question, each carrying the same three layers.
 
-    1. Where it stands       values exactly as the committed vintage stores them
-    2. What the models see   the model, named and linked, with its stated limits
-    3. Run it yourself       a verified pe-macro command and MCP tool name
-    4. The data behind it    source, CDID, coverage, snapshots, vintage file
+    1. What the models see   the one reading the model is about, then the
+                             model, named and linked, with its stated limits
+    2. Run it yourself       a verified pe-macro command and MCP tool name
+    3. The data behind it    source, CDID, coverage, snapshots, vintage file
+
+The headline figures and their history live on the economy tracker, a separate
+site (``TRACKER_URL``); every topic page links to the matching tab.
 
 Nothing here is hand-typed. Every number comes from ``data/latest`` or an
 archived forecast round, every limitation is quoted out of the capability
@@ -70,6 +73,9 @@ MODELS_COMBINE_PAGE = ROOT / "models" / "index.html"
 US_FORECASTS_PAGE = ROOT / "forecasts" / "us" / "index.html"
 SITEMAP = ROOT / "sitemap.xml"
 SITE = "https://policyengine-macro.vercel.app"
+# The economy tracker: the home of the headline figures and their history. The
+# one place its address is written; economy/build.py reads it from here.
+TRACKER_URL = "https://country-diagnostic.vercel.app/economy-tracker"
 
 # The two country scopes this generator renders. Everything below is written
 # once and parameterised by this table rather than forked per country: a
@@ -81,7 +87,7 @@ SITE = "https://policyengine-macro.vercel.app"
 # with different jobs and one bar across both:
 #
 #   ``hub``   /forecasts     what the platform produces, and the scored record
-#   ``data``  /economy       the series, the long view, and the provenance
+#   ``data``  /economy       the topic list, the series, and the provenance
 #
 # ``topics_base`` is deliberately separate from ``hub``: the eleven topic pages
 # keep their /economy/topics/... URLs because ~200 generated release notes, the
@@ -122,6 +128,12 @@ COUNTRIES = {
 def topic_url(topic: dict) -> str:
     """Site path for one topic page, derived from its country."""
     return f"{COUNTRIES[topic['country']]['topics_base']}/topics/{topic['slug']}"
+
+
+def tracker_url(country: str, tab: str | None = None) -> str:
+    """The economy tracker's page for a country, opened on ``tab`` if given."""
+    return f"{TRACKER_URL}/{country}" + (f"?tab={tab}" if tab else "")
+
 
 sys.path.insert(0, str(ROOT))
 import site_nav  # noqa: E402  (canonical header/crumbs/footer renderer)
@@ -303,16 +315,6 @@ def year_earlier(series: dict, period: str) -> dict | None:
     return next(
         (row for row in series["observations"] if row["period"] == wanted), None
     )
-
-
-def previous_period(period: str) -> str:
-    """The month or quarter before ``period`` (2026-01 -> 2025-12)."""
-    year = int(period[:4])
-    if "Q" in period:
-        quarter = int(period[-1])
-        return f"{year - 1}Q4" if quarter == 1 else f"{year}Q{quarter - 1}"
-    month = int(period[5:])
-    return f"{year - 1}-12" if month == 1 else f"{year}-{month - 1:02d}"
 
 
 def latest_year_on_year(series: dict) -> tuple[dict, dict, list[dict]]:
@@ -682,18 +684,7 @@ def satellite_has_no_surface() -> bool:
 
 # --------------------------------------------------------------- page pieces
 
-TILE_LABELS = {
-    "Monthly gross value added index": "Monthly GVA index",
-    # Tile labels are five words at most (DESIGN.md §4.2); the full published
-    # title stays in the data table and the "How these are measured" note.
-    "UK nominal par yield, 5 year": "Gilt yield, 5 year",
-    "UK nominal par yield, 10 year": "Gilt yield, 10 year",
-    "UK nominal par yield, 20 year": "Gilt yield, 20 year",
-    "Real gross domestic product, year on year": "Real GDP, year on year",
-    "Consumer price index, all urban consumers, year on year": "CPI, year on year",
-    "Consumer price index, all urban consumers": "CPI index, urban consumers",
-    "Nonfarm payroll employment, year on year": "Payrolls, year on year",
-}
+MINUS = "\u2212"
 
 
 def period_label(period: str) -> str:
@@ -708,211 +699,48 @@ def period_label(period: str) -> str:
     return period
 
 
-def _card(heading: str, value: str, note: str, series: dict, period: str,
-          change: str = "") -> str:
-    """A stat tile (DESIGN.md §4.2): value, label, change chip and period.
+def reading_line(topic: dict) -> str:
+    """The one reading the model result is about, and the way to the rest.
 
-    Vintage, units and the source code sit in a small info popover, so the
-    tile face carries the reading and nothing else.
+    ``topic["reading"]`` is (series, derivation, words). The ONS publishes CPI
+    and the unemployment rate as rates, so those are printed as stored. GDP and
+    the US price index are stored as levels, so their rate is worked out here
+    and the line says so; the arithmetic is under "Data and sources".
+
+    A topic without a reading (public finances: no model here forecasts
+    borrowing) gets the link alone. The id is ``stands`` because the release
+    digests link to it.
     """
-    heading = TILE_LABELS.get(heading, heading)
-    # Display only: long published decimals (gilt yields) shown to 2 dp.
-    value = re.sub(r"(\d+\.\d{3,})%", lambda m: f"{float(m.group(1)):.2f}%", value)
-    chip = ""
-    if change:
-        parts = change.split(" ")
-        head = " ".join(parts[:2]) if len(parts) > 1 and parts[1] == "y/y" else parts[0]
-        number = re.sub(r"[^0-9.]", "", head.split(" ")[0])
-        flat = head == "unchanged" or (bool(number) and float(number) == 0)
-        arrow = "" if flat else ("\u25b2" if head.startswith("+") else ("\u25bc" if head.startswith("\u2212") else ""))
-        if flat:
-            head = "no change"
-        chip = f'<span class="stat-chg" title="{esc(change)}">{arrow} {esc(head)}</span>'
-    return f"""      <div class="stat tp-stat">
-        <span class="stat-label"><span class="stat-ic" aria-hidden="true">{site_nav.icon("activity", 14)}</span>{heading}<details class="stat-meta"><summary aria-label="About this reading">{site_nav.icon("info", 14)}</summary><span class="stat-meta-pop">{esc(period_label(period))} · vintage {esc(series["vintage"])}<br>{note}<br><a href="{esc(series["url"])}">{esc(series["source"])} · {esc(series["cdid"])}</a></span></details></span>
-        <span class="stat-value">{value}</span>
-        <span class="stat-sub">{esc(period_label(period))}{" &middot; " + chip if chip else ""}</span>
-      </div>"""
-
-
-def stat_card(series: dict, kind: str | None = None, change: str = "") -> str:
-    """One reading, as the snapshot stores it — or explicitly derived from it.
-
-    The ONS publishes CPI and the unemployment rate as rates, so a UK card can
-    print the stored value and be done. FRED stores GDPC1 as a level in
-    billions of chained dollars and CPIAUCSL as an index, so the reading a US
-    page needs is not in the file at all: it is computed here, the card says
-    it was, and both endpoints it was computed from are printed beside it.
-    """
-    now = latest(series)
-    if kind is None:
-        return _card(
-            esc(label(series)),
-            esc(display(series, now["value"])),
-            esc(series["units"]),
-            series,
-            now["period"],
-            change,
+    country = topic["country"]
+    tab, covers = topic["tracker"]
+    link = (
+        f'<a href="{esc(tracker_url(country, tab))}">{covers} on the '
+        f'{COUNTRIES[country]["label"]} economy tracker →</a>'
+    )
+    reading = ""
+    if topic.get("reading"):
+        name, kind, words = topic["reading"]
+        series = load(name)
+        derived = missing = ""
+        if kind is None:
+            now = latest(series)
+            value = display(series, now["value"])
+        else:
+            now, before, unmatched = latest_year_on_year(series)
+            value = f"{100 * (now['value'] / before['value'] - 1):.1f}%"
+            derived = f", worked out here from the stored {kind}"
+            missing = no_year_earlier(series, unmatched)
+        when = period_label(now["period"])
+        reading = (
+            f'<strong>{words}: {esc(value).replace("-", MINUS)}</strong> '
+            f'{"on" if now["period"].count("-") == 2 else "in"} {esc(when)}{derived} '
+            f'({esc(series["source"])} {esc(series["cdid"])}, '
+            f'vintage {esc(period_label(series["vintage"]))}).{missing} '
         )
-    now, before, unmatched = latest_year_on_year(series)
-    rate = 100 * (now["value"] / before["value"] - 1)
-    return _card(
-        esc(f"{label(series)}, year on year"),
-        f"{rate:+.1f}%".replace("-", "\u2212"),
-        f'derived here, not stored: {esc(stored(now["value"]))} in '
-        f'{esc(now["period"])} against {esc(stored(before["value"]))} in '
-        f'{esc(before["period"])} &middot; {esc(series["units"])}'
-        + (f".{no_year_earlier(series, unmatched)}" if unmatched else ""),
-        series,
-        now["period"],
-        change,
-    )
-
-
-# How each series' movement is read. /economy used to carry these period
-# comparisons in an indicator table beside the same values the topic pages
-# show; the comparison belongs with the series, on the page that reads it.
-# (kind, periods back, decimals, how to name the comparison window)
-MOVEMENT: dict[str, tuple[str, int, int, str]] = {
-    "uk_gdp_cvm": ("yoy_pp", 1, 1, "the prior quarter"),
-    "uk_monthly_gva": ("pct", 1, 1, "the prior month"),
-    "uk_business_investment": ("pct", 1, 1, "the prior quarter"),
-    "uk_cpi_yoy": ("pp", 1, 1, "the prior quarter"),
-    "uk_core_cpi_yoy": ("pp", 1, 1, "the prior month"),
-    "uk_unemployment_rate": ("pp", 1, 1, "the prior quarter"),
-    "uk_average_weekly_earnings": ("pct", 12, 1, "a year earlier"),
-    "uk_vacancies": ("thousands", 12, 1, "a year earlier"),
-    "uk_public_sector_net_borrowing": ("borrowed", 12, 1, "a year earlier"),
-    "uk_public_sector_net_debt_gdp": ("pp", 1, 1, "the prior month"),
-    "uk_bank_rate": ("pp", 5, 3, "five observations earlier"),
-    "uk_gilt_5y": ("pp", 5, 3, "five observations earlier"),
-    "uk_gilt_10y": ("pp", 5, 3, "five observations earlier"),
-    "uk_gilt_20y": ("pp", 5, 3, "five observations earlier"),
-    # FRED. GDPC1 and CPIAUCSL are levels, so the comparison that means
-    # anything is a move in the derived year-on-year rate, not in the level.
-    "us_real_gdp": ("yoy_pp", 1, 1, "the prior quarter"),
-    "us_cpi": ("yoy12_pp", 1, 1, "the prior month"),
-    "us_unemployment_rate": ("pp", 1, 1, "the prior month"),
-    "us_payroll_employment": ("pct", 12, 1, "a year earlier"),
-    "us_federal_funds_rate": ("pp", 5, 3, "five months earlier"),
-    "us_treasury_10y": ("pp", 5, 3, "five observations earlier"),
-}
-
-
-def movement(name: str) -> str:
-    """One period comparison, computed from the stored observations.
-
-    The comparison each series supports is not the same: a published rate moves
-    in percentage points, a level in percent, and J5II is a negative balance so
-    the like-for-like comparison is between amounts borrowed, not between balances.
-
-    A window of "a year earlier" is resolved by period, not by counting rows
-    back, so a series with a hole in it — us_cpi is missing 2025-10 — compares
-    against the month it names rather than the month that happens to sit there.
-    """
-    kind, periods, digits, window = MOVEMENT[name]
-    against = None
-    series = load(name)
-    observations = series["observations"]
-    now = observations[-1]
-    if window == "a year earlier":
-        before = year_earlier(series, now["period"])
-        if before is None:
-            raise RuntimeError(
-                f"{name}: MOVEMENT compares against a year earlier, but the "
-                f"store has no counterpart for {now['period']}"
-            )
-    else:
-        before = observations[-1 - periods]
-    if kind in ("yoy_pp", "yoy12_pp"):
-        rates = yoy(series, 4 if kind == "yoy_pp" else 12)
-        gap = rates[-1]["value"] - rates[-1 - periods]["value"]
-        change = f"{gap:+.{digits}f}pp on the year-on-year rate"
-        before = rates[-1 - periods]
-        # yoy() skips a period with no counterpart a year earlier, so the
-        # rate one row back is not always the prior period: us_cpi has no
-        # rate for 2026-10, so from 2026-11 the row before is 2026-09. Name
-        # the comparison that was made instead of calling it "the prior month".
-        expected = previous_period(rates[-1]["period"])
-        if periods == 1 and before["period"] != expected:
-            against = (
-                f"{esc(period_label(before['period']))}, the latest earlier rate "
-                f"({esc(period_label(expected))} has none)"
-            )
-    elif kind == "pp":
-        gap = now["value"] - before["value"]
-        change = "unchanged" if round(gap, digits) == 0 else f"{gap:+.{digits}f}pp"
-    elif kind == "pct":
-        change = f"{100 * (now['value'] / before['value'] - 1):+.{digits}f}%"
-    elif kind == "thousands":
-        change = f"{now['value'] - before['value']:+,.{digits}f} thousand"
-    else:  # "borrowed"
-        gap = (-now["value"] + before["value"]) / 1000
-        sign = "+" if gap >= 0 else "\u2212"
-        change = f"{sign}£{abs(gap):,.{digits}f}bn on the amount borrowed"
-    if change.startswith("-"):
-        change = "\u2212" + change[1:]
-    if against is None:
-        against = f"{window} ({esc(period_label(before['period']))})"
-    return f"{esc(label(series))} {change} against {against}"
-
-
-def _change_of(name: str) -> str:
-    """The signed change movement() computes, without the series label."""
-    if name not in MOVEMENT:
-        return ""
-    text = movement(name)
-    lab = esc(label(load(name))) + " "
-    rest = text[len(lab):] if text.startswith(lab) else ""
-    head, _, tail = rest.partition(" ")
-    if "year-on-year rate" in tail:
-        head += " y/y"
-    elif tail.startswith("thousand"):
-        head += "k"
-        tail = tail[len("thousand"):].lstrip()
-    return f"{head} {tail}".strip()
-
-
-def movement_note(names: tuple[str, ...]) -> str:
-    joined = "; ".join(movement(name) for name in names)
     return (
-        f'    <p class="economy-method">Change: {joined}.</p>'
+        f'    <p class="link-row" id="stands">{site_nav.icon("activity", 16)}'
+        f"<span>{reading}{link}</span></p>"
     )
-
-
-def stands(cards: tuple[tuple[str, str | None], ...], note: str,
-           names: tuple[str, ...]) -> str:
-    """The card grid, the method note, and the period comparisons.
-
-    ``cards`` is (series, derivation) pairs — a series can appear twice, as a
-    derived rate and as the level it was derived from. ``names`` is the
-    distinct series the topic reads, which is what the movement note and the
-    provenance table are keyed on.
-    """
-    # A series shown twice (a derived rate and the level it came from) moves
-    # in its rate, so the change chip sits on the rate tile: on the level
-    # tile it read as a change in the level, and for us_cpi it described a
-    # different month from the one the level tile is dated. A level compared
-    # with a year earlier (payrolls) keeps its chip on the level tile.
-    derived = {name for name, kind in cards if kind is not None}
-
-    def chip(name: str, kind: str | None) -> str:
-        rate_move = MOVEMENT.get(name, ("",))[0] in ("yoy_pp", "yoy12_pp")
-        if name in derived and (kind is None) == rate_move:
-            return ""   # the move is in the rate: not on the level tile, and vice versa
-        return _change_of(name)
-
-    rendered = "\n".join(stat_card(load(name), kind, chip(name, kind)) for name, kind in cards)
-    measured = (
-        '    <details class="about tg-info"><summary>How these are measured</summary>'
-        f'<p class="economy-method">{note}</p></details>'
-        if note else ""
-    )
-    return f"""    <div class="stat-row">
-{rendered}
-    </div>
-{measured}
-{movement_note(names)}"""
 
 
 def data_rows(names: tuple[str, ...]) -> str:
@@ -939,7 +767,8 @@ def data_rows(names: tuple[str, ...]) -> str:
     return "\n".join(rows)
 
 
-def data_layer(names: tuple[str, ...], closing: str) -> str:
+def data_layer(names: tuple[str, ...], method: str, closing: str) -> str:
+    method = f'\n      <p class="chooser-note">{method}</p>' if method else ""
     return f"""    <div class="prose">
       <div class="table-scroll">
         <table data-stack="no">
@@ -949,7 +778,7 @@ def data_layer(names: tuple[str, ...], closing: str) -> str:
 {data_rows(names)}
           </tbody>
         </table>
-      </div>
+      </div>{method}
       <p class="chooser-note">{closing}</p>
       <p class="chooser-note">Snapshots are append-only, so every number here is reproducible. <a href="/economy#data">Data store →</a></p>
     </div>"""
@@ -1069,10 +898,9 @@ def growth_note() -> str:
     year_ago = gdp["observations"][-5]
     change = 100 * (now["value"] / year_ago["value"] - 1)
     return (
-        "Levels exactly as the snapshot stores them — chained volume measures "
-        "in £m and an index, not growth rates. The year-on-year figure quoted "
-        "on this page is derived from these same stored levels rather than "
-        f"typed in: {stored(now['value'])} in {esc(now['period'])} against "
+        "The store holds levels, not growth rates: chained volume measures in "
+        "£m and an index. The year-on-year figure on this page is worked out "
+        f"from the stored GDP level: {stored(now['value'])} in {esc(now['period'])} against "
         f"{stored(year_ago['value'])} in {esc(year_ago['period'])} is "
         f"{change:.1f}%."
     )
@@ -1148,7 +976,6 @@ def growth_run() -> str:
 
 def inflation_facts() -> dict:
     cpi = load("uk_cpi_yoy")
-    core = load("uk_core_cpi_yoy")
     forecast = load_forecast()
     now = latest(cpi)
     period, values = next_open(forecast["forecast"], "cpi", now["period"])
@@ -1161,22 +988,21 @@ def inflation_facts() -> dict:
         None,
     )
     return {
-        "cpi": cpi, "core": core, "now": now, "forecast": forecast,
+        "cpi": cpi, "now": now, "forecast": forecast,
         "period": period, "values": values, "above": above,
     }
 
 
 def inflation_hook() -> str:
     facts = inflation_facts()
-    core_now = latest(facts["core"])
     tail = (
         f"the model's median does not reach 3% again until {facts['above']}"
         if facts["above"]
         else "the model's median stays below 3% across the archived horizon"
     )
     return (
-        f"CPI is {stored(facts['now']['value'])}% in {facts['now']['period']} and "
-        f"core {stored(core_now['value'])}% in {core_now['period']}; {tail}."
+        f"CPI is {stored(facts['now']['value'])}% in {facts['now']['period']}; "
+        f"{tail}."
     )
 
 
@@ -1235,7 +1061,7 @@ def inflation_model() -> str:
 {limits_list([
         f"Status: {esc(model['status'])}.",
         f"It cannot answer {(cannot('boe-svar'))}.",
-        "It forecasts headline CPI only. Core CPI is shown above as an outturn; no model in this suite forecasts it.",
+        "It forecasts headline CPI only. No model in this suite forecasts core CPI.",
         f"Uncertainty is {esc(model['uncertainty'])}; the sample ends {esc(model['estimation_sample'].split('-')[-1])} while the conditioning data run to {esc(model['data_edge'])}.",
     ])}
       </details>
@@ -1336,13 +1162,10 @@ def jobs_table(facts: dict) -> str:
 
 def jobs_hook() -> str:
     facts = jobs_facts()
-    vacancies = load("uk_vacancies")
     quarters = len(facts["round"]["forecast"])
     return (
         f"Unemployment is {stored(facts['now']['value'])}% in "
-        f"{facts['now']['period']} and vacancies "
-        f"{stored(latest(vacancies)['value'])} thousand in "
-        f"{latest(vacancies)['period']}; the satellite forecast runs "
+        f"{facts['now']['period']}; the satellite forecast runs "
         f"{quarters} quarters and then stops."
     )
 
@@ -1435,11 +1258,33 @@ def jobs_run() -> str:
 
 def rates_hook() -> str:
     bank = load("uk_bank_rate")
-    ten = load("uk_gilt_10y")
     return (
-        f"Bank Rate is {stored(latest(bank)['value'])}% and the 10-year gilt "
-        f"{stored(latest(ten)['value'])}% — and no model on this site forecasts "
-        "either."
+        f"Bank Rate is {stored(latest(bank)['value'])}%. No model on this site "
+        "forecasts it, or gilt yields."
+    )
+
+
+def gilt_line() -> str:
+    """The 5- and 20-year gilt yields, which the economy tracker does not show.
+
+    Each with its move over five observations, the comparison the page has
+    always made for these daily series. The 10-year yield is on the tracker.
+    """
+    parts = []
+    for years in (5, 20):
+        series = load(f"uk_gilt_{years}y")
+        now, before = series["observations"][-1], series["observations"][-6]
+        gap = f"{now['value'] - before['value']:+.3f}pp".replace("-", MINUS)
+        parts.append(
+            f"<strong>{years}-year gilt yield: {now['value']:.2f}%</strong> on "
+            f"{esc(period_label(now['period']))}, {gap} since "
+            f"{esc(period_label(before['period']))} ({esc(series['source'])} "
+            f"{esc(series['cdid'])}, vintage {esc(period_label(series['vintage']))})."
+        )
+    return (
+        f'    <p class="link-row" id="gilts">{site_nav.icon("activity", 16)}'
+        f'<span>{" ".join(parts)} Every daily value is in the '
+        '<a href="#data">stored files</a>.</span></p>'
     )
 
 
@@ -1448,7 +1293,8 @@ def rates_model() -> str:
     microsim = MODELS["pe-microsim"]
     og = MODELS["og-uk"]
     frbus = MODELS["frb-us"]
-    return f"""    <div class="prose">
+    return f"""{gilt_line()}
+    <div class="prose">
       <p class="model-chips"><span class="mchip mchip-none">{site_nav.icon("x-circle", 14)}No forecast</span><span class="mchip-t">No model in this suite forecasts Bank Rate or gilt yields.</span></p>
       <details class="about tg-layers"><summary>What each model covers instead</summary>
 {limits_list([
@@ -1499,25 +1345,9 @@ def rates_run() -> str:
 # ------------------------------------------------------- 05 public finances
 
 def public_finances_hook() -> str:
-    borrowing = load("uk_public_sector_net_borrowing")
-    debt = load("uk_public_sector_net_debt_gdp")
-    now = latest(borrowing)
     return (
-        f"Net borrowing is stored as {stored(now['value'])} (£m, a negative "
-        f"balance) for {now['period']} and debt is {stored(latest(debt)['value'])}% "
-        "of GDP; the OBR emulator runs scenarios, not a forecast."
-    )
-
-
-def public_finances_note() -> str:
-    borrowing = load("uk_public_sector_net_borrowing")
-    now = latest(borrowing)
-    return (
-        "The ONS records J5II as a negative financial balance, and that is the "
-        f"number shown above: a stored value of {stored(now['value'])} "
-        f"({esc(borrowing['units'])}) means £{-now['value'] / 1000:,.1f}bn was "
-        f"borrowed in {esc(now['period'])}. The sign is the publisher's "
-        "convention, kept rather than silently flipped."
+        "What the OBR emulator can say about UK borrowing: scenarios, not a "
+        "forecast. The latest figures are on the economy tracker."
     )
 
 
@@ -2236,7 +2066,7 @@ def us_path_chart(chart_id: str, name: str, unit: str,
         any drawn line falls inside the label's box, at a phone and a desktop
         plot width, and the clearest wins (ties go to the first listed). If
         every corner touches a line at one of the two widths the point is
-        drawn without a label: its value is the stat tile above the chart and
+        drawn without a label: its value is in the line above the chart and
         the hover, and a label run through by a line is worse than none.
         """
         polys = [[(month_index(o["period"]), o["value"]) for o in series] for _, _, series in lines]
@@ -2392,10 +2222,8 @@ def us_growth_note() -> str:
     change = 100 * (now["value"] / year_ago["value"] - 1)
     return (
         "GDPC1 is a level, not a growth rate: FRED stores it as "
-        f"{esc(gdp['units'])}. The UK growth topic can print a published "
-        "year-on-year rate because the ONS publishes one; there is no "
-        "equivalent series in this store for the US, so the rate above is "
-        f"derived from the stored levels — {stored(now['value'])} in "
+        f"{esc(gdp['units'])}. The year-on-year rate on this page is worked "
+        f"out from the stored levels: {stored(now['value'])} in "
         f"{esc(now['period'])} against {stored(year_ago['value'])} in "
         f"{esc(year_ago['period'])} is {change:.1f}%."
         + no_year_earlier(gdp, unmatched)
@@ -2488,16 +2316,15 @@ def us_inflation_note() -> str:
         f" {'One' if missing == 1 else missing} month"
         f"{'s are' if missing != 1 else ' is'} missing from "
         f"the stored index between {esc(cpi['first_period'])} and "
-        f"{esc(newest['period'])}, which is why the comparison above is matched "
+        f"{esc(newest['period'])}, which is why the comparison is matched "
         "on the period it names rather than counted back twelve rows."
         if missing > 0
         else ""
     )
     return (
-        f"CPIAUCSL is an index ({esc(cpi['units'])}), not a rate. The UK "
-        "inflation topic shows two published rates because the ONS publishes "
-        "them as rates; the figure above is derived from the stored index "
-        f"instead — {stored(now['value'])} in {esc(now['period'])} against "
+        f"CPIAUCSL is an index ({esc(cpi['units'])}), not a rate. The "
+        "ONS publishes UK inflation as a rate; the US figure on this page is "
+        f"worked out from the stored index: {stored(now['value'])} in {esc(now['period'])} against "
         f"{stored(year_ago['value'])} in {esc(year_ago['period'])} is "
         f"{change:.1f}%.{hole}{no_year_earlier(cpi, unmatched)}"
     )
@@ -2547,14 +2374,10 @@ def us_inflation_run() -> str:
 # --------------------------------------------------------------- US 03 jobs
 
 def us_jobs_hook() -> str:
-    unemployment = load("us_unemployment_rate")
-    payrolls = load("us_payroll_employment")
-    now = latest(unemployment)
+    now = latest(load("us_unemployment_rate"))
     return (
-        f"Unemployment is {stored(now['value'])}% in {now['period']} and "
-        f"payrolls {display(payrolls, latest(payrolls)['value'])} in "
-        f"{latest(payrolls)['period']}; there is no US vacancies series in the "
-        "store, and no model here forecasts either number."
+        f"US unemployment is {stored(now['value'])}% in {now['period']}. "
+        "No model here forecasts it."
     )
 
 
@@ -2793,8 +2616,10 @@ UK_TOPICS = [
         "eyebrow": "UK topic · output and investment",
         "heading": "Is the economy growing, and what does the model expect next?",
         "series": ("uk_gdp_cvm", "uk_monthly_gva", "uk_business_investment"),
+        "reading": ("uk_gdp_cvm", "level", "Real GDP growth on a year earlier"),
+        "tracker": ("growth", "All growth figures and their history"),
         "hook": growth_hook,
-        "stands_note": growth_note,
+        "method_note": growth_note,
         "model": growth_model,
         "run": growth_run,
         "data_note": (
@@ -2809,10 +2634,9 @@ UK_TOPICS = [
         "eyebrow": "UK topic · prices",
         "heading": "Where are prices now, and where does the model put them?",
         "series": ("uk_cpi_yoy", "uk_core_cpi_yoy"),
+        "reading": ("uk_cpi_yoy", None, "CPI inflation"),
+        "tracker": ("prices", "All price figures and their history"),
         "hook": inflation_hook,
-        "stands_note": (
-            ""
-        ),
         "model": inflation_model,
         "run": inflation_run,
         "data_note": (
@@ -2824,11 +2648,13 @@ UK_TOPICS = [
         "slug": "jobs",
         "title": "Jobs",
         "eyebrow": "UK topic · labour market",
-        "heading": "What is happening to work, pay, and hiring?",
+        "heading": "Where is unemployment, and where does the model put it?",
         "series": ("uk_unemployment_rate", "uk_vacancies",
                    "uk_average_weekly_earnings"),
+        "reading": ("uk_unemployment_rate", None, "Unemployment rate"),
+        "tracker": ("jobs", "All job figures and their history"),
         "hook": jobs_hook,
-        "stands_note": (
+        "method_note": (
             "Vacancies are a seasonally adjusted three-month average in "
             "thousands and earnings are £ per week in cash terms — neither is "
             "deflated here, and neither is annualised."
@@ -2848,8 +2674,10 @@ UK_TOPICS = [
         "heading": "What do rates say, and what can these models say about them?",
         "series_phrase": "official Bank Rate and the 5-, 10- and 20-year nominal par gilt yields",
         "series": ("uk_bank_rate", "uk_gilt_5y", "uk_gilt_10y", "uk_gilt_20y"),
+        "reading": ("uk_bank_rate", None, "Bank Rate"),
+        "tracker": ("money_housing", "Bank Rate and the 10-year gilt yield, with their history,"),
         "hook": rates_hook,
-        "stands_note": (
+        "method_note": (
             "Bank of England daily observations, to the precision the Bank "
             "publishes them. Nothing is rounded on the way in or out, so the "
             "yields carry four decimal places."
@@ -2864,11 +2692,15 @@ UK_TOPICS = [
         "slug": "public-finances",
         "title": "Public finances",
         "eyebrow": "UK topic · borrowing and debt",
-        "heading": "How much is being borrowed, and what can a model add?",
+        "heading": "What can a model say about borrowing and debt?",
         "series": ("uk_public_sector_net_borrowing",
                    "uk_public_sector_net_debt_gdp"),
+        "tracker": ("public_finances", "Borrowing and debt, with their history,"),
         "hook": public_finances_hook,
-        "stands_note": public_finances_note,
+        "method_note": (
+            "The ONS stores net borrowing as a negative balance in £m, so a "
+            "negative value in the file means money was borrowed."
+        ),
         "model": public_finances_model,
         "run": public_finances_run,
         "data_note": (
@@ -2916,9 +2748,10 @@ US_TOPICS = [
         "eyebrow": "US topic · output",
         "heading": "Is the US economy growing, and what can these models say?",
         "series": ("us_real_gdp",),
-        "cards": (("us_real_gdp", "yoy"), ("us_real_gdp", None)),
+        "reading": ("us_real_gdp", "level", "Real GDP growth on a year earlier"),
+        "tracker": ("growth", "All growth figures and their history"),
         "hook": us_growth_hook,
-        "stands_note": us_growth_note,
+        "method_note": us_growth_note,
         "model": us_growth_model,
         "run": us_growth_run,
         "data_note": (
@@ -2934,9 +2767,10 @@ US_TOPICS = [
         "eyebrow": "US topic · prices",
         "heading": "Where are US prices now?",
         "series": ("us_cpi",),
-        "cards": (("us_cpi", "yoy"), ("us_cpi", None)),
+        "reading": ("us_cpi", "index", "CPI inflation"),
+        "tracker": ("prices", "All price figures and their history"),
         "hook": us_inflation_hook,
-        "stands_note": us_inflation_note,
+        "method_note": us_inflation_note,
         "model": us_inflation_model,
         "run": us_inflation_run,
         "data_note": (
@@ -2948,20 +2782,14 @@ US_TOPICS = [
         "slug": "jobs",
         "title": "Jobs",
         "eyebrow": "US topic · labor market",
-        "heading": "What is happening to US work and hiring?",
+        "heading": "Where is US unemployment, and what can these models say?",
         "series": ("us_unemployment_rate", "us_payroll_employment"),
-        "cards": (
-            ("us_unemployment_rate", None),
-            ("us_payroll_employment", None),
-            ("us_payroll_employment", "yoy"),
-        ),
+        "reading": ("us_unemployment_rate", None, "Unemployment rate"),
+        "tracker": ("jobs", "All job figures and their history"),
         "hook": us_jobs_hook,
-        "stands_note": (
+        "method_note": (
             "The unemployment rate is published as a rate and is shown as "
-            "stored. Payroll employment is a level in thousands of persons: "
-            "the headline reads it in millions and the year-on-year card is "
-            "derived from the stored levels, neither of which is a "
-            "transformation the publisher applied."
+            "stored. Payroll employment is a level in thousands of persons."
         ),
         "model": us_jobs_model,
         "run": us_jobs_run,
@@ -2978,8 +2806,10 @@ US_TOPICS = [
         "eyebrow": "US topic · policy rate and the Treasury curve",
         "heading": "What do US rates say, and what can these models say about them?",
         "series": ("us_federal_funds_rate", "us_treasury_10y"),
+        "reading": ("us_federal_funds_rate", None, "Effective federal funds rate"),
+        "tracker": ("money_housing", "Interest rates and their history"),
         "hook": us_rates_hook,
-        "stands_note": (
+        "method_note": (
             "Federal Reserve observations as FRED distributes them: FEDFUNDS "
             "is a monthly average of the effective rate and DGS10 a "
             "business-day constant-maturity quote. Nothing is rounded on the "
@@ -3160,14 +2990,14 @@ def sentence_case_inline(text: str) -> str:
 
 SHORT_LEDES = {
     ("uk", "growth"): "UK output now, and the model's near-term path.",
-    ("uk", "inflation"): "UK CPI and core CPI now, and the model's path.",
-    ("uk", "jobs"): "UK unemployment, pay and vacancies, as last published.",
-    ("uk", "rates"): "Bank Rate and gilt yields, as last published.",
-    ("uk", "public-finances"): "UK borrowing as published, and what the models add.",
+    ("uk", "inflation"): "UK CPI now, and the model's path.",
+    ("uk", "jobs"): "UK unemployment now, and the model's path.",
+    ("uk", "rates"): "Bank Rate and gilt yields now, and what the models leave out.",
+    ("uk", "public-finances"): "What the models can say about UK borrowing.",
     ("uk", "reform"): "Score a UK tax or benefit reform: static cost first, then macro feedback.",
     ("us", "growth"): "US output now, and what the US models can say.",
     ("us", "inflation"): "US CPI as published, with no US forecast beside it.",
-    ("us", "jobs"): "US unemployment and payrolls, as last published.",
+    ("us", "jobs"): "US unemployment now, and what the US models can say.",
     ("us", "rates"): "The fed funds rate and Treasury yields, as last published.",
     ("us", "reform"): "Score a US tax or benefit reform: a static cost, with no US macro feedback.",
 }
@@ -3177,29 +3007,21 @@ def page(topic: dict) -> str:
     slug = topic["slug"]
     url = topic_url(topic)
     lede = topic["hook"]()
-    note = topic.get("stands_note")
-    cards = topic.get("cards") or tuple((name, None) for name in topic["series"])
-    stands_body = (
-        topic["stands"]()
-        if "stands" in topic
-        else stands(cards, note() if callable(note) else note, topic["series"])
-    )
+    note = topic.get("method_note", "")
+    # The reform topics hold no series: their first section is the routes to a
+    # score. Every other topic opens on the model, with the one reading it is
+    # about on the line above it.
+    if "stands" in topic:
+        first = band("stands", "01", "where it stands", topic["stands_sub"], topic["stands"]()) + "\n\n"
+        model_body = topic["model"]()
+    else:
+        first = ""
+        model_body = f"{reading_line(topic)}\n{topic['model']()}"
     data_body = (
         topic["data"]()
         if "data" in topic
-        else data_layer(topic["series"], topic["data_note"])
+        else data_layer(topic["series"], note() if callable(note) else note, topic["data_note"])
     )
-    moved = re.search(r'\s*<p class="economy-method">Change: (.*?)\.</p>', stands_body, re.S)
-    stands_main = stands_body.replace(moved.group(0), "") if moved else stands_body
-    xp_moved = ""
-    if moved:
-        rows = "".join(
-            f"<li>{part.strip()}</li>" for part in moved.group(1).split(";") if part.strip()
-        )
-        xp_moved = site_nav.expander(
-            "activity", "How it moved", "Change since the previous reading.",
-            f'<ul class="xp-list">{rows}</ul>',
-        )
     short = SHORT_LEDES.get((topic["country"], slug))
     # The same words as the <h1>: "UK growth", "US growth". The bare topic
     # title gave four UK/US pairs one <title> each, so two browser tabs or two
@@ -3227,7 +3049,7 @@ def page(topic: dict) -> str:
 <link rel="stylesheet" href="/vendor/fonts/fonts.css" />
 <link rel="stylesheet" href="/vendor/ui-kit-tokens.css" />
 <link rel="stylesheet" href="{site_nav.STYLE_HREF}" />
-<link rel="stylesheet" href="/economy/topic-page.css?v=23" />
+<link rel="stylesheet" href="/economy/topic-page.css?v=24" />
 {site_nav.THEME_LINK}
 </head>
 <body class="doc economy-page">
@@ -3244,12 +3066,9 @@ def page(topic: dict) -> str:
 
 {subnav(topic["country"], slug)}
 {STALE.block(topic["series"], PUBLIC_LABELS)}
-{band("stands", "01", "where it stands", topic.get("stands_sub", "Latest readings from the stored snapshot."), stands_main)}
-
-{band("model", "02", "what the models see", topic.get("model_sub", "The model view, with its limits beside it."), topic["model"](), alt=True)}
+{first}{band("model", "02", "what the models see", topic.get("model_sub", "The model view, with its limits beside it."), model_body, alt=True)}
 
   <section class="band xp-stack" aria-label="More detail">
-{xp_moved}
 {site_nav.expander("terminal", "Run it yourself", "The commands and MCP tools behind this page.", topic["run"](), id_="run")}
 {site_nav.expander("database", "Data and sources", "Series, coverage and the append-only snapshot files.", data_body, id_="data")}
   </section>
