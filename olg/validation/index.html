@@ -390,7 +390,7 @@
           </tr>
           <tr>
             <th scope="row"><strong>Smoothed tax functions, not statutory bands</strong></th>
-            <td>A single Gouveia&ndash;Strauss function fitted to PolicyEngine-UK output folds income tax and National Insurance together. Reforms changing <em>average</em> liability flow through cleanly; reforms whose mechanism is the kink itself (a new threshold, an allowance taper change) register only as far as the smoothed function shifts.</td>
+            <td>A single Gouveia&ndash;Strauss function fitted to PolicyEngine-UK output folds income tax and National Insurance together. Reforms changing <em>average</em> liability flow through cleanly; reforms whose mechanism is the kink itself (a new threshold, an allowance taper change) register only as far as the smoothed function shifts. In the 19 March 2026 run, the calibration incorrectly set marginal tax rates to zero for many middle earners when fitting the tax functions. This overstated how much of an extra pound of earnings those workers kept. The historical labour responses therefore reflect a distorted incentive to work more.</td>
           </tr>
           <tr>
             <th scope="row"><strong>Permanent ability types, no earnings risk</strong></th>
@@ -414,7 +414,7 @@
           </tr>
           <tr>
             <th scope="row"><strong>Version pin</strong></th>
-            <td><code>oguk</code> 0.3.2 pins <code>policyengine-uk==2.88.0</code>. Versions ≥ 2.89 renamed the microdata dataset keys, so mixing them fails with a <code>KeyError</code> at calibration time; the adapter traps it and raises an actionable error. Until the pin lifts, the OLG member scores against an older statute vintage than <a href="/pe">the microsimulation member</a> — a declared inconsistency, not a hidden one.</td>
+            <td>Legacy <code>oguk</code> builds pin <code>policyengine-uk==2.88.0</code>. Versions ≥ 2.89 renamed the microdata dataset keys, so mixing them with those builds fails with a <code>KeyError</code> at calibration time. Revision <code>e0ff741</code> requires <code>policyengine-uk&gt;=2.89.2</code>. Check the local installation before comparing its statute vintage with <a href="/pe">the microsimulation member</a>.</td>
           </tr>
           <tr>
             <th scope="row"><strong>Gated data</strong></th>

@@ -75,13 +75,11 @@ scoring model by its declared contract:
   is excluded from the hosted image); also exposed as
   `pe-macro dynamic-score` and the `dynamic_reform_impact` MCP tool.
 
-  **Two-environment pipeline (required until
-  [PSLmodels/OG-UK#68](https://github.com/PSLmodels/OG-UK/issues/68)):**
-  oguk pins `policyengine-uk==2.88.0`, and importing the current
-  `policyengine` wrapper alongside it raises a mixed-computation-mode
-  error — the OG solve and the population microsim cannot share one
-  process today. Run the OG solve in its own env and hand the payload
-  across:
+  **Two-environment pipeline.** Legacy OG-UK installations pin
+  `policyengine-uk==2.88.0`, which conflicts with the population stack.
+  Newer requirements allow newer country packages. The supported workflow
+  still runs the OG solve in its own environment and passes the payload
+  to the microsimulation:
 
   ```bash
   # env A (.venv-og): the OG solve
@@ -146,10 +144,11 @@ uv pip install --no-deps -e ../obr-macroeconomic-model -e ../boe-var-model \
     -e ../us-frb-model
 ```
 
-OG-UK (optional, for `--model og`) pins `policyengine-uk==2.88.0`, which
-conflicts with the household/population stack — give it its own environment
-until [PSLmodels/OG-UK#68](https://github.com/PSLmodels/OG-UK/issues/68)
-lands:
+OG-UK (optional, for `--model og`) is installed locally without a repository
+pin. Check the installed revision's requirements. Legacy builds use
+`policyengine-uk==2.88.0` and expect the old enhanced-FRS dataset keys.
+Revision `e0ff741` requires `policyengine-uk>=2.89.2`. Give OG-UK its own
+environment so its dependencies resolve independently.
 
 ```bash
 uv venv .venv-og && uv pip install -p .venv-og/bin/python -e ./integration \

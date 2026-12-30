@@ -4,15 +4,11 @@ Fast tests mock the oguk solver and policy construction (a real solve takes
 minutes). One slow end-to-end test runs a real reform score.
 
 OG-UK (oguk) is a local-only tool: it is deliberately excluded from the Modal
-deployment image (see modal_app.py). oguk 0.3.0 calibrates its tax functions
-from the PolicyEngine enhanced-FRS microdata and pins policyengine-uk==2.88.0;
-policyengine-uk >= 2.89 renamed the dataset keys (enhanced_frs_2023_24_* ->
-populace_uk_*), so calibration KeyError-fails under a newer PE. The policyengine-macro
-package itself requires policyengine[models]==6.11.1 (which brings pe-uk >= 2.89 for
-the household/population tools), so a single env cannot satisfy both. The real
-end-to-end solve is therefore skipped when the installed PE is incompatible
-with oguk's calibration; the adapter's translation of that failure into an
-actionable error is covered by test_og_dataset_keyerror_translated.
+deployment image (see modal_app.py). Legacy oguk pins policyengine-uk==2.88.0
+and uses enhanced-FRS keys renamed in 2.89. Revision e0ff741 requires
+policyengine-uk>=2.89.2. Check the installed distribution's requirements
+before a real solve. test_og_dataset_keyerror_translated covers the legacy
+dataset error independently.
 """
 
 import json
@@ -30,18 +26,22 @@ def _oguk_calibration_skip_reason():
     except ImportError:
         return "oguk not installed (local-only tool; excluded from Modal image)"
     try:
-        from importlib.metadata import version
+        from importlib.metadata import PackageNotFoundError, requires, version
+
+        from packaging.requirements import Requirement
+        from packaging.utils import canonicalize_name
 
         peuk = version("policyengine-uk")
-        major, minor = (int(x) for x in peuk.split(".")[:2])
-    except Exception:
-        return "policyengine-uk not importable for oguk calibration"
-    if (major, minor) >= (2, 89):
-        return (
-            f"oguk 0.3.0 needs policyengine-uk==2.88.x; installed {peuk} renamed "
-            "the enhanced-FRS dataset keys (calibration KeyError). Error path is "
-            "covered by test_og_dataset_keyerror_translated."
-        )
+        requirements = requires("oguk") or []
+    except PackageNotFoundError as exc:
+        return f"Missing package metadata for oguk calibration: {exc}"
+    for requirement in map(Requirement, requirements):
+        if canonicalize_name(requirement.name) != "policyengine-uk":
+            continue
+        if requirement.marker and not requirement.marker.evaluate():
+            continue
+        if peuk not in requirement.specifier:
+            return f"oguk needs {requirement}; installed policyengine-uk {peuk}"
     if not (os.environ.get("HUGGING_FACE_TOKEN") or os.environ.get("HF_TOKEN")):
         return "set HUGGING_FACE_TOKEN to download the enhanced-FRS microdata"
     return None
@@ -246,3 +246,28 @@ def test_score_reform_validates_reform_and_model():
     # stops being covered at all.
     with pytest.raises(ValueError, match="model must be one of"):
         core.score_reform("uk", {"x": 1}, model="not-a-model")
+
+
+def test_absent_oguk(monkeypatch):
+    import sys
+
+    monkeypatch.setitem(sys.modules, "oguk", None)
+    assert "oguk not installed" in _oguk_calibration_skip_reason()
+
+
+@pytest.mark.parametrize("legacy", [True, False])
+def test_oguk_uses_installed_requirement(monkeypatch, legacy):
+    import importlib.metadata
+    import sys
+
+    monkeypatch.setitem(sys.modules, "oguk", object())
+    requirement = "policyengine-uk==2.88.0" if legacy else "policyengine_uk>=2.89.2"
+    monkeypatch.setattr(importlib.metadata, "requires", lambda name: [requirement])
+    monkeypatch.setattr(importlib.metadata, "version", lambda name: "2.89.2")
+    monkeypatch.delenv("HUGGING_FACE_TOKEN", raising=False)
+    monkeypatch.delenv("HF_TOKEN", raising=False)
+    reason = _oguk_calibration_skip_reason()
+    if legacy:
+        assert requirement in reason and "2.89.2" in reason
+    else:
+        assert "HUGGING_FACE_TOKEN" in reason
