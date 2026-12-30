@@ -17,6 +17,7 @@ from __future__ import annotations
 import html as html_lib
 import re
 import sys
+import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -40,10 +41,7 @@ META_ICONS = {
 }
 
 # Model key -> the GitHub repository the integration layer installs it from.
-# Only models pinned by commit in integration/pyproject.toml are listed: the
-# microsimulation is pinned by package version, OG-UK is not
-# installed from that file, and a chip that guessed a version would be worse
-# than none.
+# Package and local installations have separate labels below.
 PIN_REPOS = {
     "obr": "PolicyEngine/obr-macroeconomic-model",
     "svar": "PolicyEngine/boe-var-model",
@@ -163,6 +161,14 @@ def hero(rel: str, old: str) -> str:
             f'(integration/pyproject.toml)" aria-label="Model code pinned at commit {short}">'
             f'{svg(META_ICONS["pin"], 14)}{short}</a></li>'
         )
+    elif key == "pe" and is_model_tab(rel):
+        project = tomllib.loads(PYPROJECT.read_text())["project"]
+        prefix = "policyengine[models]=="
+        version, = (dep.removeprefix(prefix) for dep in project["optional-dependencies"]["models"]
+                    if dep.startswith(prefix))
+        lines.append(f'          <li class="mh-chip mh-pin">policyengine {html_lib.escape(version)}</li>')
+    elif key == "olg" and is_model_tab(rel):
+        lines.append('          <li class="mh-chip mh-pin">Local install, no repository pin</li>')
     lines += [
         '        </ul>',
         '      </div>',

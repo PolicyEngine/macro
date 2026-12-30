@@ -125,3 +125,26 @@ def test_no_link_into_a_pinned_repository_follows_main(pages):
     moving = re.compile(rf"github\.com/(?:{repos})/(?:blob|tree|raw)/main\b")
     found = [f"{page.rel}: {m.group(0)}" for page in pages for m in moving.finditer(page.source)]
     assert not found, "link the pinned commit instead:\n  " + "\n  ".join(found)
+
+
+@pytest.mark.parametrize("key", ["pe", "olg"])
+def test_non_commit_versions_on_model_tabs(key):
+    version, = re.findall(r'policyengine\[models\]==([\d.]+)"', HERO.PYPROJECT.read_text())
+    label = f"policyengine {version}" if key == "pe" else "Local install, no repository pin"
+    for rel, model in HERO.PAGES.items():
+        if model == key and HERO.is_model_tab(rel):
+            hero = HERO.HERO_RE.search((ROOT / rel).read_text()).group()
+            assert label in hero
+
+
+def test_svar_caption_formats_the_iso_forecast_date():
+    import json
+
+    from assets.make_current_outlooks import boe_chart
+
+    source = ROOT / "papers/boe-svar/figures/current_forecast.json"
+    data = json.loads(source.read_text())
+    assert data["generated"] == "2026-12-28"
+    rendered = boe_chart()
+    assert "/forecasts/rounds/2026-12-28/boe-svar.json" in rendered
+    assert "Forecast made 28 Dec 2026 from data through 2026Q3." in rendered

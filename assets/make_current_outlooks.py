@@ -129,7 +129,7 @@ def boe_chart() -> str:
         chartkit.add_source(chartkit.figure("\n".join(out), legend=[
             ("ln-s1", "median"), ("sw-band68", "68% band (re-calibrated)"), ("sw-band90", "90% band (re-calibrated)"),
         ], unit="UK real GDP, % change on a year earlier",
-            notes=[f"Forecast made {data['generated']} from data through {data['data_edge']}."]),
+            notes=[f"Forecast made {chartkit.short_date(data['generated'])} from data through {data['data_edge']}."]),
             chartkit.file_source((f"forecasts/rounds/{data['source_round']}/boe-svar.json", "forecasts/band_calibration.json"))),
         f"<figcaption>Bands are re-calibrated: the model&rsquo;s own are widened or narrowed for how often past ones held. The 90% band <a href='/svar/validation#rolling'>may still be a little narrow</a>. The CPI fan is on the <a href='/forecasts#open'>forecast record</a>."
         f"<details class=\"expander\"><summary>Run details</summary><p>Live-facing forecast, distinct from the frozen 2024Q2 validation experiment. Data through {data['data_edge']}; forecast begins {data['forecast_start']}. Estimated on {data['estimation_sample'].replace('-', '&ndash;')}; a separate forecast run, {data['accepted']} of {data['draws']:,} posterior draws accepted, not the production estimation run behind the <a href='/svar/methodology'>methodology</a> and validation figures. {_shock_run_note(data)} Source: the archived round <a href='/forecasts/rounds/{data['source_round']}/boe-svar.json'><code>forecasts/rounds/{data['source_round']}/boe-svar.json</code></a>, shown through <code>papers/boe-svar/figures/current_forecast.json</code>.</p></details></figcaption>",

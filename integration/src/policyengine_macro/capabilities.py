@@ -12,6 +12,7 @@ from copy import deepcopy
 
 MODELS = {
     "pe-microsim": {
+        "code_version": {"kind": "package", "ref": "6.11.1"},
         "display_name": "PolicyEngine tax-benefit microsimulation",
         "source_url": "https://github.com/PolicyEngine/policyengine",
         "package": "policyengine",
@@ -58,6 +59,10 @@ MODELS = {
         "data_vintage": "PolicyEngine dataset + OG-UK packaged calibration inputs",
     },
     "obr-macro": {
+        "code_version": {
+            "kind": "commit", "repo": "PolicyEngine/obr-macroeconomic-model",
+            "ref": "a96b476cc0f973b0ee83ff317acd99fe0d0069ac",
+        },
         "display_name": "OBR macroeconometric emulator",
         "source_url": "https://github.com/PolicyEngine/obr-macroeconomic-model",
         "package": "obr-macro-model",
@@ -78,6 +83,10 @@ MODELS = {
         "data_vintage": "October 2026 EFO baseline",
     },
     "boe-svar": {
+        "code_version": {
+            "kind": "commit", "repo": "PolicyEngine/boe-var-model",
+            "ref": "8c509a388d9dd7aa6422866f657bffa74a080ade",
+        },
         "display_name": "Bank of England structural VAR replication",
         "source_url": "https://github.com/PolicyEngine/boe-var-model",
         "package": "boe_var",
@@ -103,6 +112,10 @@ MODELS = {
         "data_vintage": "2026Q3 conditioning data; estimation ends 2025Q3",
     },
     "frb-us": {
+        "code_version": {
+            "kind": "commit", "repo": "PolicyEngine/us-frb-model",
+            "ref": "71c3e07fa323e6db0380f7152d844fbb176d62ac",
+        },
         "display_name": "Federal Reserve FRB-US implementation",
         "source_url": "https://github.com/PolicyEngine/us-frb-model",
         "package": "frbus",
@@ -124,6 +137,10 @@ MODELS = {
         "data_vintage": "LONGBASE file from the installed frbus package",
     },
     "us-hank": {
+        "code_version": {
+            "kind": "commit", "repo": "PolicyEngine/us-hank-model",
+            "ref": "6447d3bcb8d675b1f64917f5ab1594a6b01fa9d5",
+        },
         "display_name": "US two-asset HANK (Auclert-Bardóczy-Rognlie-Straub 2021)",
         "source_url": "https://github.com/PolicyEngine/us-hank-model",
         "package": "us-hank-model",
@@ -164,6 +181,7 @@ MODELS = {
         "data_vintage": "Auclert-Bardóczy-Rognlie-Straub (2021) calibration",
     },
     "og-uk": {
+        "code_version": {"kind": "local", "ref": None},
         # The website calls this model psl-og — the PSL brand, which is what
         # every model page, the papers directory and site_contract.PUBLIC_MODELS
         # use. The registry key stays og-uk because it is the public

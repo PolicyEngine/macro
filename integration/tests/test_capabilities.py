@@ -239,3 +239,28 @@ def test_recommend_model_tool_keeps_horizon_in_its_schema():
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         assert "horizon_note" not in mcp_server.recommend_model("forecast", country="uk")
+
+
+def test_public_code_versions_match_model_dependencies():
+    import tomllib
+    from pathlib import Path
+
+    project = tomllib.loads((Path(__file__).parents[1] / "pyproject.toml").read_text())
+    deps = project["project"]["optional-dependencies"]["models"]
+    for model, repo in {
+        "obr-macro": "PolicyEngine/obr-macroeconomic-model",
+        "boe-svar": "PolicyEngine/boe-var-model",
+        "frb-us": "PolicyEngine/us-frb-model",
+        "us-hank": "PolicyEngine/us-hank-model",
+    }.items():
+        version = capabilities.get_status(model)["code_version"]
+        assert version["kind"] == "commit"
+        assert version["repo"] == repo
+        assert any(dep.endswith(f"/{repo}@{version['ref']}") for dep in deps)
+    package = capabilities.get_status("pe-microsim")["code_version"]
+    assert package["kind"] == "package"
+    assert f"policyengine[models]=={package['ref']}" in deps
+    assert capabilities.get_status("psl-og")["code_version"] == {
+        "kind": "local", "ref": None
+    }
+    assert not any(dep.startswith("oguk") for dep in deps)
